@@ -1,5 +1,6 @@
 import { Register, Login } from "@/types/auth";
 import { post, get } from "../axios";
+import { customFetch } from "../http";
 import axios from "axios";
 import { getCookie, setCookie } from "cookies-next";
 import { store } from "@/redux/store";
@@ -67,3 +68,7 @@ export const logoutUser = async () => {
 
   return response;
 };
+
+export const registerAccount = (params: Register, lang?: string) =>
+  customFetch("/v1/auth/register", { method: "POST", lang, body: params });
+

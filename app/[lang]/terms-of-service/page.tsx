@@ -1,10 +1,24 @@
-import { getDictionary } from "@/get-dictionary";
+﻿import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Metadata } from "next";
 import React from "react";
 
-export const metadata : Metadata = {
-  title: 'Terms Of Service',  
+export async function generateMetadata({
+  params,
+}: {
+  params: { lang: Locale };
+}): Promise<Metadata> {
+  return {
+    title: 'Terms Of Service',
+    alternates: {
+      canonical: `/${params.lang}/terms-of-service`,
+      languages: {
+        en: '/en/terms-of-service',
+        vi: '/vi/terms-of-service',
+        'x-default': '/en/terms-of-service',
+      },
+    },
+  };
 }
 
 export default async function TermsOfServicePage({
@@ -133,3 +147,4 @@ export default async function TermsOfServicePage({
     </div>
   );
 }
+

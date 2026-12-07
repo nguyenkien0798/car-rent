@@ -1,10 +1,24 @@
-import { getDictionary } from "@/get-dictionary";
+﻿import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Metadata } from "next";
 import React from "react";
 
-export const metadata : Metadata = {
-  title: 'Privacy Policy',  
+export async function generateMetadata({
+  params,
+}: {
+  params: { lang: Locale };
+}): Promise<Metadata> {
+  return {
+    title: 'Privacy Policy',
+    alternates: {
+      canonical: `/${params.lang}/privacy-policy`,
+      languages: {
+        en: '/en/privacy-policy',
+        vi: '/vi/privacy-policy',
+        'x-default': '/en/privacy-policy',
+      },
+    },
+  };
 }
 
 export default async function PrivacyPolicyPage({
@@ -57,3 +71,4 @@ export default async function PrivacyPolicyPage({
     </div>
   );
 }
+

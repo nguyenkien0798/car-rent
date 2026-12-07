@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { i18n, type Locale } from "../../i18n-config";
@@ -32,13 +32,6 @@ export const metadata: Metadata = {
     "vehicle rental",
     "car booking",
   ],
-  alternates: {
-    canonical: "/",
-    languages: {
-      en: "/en",
-      vi: "/vi",
-    },
-  },
   openGraph: {
     type: "website",
     locale: "vi_VN",
@@ -95,3 +88,4 @@ export default async function RootLayout({
     </html>
   );
 }
+

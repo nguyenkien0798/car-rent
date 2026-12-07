@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import type { Metadata } from "next";
 import AdvertisingBanner from "@/components/AdvertisingBanner";
 import FilterFindCar from "@/components/FilterFindCar";
@@ -6,36 +6,23 @@ import PopularCar from "@/components/PopularCar";
 import RecommendationCar from "@/components/RecommendationCar";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
-import { DataCardCar, ListCar } from "@/types/product";
-import { customFetch } from "@/services/http";
-
-type ListCarResponse = { data: ListCar };
+import { DataCardCar } from "@/types/product";
+import { getFeaturedCars } from "@/services/api/carService";
 
 export async function generateMetadata({
   params,
 }: {
   params: { lang: Locale };
 }): Promise<Metadata> {
-  const responseListRecommendCar = async () => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      return customFetch<ListCarResponse>(`/v1/cars`, {
-        query: { filter: "recommended", limit: 8, page: 1 },
-        lang: params.lang,
-      });
-    } catch (error) {
-      throw error;
-    }
-  };
-  const listRecommendCar = await responseListRecommendCar();
+  const listRecommendCar = await getFeaturedCars("recommended", 8, params.lang);
 
-  const imageUrl = listRecommendCar.data.items.map(
+  const imageUrl = listRecommendCar.items.map(
     (item: DataCardCar) => item.thumbnail_url,
   );
-  const carType = listRecommendCar.data.items.map(
+  const carType = listRecommendCar.items.map(
     (item: DataCardCar) => item.type,
   );
-  const carName = listRecommendCar.data.items.map(
+  const carName = listRecommendCar.items.map(
     (item: DataCardCar) => item.name,
   );
 
@@ -54,6 +41,7 @@ export async function generateMetadata({
       languages: {
         en: "/en",
         vi: "/vi",
+        "x-default": "/en",
       },
     },
     openGraph: {
@@ -73,31 +61,10 @@ export async function generateMetadata({
 export default async function Home({ params }: { params: { lang: Locale } }) {
   const dictionary = await getDictionary(params.lang);
 
-  const responseListRecommendCar = async () => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      return customFetch<ListCarResponse>(`/v1/cars`, {
-        query: { filter: "recommended", limit: 8, page: 1 },
-        lang: params.lang,
-      });
-    } catch (error) {
-      throw error;
-    }
-  };
-  const listRecommendCar = await responseListRecommendCar();
-
-  const responseListPopularCar = async () => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      return customFetch<ListCarResponse>(`/v1/cars`, {
-        query: { filter: "popular", limit: 4, page: 1 },
-        lang: params.lang,
-      });
-    } catch (error) {
-      throw error;
-    }
-  };
-  const listPopularCar = await responseListPopularCar();
+  const [listRecommendCar, listPopularCar] = await Promise.all([
+    getFeaturedCars("recommended", 8, params.lang),
+    getFeaturedCars("popular", 4, params.lang),
+  ]);
 
   const homepageSchema = {
     "@context": "https://schema.org",
@@ -141,14 +108,17 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
       <PopularCar
         dictionary={dictionary.common}
         params={params}
-        listCar={listPopularCar.data}
+        listCar={listPopularCar}
       />
       {/* Recommendation Car */}
       <RecommendationCar
         dictionary={dictionary.common}
         params={params}
-        listCar={listRecommendCar.data}
+        listCar={listRecommendCar}
       />
     </main>
   );
 }
+
+
+

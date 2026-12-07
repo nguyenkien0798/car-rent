@@ -1,0 +1,100 @@
+import dayjs from "dayjs";
+import { customFetch } from "../http";
+import { CarDetail, FilterTag, ListCar, ListCarReview } from "@/types/product";
+
+const formatDate = (date?: string) =>
+  date ? dayjs(date).format("MM/DD/YYYY") : undefined;
+
+export type CarListFilter = {
+  limit?: number;
+  offset?: number;
+  type_ids?: string;
+  capacities?: string;
+  max_price?: string;
+  search?: string;
+  pickup_location_id?: string;
+  pickup_date?: string;
+  dropoff_location_id?: string;
+  dropoff_date?: string;
+};
+
+export const getCarTags = async (lang?: string, revalidate?: number) => {
+  const response = await customFetch<{ data: FilterTag }>("/v1/car-tags", {
+    lang,
+    revalidate,
+  });
+
+  return response.data;
+};
+
+export const getCars = async (
+  filter: CarListFilter,
+  lang?: string,
+  revalidate?: number,
+) => {
+  const response = await customFetch<{ data: ListCar }>("/v1/cars", {
+    query: {
+      limit: filter.limit,
+      offset: filter.offset,
+      type_ids: filter.type_ids || undefined,
+      capacities: filter.capacities || undefined,
+      max_price: filter.max_price || undefined,
+      search: filter.search || undefined,
+      pickup_location_id: filter.pickup_location_id || undefined,
+      pickup_date: formatDate(filter.pickup_date),
+      dropoff_location_id: filter.dropoff_location_id || undefined,
+      dropoff_date: formatDate(filter.dropoff_date),
+    },
+    lang,
+    revalidate,
+  });
+
+  return response.data;
+};
+
+/**
+ * Server-side fetchers (Server Components / generateMetadata).
+ * Identical calls in generateMetadata and the page are deduped by Next, and the
+ * result is cached for CAR_REVALIDATE seconds so crawlers get fast, stable HTML.
+ */
+export const CAR_REVALIDATE = 60;
+
+export const getCarDetail = async (carId: string, lang?: string) => {
+  const response = await customFetch<{ data: CarDetail }>(
+    `/v1/cars/${carId}`,
+    { lang, revalidate: CAR_REVALIDATE },
+  );
+
+  return response.data;
+};
+
+export const getFeaturedCars = async (
+  filter: "recommended" | "popular",
+  limit: number,
+  lang?: string,
+) => {
+  const response = await customFetch<{ data: ListCar }>("/v1/cars", {
+    query: { filter, limit, page: 1 },
+    lang,
+    revalidate: CAR_REVALIDATE,
+  });
+
+  return response.data;
+};
+
+export const getCarReviews = async (
+  carId: string,
+  limit: number,
+  offset: number,
+  lang?: string,
+) => {
+  const response = await customFetch<{ data: ListCarReview }>("/v1/reviews", {
+    query: { car_id: carId, limit, offset },
+    lang,
+    revalidate: CAR_REVALIDATE,
+  });
+
+  return response.data;
+};
+
+

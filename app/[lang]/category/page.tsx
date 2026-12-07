@@ -1,14 +1,16 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Category from "@/components/Category";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { DataCardCar } from "@/types/product";
-import { customFetch } from "@/services/http";
-import dayjs from "dayjs";
+import {
+  CAR_REVALIDATE,
+  getCarTags,
+  getCars,
+} from "@/services/api/carService";
 import React, { Suspense } from "react";
 
-const buildCarListQuery = (params: {
-  offset: number;
+type CategorySearchParams = {
   type_ids?: string;
   capacities?: string;
   max_price?: string;
@@ -17,48 +19,10 @@ const buildCarListQuery = (params: {
   pickup_date?: string;
   dropoff_location_id?: string;
   dropoff_date?: string;
-  lang: Locale;
-}) => ({
-  limit: 9,
-  offset: params.offset,
-  type_ids: params.type_ids || undefined,
-  capacities: params.capacities || undefined,
-  max_price: params.max_price || undefined,
-  search: params.search || undefined,
-  pickup_location_id: params.pickup_location_id || undefined,
-  pickup_date: params.pickup_date
-    ? dayjs(params.pickup_date).format("MM/DD/YYYY")
-    : undefined,
-  dropoff_location_id: params.dropoff_location_id || undefined,
-  dropoff_date: params.dropoff_date
-    ? dayjs(params.dropoff_date).format("MM/DD/YYYY")
-    : undefined,
-});
-
-const fetchCarsByCategory = async (params: {
-  offset: number;
-  type_ids?: string;
-  capacities?: string;
-  max_price?: string;
-  search?: string;
-  pickup_location_id?: string;
-  pickup_date?: string;
-  dropoff_location_id?: string;
-  dropoff_date?: string;
-  lang: Locale;
-}) => {
-  return customFetch<{
-    data: {
-      items: DataCardCar[];
-      pagination: { total: number; limit: number; offset: number };
-    };
-  }>("/v1/cars", {
-    method: "GET",
-    query: buildCarListQuery(params),
-    lang: params.lang === "en" ? "en" : "vi",
-  });
 };
 
+const fetchCarsByCategory = (searchParams: CategorySearchParams, lang: Locale) =>
+  getCars({ ...searchParams, limit: 9, offset: 1 }, lang, CAR_REVALIDATE);
 export async function generateMetadata({
   params,
   searchParams: {
@@ -84,23 +48,24 @@ export async function generateMetadata({
     dropoff_date: string;
   };
 }): Promise<Metadata> {
-  const listCar = await fetchCarsByCategory({
-    offset: 1,
-    type_ids,
-    capacities,
-    max_price,
-    search,
-    pickup_location_id,
-    pickup_date,
-    dropoff_location_id,
-    dropoff_date,
-    lang: params.lang,
-  });
+  const listCar = await fetchCarsByCategory(
+    {
+      type_ids,
+      capacities,
+      max_price,
+      search,
+      pickup_location_id,
+      pickup_date,
+      dropoff_location_id,
+      dropoff_date,
+    },
+    params.lang,
+  );
 
-  const imageUrl = listCar.data.items.map(
+  const imageUrl = listCar.items.map(
     (item: DataCardCar) => item.thumbnail_url,
   );
-  const carType = listCar.data.items.map((item: DataCardCar) => item.type);
+  const carType = listCar.items.map((item: DataCardCar) => item.type);
   const filters = [type_ids, capacities, search, max_price]
     .filter(Boolean)
     .map((value) => decodeURIComponent(value))
@@ -129,6 +94,7 @@ export async function generateMetadata({
       languages: {
         en: "/en/category",
         vi: "/vi/category",
+        "x-default": "/en/category",
       },
     },
     openGraph: {
@@ -167,20 +133,23 @@ export default async function CategoryPage({
     dropoff_date: string;
   };
 }) {
-  const dictionary = await getDictionary(params.lang);
-
-  const listCar = await fetchCarsByCategory({
-    offset: 1,
-    type_ids,
-    capacities,
-    max_price,
-    search,
-    pickup_location_id,
-    pickup_date,
-    dropoff_location_id,
-    dropoff_date,
-    lang: params.lang,
-  });
+  const [dictionary, listCar, filterTag] = await Promise.all([
+    getDictionary(params.lang),
+    fetchCarsByCategory(
+      {
+        type_ids,
+        capacities,
+        max_price,
+        search,
+        pickup_location_id,
+        pickup_date,
+        dropoff_location_id,
+        dropoff_date,
+      },
+      params.lang,
+    ),
+    getCarTags(params.lang, CAR_REVALIDATE),
+  ]);
 
   const categorySchema = {
     "@context": "https://schema.org",
@@ -193,8 +162,8 @@ export default async function CategoryPage({
       params.lang === "en"
         ? "Browse available rental cars by type, seating capacity, price, and pickup details."
         : "Duyệt danh sách xe thuê theo loại, sức chứa, giá và thông tin nhận xe.",
-    numberOfItems: listCar?.data?.pagination?.total ?? 0,
-    itemListElement: (listCar?.data?.items ?? []).map((car, index) => ({
+    numberOfItems: listCar?.pagination?.total ?? 0,
+    itemListElement: (listCar?.items ?? []).map((car, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
@@ -227,7 +196,8 @@ export default async function CategoryPage({
           <Category
             dictionary={dictionary.common}
             params={params}
-            list={listCar?.data}
+            list={listCar}
+            filterTag={filterTag}
             type_ids={type_ids && decodeURIComponent(type_ids)}
             capacities={capacities && decodeURIComponent(capacities)}
             max_price={max_price && decodeURIComponent(max_price)}
@@ -242,3 +212,5 @@ export default async function CategoryPage({
     </Suspense>
   );
 }
+
+

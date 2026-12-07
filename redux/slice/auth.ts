@@ -42,7 +42,8 @@ const authSlice = createSlice({
 
     loginSuccess: (state, action) => {
       switch (action.payload.status) {
-        case 200 || 204:
+        case 200:
+        case 204:
           state.isLogin = "success";
           state.isLoadingLogin = false;
           break;

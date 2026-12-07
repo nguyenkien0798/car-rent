@@ -47,7 +47,7 @@ export default function VerifyEmail({
     router.push("/login");
   };
 
-  const rederContent = () => {
+  const renderContent = () => {
     switch (isVerifyEmail) {
       case "success":
         return (
@@ -97,7 +97,7 @@ export default function VerifyEmail({
       {isLoading ? (
         <div className="animate-spin w-[100px] h-[100px] mx-auto my-[100px] border-x-2 border-[#13131399] rounded-[50%]" />
       ) : (
-        rederContent()
+        renderContent()
       )}
     </div>
   );

@@ -19,16 +19,11 @@ export default function CarReviews({
   car_id: string;
   listCarReview: ListCarReview;
 }) {
-  const [listDataCarReview, setListDataCarReview] = useState<CarReview[]>([]);
-  const [totalCarReview, setTotalCarReview] = useState<number>(0);
+  const [listDataCarReview, setListDataCarReview] = useState<CarReview[]>(
+    listCarReview?.items ?? [],
+  );
+  const totalCarReview = listCarReview?.total_review ?? 0;
   const [page, setPage] = useState<number>(1);
-
-  useEffect(() => {
-    if (listCarReview) {
-      setListDataCarReview(listCarReview.items);
-      setTotalCarReview(listCarReview.total_review);
-    }
-  }, []);
 
   useEffect(() => {
     if (page > 1) {

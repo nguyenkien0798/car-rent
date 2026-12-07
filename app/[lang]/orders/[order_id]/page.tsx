@@ -1,11 +1,12 @@
-import OrderDetail from '@/components/OrderDetail';
+﻿import OrderDetail from '@/components/OrderDetail';
 import { getDictionary } from '@/get-dictionary';
 import { Locale } from '@/i18n-config'
 import { Metadata } from 'next';
 import React from 'react'
 
 export const metadata : Metadata = {
-  title: 'Order Detail',  
+  title: 'Order Detail',
+  robots: { index: false, follow: false },
 }
 
 export default async function OrderDetailPage({ params }: { params: { lang: Locale, order_id: string } }) {

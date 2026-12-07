@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import React from "react";
 import CarDetail from "@/components/CarDetail";
 import CarReviews from "@/components/CarReviews";
@@ -7,62 +7,47 @@ import RecentCarDetail from "@/components/RecentCarDetail";
 import RecommendationCarDetail from "@/components/RecommendationCarDetail";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
+import { ImageCarDetail } from "@/types/product";
 import {
-  CarDetail as CarDetailData,
-  ImageCarDetail,
-  ListCar,
-  ListCarReview,
-} from "@/types/product";
-import { customFetch } from "@/services/http";
-
-type ApiResponse<T> = { data: T };
+  getCarDetail,
+  getCarReviews,
+  getFeaturedCars,
+} from "@/services/api/carService";
 
 export async function generateMetadata({
   params,
 }: {
   params: { lang: Locale; car_id: string };
 }): Promise<Metadata> {
-  const res = async () => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      return customFetch<ApiResponse<CarDetailData>>(
-        `/v1/cars/${params.car_id}`,
-        {
-          lang: params.lang,
-        },
-      );
-    } catch (error) {
-      throw error;
-    }
-  };
-  const carDetail = await res();
+  const car = await getCarDetail(params.car_id, params.lang);
 
-  const imageUrl = carDetail.data.images.map(
+  const imageUrl = car.images.map(
     (item: ImageCarDetail) => item.image_url,
   );
   const description =
-    carDetail.data.description || `Explore ${carDetail.data.name} at Morent.`;
+    car.description || `Explore ${car.name} at Morent.`;
 
   return {
-    title: carDetail.data.name,
+    title: car.name,
     description,
     keywords: [
-      carDetail.data.name,
-      carDetail.data.car_type,
+      car.name,
+      car.car_type,
       "Morent",
       "car rental",
     ],
-    category: carDetail.data.car_type,
+    category: car.car_type,
     alternates: {
       canonical: `/${params.lang}/cars/${params.car_id}`,
       languages: {
         en: `/en/cars/${params.car_id}`,
         vi: `/vi/cars/${params.car_id}`,
+        "x-default": `/en/cars/${params.car_id}`,
       },
     },
     openGraph: {
       type: "website",
-      title: carDetail.data.name,
+      title: car.name,
       description,
       images: [...imageUrl],
       siteName: "Morent",
@@ -78,63 +63,28 @@ export default async function CarDetailPage({
 }) {
   const dictionary = await getDictionary(params.lang);
 
-  const res = async () => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      return customFetch<ApiResponse<CarDetailData>>(
-        `/v1/cars/${params.car_id}`,
-        {
-          lang: params.lang,
-        },
-      );
-    } catch (error) {
-      throw error;
-    }
-  };
-  const carDetail = await res();
-
-  const responseListCar = async () => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      return customFetch<ApiResponse<ListCar>>(`/v1/cars`, {
-        query: { filter: "recommended", limit: 4, page: 1 },
-        lang: params.lang,
-      });
-    } catch (error) {
-      throw error;
-    }
-  };
-  const listCar = await responseListCar();
-
-  const responseCarReview = async () => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      return customFetch<ApiResponse<ListCarReview>>(`/v1/reviews`, {
-        query: { car_id: params.car_id, limit: 4, offset: 1 },
-        lang: params.lang,
-      });
-    } catch (error) {
-      throw error;
-    }
-  };
-  const listCarReview = await responseCarReview();
+  const [car, listCar, listCarReview] = await Promise.all([
+    getCarDetail(params.car_id, params.lang),
+    getFeaturedCars("recommended", 4, params.lang),
+    getCarReviews(params.car_id, 4, 1, params.lang),
+  ]);
 
   const schema = {
     "@context": "https://schema.org",
     "@type": "Car",
-    name: carDetail.data.name,
-    description: carDetail.data.description,
-    image: carDetail.data.images.map((item: ImageCarDetail) => item.image_url),
+    name: car.name,
+    description: car.description,
+    image: car.images.map((item: ImageCarDetail) => item.image_url),
     brand: {
       "@type": "Brand",
       name: "Morent",
     },
-    vehicleType: carDetail.data.car_type,
-    seatingCapacity: carDetail.data.capacity,
-    fuelType: carDetail.data.gasoline ? "Gasoline" : "Unknown",
+    vehicleType: car.car_type,
+    seatingCapacity: car.capacity,
+    fuelType: car.gasoline ? "Gasoline" : "Unknown",
     offers: {
       "@type": "Offer",
-      price: carDetail.data.sale_price || carDetail.data.price,
+      price: car.sale_price || car.price,
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
       url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://morent.com"}/${params.lang}/cars/${params.car_id}`,
@@ -155,7 +105,7 @@ export default async function CarDetailPage({
       <CarDetail
         dictionary={dictionary.common}
         car_id={params.car_id}
-        productCarDetail={carDetail.data}
+        productCarDetail={car}
         lang={params.lang}
       />
 
@@ -164,7 +114,7 @@ export default async function CarDetailPage({
         dictionary={dictionary.common}
         params={params.lang}
         car_id={params.car_id}
-        listCarReview={listCarReview.data}
+        listCarReview={listCarReview}
       />
 
       {/* Recent Car */}
@@ -174,8 +124,11 @@ export default async function CarDetailPage({
       <RecommendationCarDetail
         dictionary={dictionary.common}
         params={params}
-        listCar={listCar.data}
+        listCar={listCar}
       />
     </div>
   );
 }
+
+
+

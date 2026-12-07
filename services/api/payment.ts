@@ -1,5 +1,6 @@
 import { Params, BodyParamsSummary } from "@/types/common";
 import { get, post } from "../axios";
+import { customFetch } from "../http";
 import { serialize } from "@/utils/helpers";
 
 export const fetchDataOrderSummary = async (params: BodyParamsSummary) => {
@@ -19,3 +20,52 @@ export const fetchOrderDetail = async (params: string) => {
 
   return response.data.data;
 };
+export type CreateOrderPayload = {
+  customer_name: string;
+  phone_number: string;
+  address: string;
+  city: string;
+  coupon_code?: string;
+  payment_method_id: number;
+  items: {
+    id: string;
+    price: number;
+    sale_price: number;
+    pickup_location_id: string;
+    pickup_date: string;
+    dropoff_location_id: string;
+    dropoff_date: string;
+  }[];
+};
+
+export const createOrder = async (payload: CreateOrderPayload) => {
+  const response = await post(`/v1/orders`, payload);
+
+  return response.data;
+};
+
+type PaymentActionOptions = { accessToken?: string; lang?: string };
+
+export const capturePayment = (
+  orderID: string,
+  { accessToken, lang }: PaymentActionOptions = {},
+) =>
+  customFetch<{ message: string }>(`/v1/orders/payments/${orderID}/capture`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    lang,
+    body: { orderID },
+  });
+
+export const cancelPayment = (
+  orderID: string,
+  { accessToken, lang }: PaymentActionOptions = {},
+) =>
+  customFetch(`/v1/orders/payments/${orderID}/cancel`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    lang,
+    body: { orderID },
+  });
+
+

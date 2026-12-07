@@ -1,11 +1,12 @@
-import VerifyEmail from "@/components/VerifyEmail";
+﻿import VerifyEmail from "@/components/VerifyEmail";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Metadata } from "next";
 import React, { Suspense } from "react";
 
 export const metadata : Metadata = {
-  title: 'Verify Email',  
+  title: 'Verify Email',
+  robots: { index: false, follow: false },
 }
 
 export default async function VerifyEmailPage({
@@ -23,3 +24,4 @@ export default async function VerifyEmailPage({
     </Suspense>
   );
 }
+

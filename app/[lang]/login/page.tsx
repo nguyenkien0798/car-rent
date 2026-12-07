@@ -1,11 +1,12 @@
-import Login from "@/components/Login";
+﻿import Login from "@/components/Login";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Metadata } from "next";
 import React from "react";
 
 export const metadata : Metadata = {
-  title: 'Login',  
+  title: 'Login',
+  robots: { index: false, follow: false },
 }
 
 export default async function LoginPage({
@@ -23,3 +24,4 @@ export default async function LoginPage({
     </div>
   );
 }
+

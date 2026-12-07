@@ -1,11 +1,12 @@
-import Payment from "@/components/Payment";
+﻿import Payment from "@/components/Payment";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Metadata } from "next";
 import React from "react";
 
 export const metadata : Metadata = {
-  title: 'Payment',  
+  title: 'Payment',
+  robots: { index: false, follow: false },
 }
 
 export default async function PaymentPage({
@@ -43,3 +44,4 @@ export default async function PaymentPage({
     </div>
   );
 }
+

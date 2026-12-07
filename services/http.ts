@@ -1,4 +1,4 @@
-export type QueryParamValue = string | number | boolean | null | undefined;
+﻿export type QueryParamValue = string | number | boolean | null | undefined;
 
 const normalizeQueryParams = (params?: Record<string, QueryParamValue>) => {
   if (!params) return "";
@@ -38,6 +38,8 @@ export const customFetch = async <T>(
     body?: unknown;
     headers?: Record<string, string>;
     lang?: string;
+    /** Server-side only: seconds to cache the response (Next.js data cache). */
+    revalidate?: number | false;
   } = {},
 ): Promise<T> => {
   const baseUrl = (process.env.NEXT_PUBLIC_URL_API || "").replace(/\/+$/, "");
@@ -52,6 +54,10 @@ export const customFetch = async <T>(
       "Accept-Language": locale === "en" ? "en-US" : "vi",
       ...options.headers,
     },
+    next:
+      options.revalidate !== undefined
+        ? { revalidate: options.revalidate }
+        : undefined,
     body:
       options.body !== undefined &&
       options.method &&
@@ -72,3 +78,4 @@ export const customFetch = async <T>(
   const text = await response.text();
   return text ? (JSON.parse(text) as T) : (undefined as T);
 };
+

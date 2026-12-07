@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 "use client";
 
@@ -22,8 +22,12 @@ import {
   getScriptID,
   usePayPalScriptReducer,
 } from "@paypal/react-paypal-js";
-import { post } from "@/services/axios";
-import { customFetch } from "@/services/http";
+import {
+  CreateOrderPayload,
+  createOrder,
+  capturePayment,
+  cancelPayment,
+} from "@/services/api/payment";
 import { PaymentInfo } from "@/types/payment";
 import {
   CreateOrderData,
@@ -178,36 +182,45 @@ export default function Payment({
     coupons,
   ]);
 
+  const buildOrderPayload = (form: {
+    customer_name: string;
+    phone_number: string;
+    address: string;
+    city: string;
+    pickup_location_id: string;
+    pickup_date: string;
+    dropoff_location_id: string;
+    dropoff_date: string;
+  }): CreateOrderPayload => ({
+    customer_name: form.customer_name,
+    phone_number: form.phone_number,
+    address: form.address,
+    city: form.city,
+    coupon_code: coupons ? coupons : "",
+    payment_method_id: paymentMethod,
+    items: [
+      {
+        id: cars_id,
+        price: carPrice,
+        sale_price: saleCarPrice,
+        pickup_location_id: form.pickup_location_id,
+        pickup_date: dayjs(form.pickup_date).format("MM/DD/YYYY"),
+        dropoff_location_id: form.dropoff_location_id,
+        dropoff_date: dayjs(form.dropoff_date).format("MM/DD/YYYY"),
+      },
+    ],
+  });
+
   const onSubmit = async (data: PaymentInfo) => {
     setIsLoadingButtonSubmit(true);
-    const response = await post(`/v1/orders`, {
-      customer_name: data.customer_name,
-      phone_number: data.phone_number,
-      address: data.address,
-      city: data.city,
-      coupon_code: coupons ? coupons : "",
-      // subtotal: subTotal,
-      // total: totalPrice,
-      payment_method_id: paymentMethod,
-      items: [
-        {
-          id: cars_id,
-          price: carPrice,
-          sale_price: saleCarPrice,
-          pickup_location_id: data.pickup_location_id,
-          pickup_date: dayjs(data.pickup_date).format("MM/DD/YYYY"),
-          dropoff_location_id: data.dropoff_location_id,
-          dropoff_date: dayjs(data.dropoff_date).format("MM/DD/YYYY"),
-        },
-      ],
-    });
+    const response = await createOrder(buildOrderPayload(data));
 
-    if (response.data.error_id) {
+    if (response.error_id) {
       setIsLoadingButtonSubmit(false);
-      Notify({ message: response.data.message, type: "error" });
+      Notify({ message: response.message, type: "error" });
     }
 
-    if (response.data.message === "Success") {
+    if (response.message === "Success") {
       setIsLoadingButtonSubmit(false);
       Notify({
         message: `${dictionary.payment.ordersSuccessfully}`,
@@ -218,52 +231,32 @@ export default function Payment({
   };
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const createOrder = async (data: CreateOrderData) => {
+  const createPaypalOrder = async (data: CreateOrderData) => {
     setIsLoadingButtonSubmit(true);
-    const customer_name = watch("customer_name");
-    const phone_number = watch("phone_number");
-    const address = watch("address");
-    const city = watch("city");
-    const pickup_location_id = watch("pickup_location_id");
-    const pickup_date = dayjs(watch("pickup_date")).format("MM/DD/YYYY");
-    const dropoff_location_id = watch("dropoff_location_id");
-    const dropoff_date = dayjs(watch("dropoff_date")).format("MM/DD/YYYY");
 
     // Order is created on the server and the order id is returned
-    // eslint-disable-next-line no-useless-catch
     try {
-      return await post(`/v1/orders`, {
-        customer_name: customer_name,
-        phone_number: phone_number,
-        address: address,
-        city: city,
-        coupon_code: coupons ? coupons : "",
-        // subtotal: subTotal,
-        // total: totalPrice,
-        payment_method_id: paymentMethod,
-        items: [
-          {
-            id: cars_id,
-            price: carPrice,
-            sale_price: saleCarPrice,
-            pickup_location_id: pickup_location_id,
-            pickup_date: pickup_date,
-            dropoff_location_id: dropoff_location_id,
-            dropoff_date: dropoff_date,
-          },
-        ],
-      })
-        .then((response) => response.data)
-        .then((order) => {
-          if (order.message === "Success") {
-            setIsLoadingButtonSubmit(false);
-            return order.data.payment_order_id;
-          }
-          if (order.error_id) {
-            setIsLoadingButtonSubmit(false);
-            Notify({ message: order.message, type: "error" });
-          }
-        });
+      const order = await createOrder(
+        buildOrderPayload({
+          customer_name: watch("customer_name"),
+          phone_number: watch("phone_number"),
+          address: watch("address"),
+          city: watch("city"),
+          pickup_location_id: watch("pickup_location_id"),
+          pickup_date: watch("pickup_date"),
+          dropoff_location_id: watch("dropoff_location_id"),
+          dropoff_date: watch("dropoff_date"),
+        }),
+      );
+
+      if (order.message === "Success") {
+        setIsLoadingButtonSubmit(false);
+        return order.data.payment_order_id;
+      }
+      if (order.error_id) {
+        setIsLoadingButtonSubmit(false);
+        Notify({ message: order.message, type: "error" });
+      }
     } catch (error: any) {
       Notify({ message: error.response.data.message, type: "error" });
       setIsLoadingButtonSubmit(false);
@@ -271,34 +264,27 @@ export default function Payment({
     }
   };
 
-  const onApprove = (data: OnApproveData) => {
-    // eslint-disable-next-line no-useless-catch
+  const paymentOptions = {
+    accessToken: accessToken as string | undefined,
+    lang: locale === "en" ? "en" : "vi",
+  };
+
+  const onApprove = async (data: OnApproveData) => {
     try {
-      // Order is captured on the server
-      return customFetch<{ message: string }>(
-        `/v1/orders/payments/${data.orderID}/capture`,
-        {
-          method: "POST",
-          headers: { Authorization: `Bearer ${accessToken}` },
-          lang: locale === "en" ? "en" : "vi",
-          body: {
-            orderID: data.orderID,
-          },
-        },
-      ).then((orderData) => {
-        if (orderData.message === "Success") {
-          Notify({
-            message: `${dictionary.payment.paymentSuccesfully}`,
-            type: "success",
-          });
-          router.push(`/${params}/orders`, { scroll: true });
-        } else {
-          Notify({
-            message: `${dictionary.payment.ordersFailed}`,
-            type: "error",
-          });
-        }
-      });
+      const orderData = await capturePayment(data.orderID, paymentOptions);
+
+      if (orderData.message === "Success") {
+        Notify({
+          message: `${dictionary.payment.paymentSuccesfully}`,
+          type: "success",
+        });
+        router.push(`/${params}/orders`, { scroll: true });
+      } else {
+        Notify({
+          message: `${dictionary.payment.ordersFailed}`,
+          type: "error",
+        });
+      }
     } catch (error: any) {
       Notify({ message: error.response.data.message, type: "error" });
       throw error;
@@ -306,19 +292,7 @@ export default function Payment({
   };
 
   const onCancel = async (data: Record<string, unknown>) => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      await customFetch(`/v1/orders/payments/${data.orderID}/cancel`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${accessToken}` },
-        lang: locale === "en" ? "en" : "vi",
-        body: {
-          orderID: data.orderID,
-        },
-      });
-    } catch (error) {
-      throw error;
-    }
+    await cancelPayment(data.orderID as string, paymentOptions);
   };
 
   return (
@@ -351,7 +325,7 @@ export default function Payment({
               dictionary={dictionary}
               paymentMethod={paymentMethod}
               trigger={() => trigger()}
-              createOrder={createOrder}
+              createOrder={createPaypalOrder}
               onApprove={onApprove}
               onCancel={onCancel}
               isLoadingButtonSubmit={isLoadingButtonSubmit}
@@ -375,3 +349,5 @@ export default function Payment({
     </div>
   );
 }
+
+

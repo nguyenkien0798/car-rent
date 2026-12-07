@@ -7,7 +7,7 @@ import { Register } from "@/types/auth";
 import Notify from "../Notify";
 import { useRouter } from "next/navigation";
 import { Locale } from "@/i18n-config";
-import { customFetch } from "@/services/http";
+import { registerAccount } from "@/services/api/authService";
 
 export default function Register({
   dictionary,
@@ -20,11 +20,7 @@ export default function Register({
   const [errorMessage, setErrorMessage] = React.useState<string>("");
   const handleSubmitForm = async (register: Register) => {
     try {
-      await customFetch("/v1/auth/register", {
-        method: "POST",
-        lang,
-        body: register,
-      });
+      await registerAccount(register, lang);
       Notify({ message: dictionary.signInSuccessfully, type: "success" });
       router.push("/login");
     } catch (error) {

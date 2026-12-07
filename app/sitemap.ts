@@ -62,12 +62,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   try {
-    const data = await customFetch<{
-      data?: { items?: Array<{ id?: number; updated_at?: string }> };
-    }>("/v1/cars", {
-      query: { limit: 50, page: 1 },
-    });
-    const items = Array.isArray(data?.data?.items) ? data.data.items : [];
+    type CarItem = { id?: number; updated_at?: string };
+    const LIMIT = 100;
+    const MAX_PAGES = 50;
+    const byId = new Map<number, CarItem>();
+
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const data = await customFetch<{
+        data?: { items?: CarItem[]; pagination?: { total?: number } };
+      }>("/v1/cars", {
+        query: { limit: LIMIT, page },
+        revalidate: 3600,
+      });
+      const pageItems = Array.isArray(data?.data?.items) ? data.data.items : [];
+      const before = byId.size;
+      pageItems.forEach((item) => item.id && byId.set(item.id, item));
+
+      const total = data?.data?.pagination?.total ?? 0;
+      // Stop when the page is empty/short, nothing new was added (API ignored
+      // the page param), or everything has been collected.
+      if (
+        pageItems.length < LIMIT ||
+        byId.size === before ||
+        (total && byId.size >= total)
+      ) {
+        break;
+      }
+    }
+    const items = Array.from(byId.values());
 
     const carRoutes: MetadataRoute.Sitemap = items.flatMap((item) => {
       if (!item.id) {

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SidebarFilter from "@/components/SidebarFilter";
 import CardCar from "@/components/CardCar";
 import { getDictionary } from "@/get-dictionary";
@@ -9,7 +9,7 @@ import SliderPrice from "../SliderPrice";
 import FilterPickAndDrop from "../FilterPickAndDrop";
 import { RootState } from "@/redux/store";
 import { useDispatch, useSelector } from "react-redux";
-import { getFilterTag, saveDataPickUpAndDropOff } from "@/redux/slice/product";
+import { saveDataPickUpAndDropOff } from "@/redux/slice/product";
 import { Locale } from "@/i18n-config";
 import { useRouter } from "next/navigation";
 import { DataCardCar, FilterTag, ListCar } from "@/types/product";
@@ -19,7 +19,7 @@ import dayjs from "dayjs";
 import { useForm } from "react-hook-form";
 import NoData from "../../public/images/no-data.png";
 import { appendQueryString } from "@/utils/helpers";
-import { customFetch } from "@/services/http";
+import { getCarTags, getCars } from "@/services/api/carService";
 
 interface PickUpAndDropOff {
   pickup_location_id: string;
@@ -32,6 +32,7 @@ export default function Category({
   dictionary,
   params,
   list,
+  filterTag,
   type_ids,
   capacities,
   max_price,
@@ -44,6 +45,7 @@ export default function Category({
   dictionary: Awaited<ReturnType<typeof getDictionary>>["common"];
   params: { lang: Locale };
   list: ListCar;
+  filterTag?: FilterTag;
   type_ids: string;
   capacities: string;
   max_price: string;
@@ -69,8 +71,14 @@ export default function Category({
   const [listCarCategory, setListCarCategory] = useState<DataCardCar[]>(
     list?.items,
   );
-  const [priceMax, setPriceMax] = useState<number>(0);
-  const [listFilterTag, setListFilterTag] = useState<FilterTag>();
+  const [priceMax, setPriceMax] = useState<number>(
+    filterTag?.price_range.max ?? 0,
+  );
+  const [listFilterTag, setListFilterTag] = useState<FilterTag | undefined>(
+    filterTag,
+  );
+  // The first list/tags come from the server (SSR): only refetch on later changes.
+  const isFirstRender = useRef(true);
 
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
 
@@ -169,9 +177,10 @@ export default function Category({
   }, [pickup_location_id, pickup_date, dropoff_location_id, dropoff_date]);
 
   useEffect(() => {
-    dispatch(getFilterTag());
-    getFilter();
-  }, [params.lang, capacities, type_ids, max_price]);
+    if (!filterTag) {
+      getFilter();
+    }
+  }, [params.lang]);
 
   useEffect(() => {
     if (type_ids) {
@@ -183,6 +192,10 @@ export default function Category({
   }, [capacities, type_ids]);
 
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
     setListCarCategory([]);
     setTotalListCar(0);
     getData();
@@ -204,53 +217,34 @@ export default function Category({
   }, [page]);
 
   const getFilter = async () => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      const listFilter = await customFetch<{ data: FilterTag }>(
-        "/v1/car-tags",
-        {
-          lang: params.lang,
-        },
-      );
+    const listFilter = await getCarTags(params.lang);
 
-      setListFilterTag(listFilter.data);
-      setPriceMax(listFilter.data.price_range.max);
+    setListFilterTag(listFilter);
+    setPriceMax(listFilter.price_range.max);
 
-      return listFilter.data;
-    } catch (error) {
-      throw error;
-    }
+    return listFilter;
   };
 
   const getData = async () => {
-    // eslint-disable-next-line no-useless-catch
-    try {
-      const list = await customFetch<{ data: ListCar }>("/v1/cars", {
-        query: {
-          limit: 9,
-          offset: page,
-          type_ids: type_ids || undefined,
-          capacities: capacities || undefined,
-          max_price: max_price || undefined,
-          search: search || undefined,
-          pickup_location_id: pickup_location_id || undefined,
-          pickup_date: pickup_date
-            ? dayjs(pickup_date).format("MM/DD/YYYY")
-            : undefined,
-          dropoff_location_id: dropoff_location_id || undefined,
-          dropoff_date: dropoff_date
-            ? dayjs(dropoff_date).format("MM/DD/YYYY")
-            : undefined,
-        },
-        lang: params.lang,
-      });
-      setListCarCategory(list.data.items);
-      setTotalListCar(list.data.pagination.total);
+    const list = await getCars(
+      {
+        limit: 9,
+        offset: page,
+        type_ids,
+        capacities,
+        max_price,
+        search,
+        pickup_location_id,
+        pickup_date,
+        dropoff_location_id,
+        dropoff_date,
+      },
+      params.lang,
+    );
+    setListCarCategory(list.items);
+    setTotalListCar(list.pagination.total);
 
-      return list.data;
-    } catch (error) {
-      throw error;
-    }
+    return list;
   };
 
   const fetchData = async () => {
@@ -537,3 +531,4 @@ export default function Category({
     </>
   );
 }
+

@@ -6,15 +6,15 @@ const SliderPrice = ({
   min,
   max,
   handleChangeCommited,
-  defaultValue
+  defaultValue,
 }: {
   min?: number;
   max?: number;
   handleChangeCommited: (
     e: React.SyntheticEvent | Event,
-    newValue: any
+    newValue: any,
   ) => void;
-  defaultValue: number
+  defaultValue: number;
 }) => {
   const searchParams = useSearchParams();
   const max_price = searchParams.get("max_price");
@@ -23,7 +23,7 @@ const SliderPrice = ({
     <Slider
       sx={{
         "&.MuiSlider-root": {
-          height: {md: "12px", xs: "8px"},
+          height: { md: "12px", xs: "8px" },
           color: "#3563E9",
         },
       }}
