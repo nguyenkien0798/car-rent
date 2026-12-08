@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { SxProps, TextField, TextFieldProps, Theme } from "@mui/material";
@@ -25,7 +25,7 @@ export const appInputSx: SxProps<Theme> = {
       backgroundColor: "#FFFFFF",
       boxShadow: "0 0 0 3px rgba(79, 70, 229, 0.14)",
       "& fieldset": {
-        borderColor: "#4F46E5",
+        borderColor: "var(--color-primary)",
         borderWidth: "1.5px",
       },
     },
@@ -61,7 +61,7 @@ export const appInputSx: SxProps<Theme> = {
     fontSize: "14px",
     color: "#90A3BF",
     "&.Mui-focused": {
-      color: "#4F46E5",
+      color: "var(--color-primary)",
     },
   },
   "& .MuiFormHelperText-root": {

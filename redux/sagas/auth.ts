@@ -1,5 +1,6 @@
 import { PayloadAction } from "@reduxjs/toolkit";
 import { call, put, takeLatest } from "redux-saga/effects";
+import { getCookie } from "cookies-next";
 import {
   loginUser,
   registerUser,
@@ -59,19 +60,18 @@ function* getCurrentUserSaga() {
   try {
     const result: User = yield call(getMe);
     yield put(getCurrentUserSuccess(result));
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    yield put(getCurrentUserError(error.response.data.data));
+  } catch {
+    yield put(getCurrentUserError());
   }
 }
 
 function* logoutSaga() {
+  const token = getCookie("access_token");
+  yield put(logoutSucces());
   try {
-    yield call(logoutUser);
-    yield put(logoutSucces());
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) { 
-    yield put(logoutSucces());
+    yield call(logoutUser, typeof token === "string" ? token : undefined);
+  } catch {
+    // Cookies are already cleared above
   }
 }
 

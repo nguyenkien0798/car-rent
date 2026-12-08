@@ -80,8 +80,8 @@ export const customFetch = async <T>(
       typeof window !== "undefined" &&
       !cleanUrl.includes("auth/login")
     ) {
-      deleteCookie("access_token");
-      deleteCookie("refresh_token");
+      deleteCookie("access_token", { path: "/" });
+      deleteCookie("refresh_token", { path: "/" });
       const currentLocale = locale === "en" ? "en" : "vi";
       if (!window.location.pathname.endsWith("/login")) {
         const callbackPath = encodeURIComponent(

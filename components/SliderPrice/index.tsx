@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Slider } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 
@@ -24,7 +24,7 @@ const SliderPrice = ({
       sx={{
         "&.MuiSlider-root": {
           height: { md: "12px", xs: "8px" },
-          color: "#4F46E5",
+          color: "var(--color-primary)",
         },
       }}
       defaultValue={max_price ? +max_price : defaultValue}

@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { getDictionary } from "@/get-dictionary";
 import LoginForm from "../LoginForm";
-import { Login } from "@/types/auth";
+import type { Login } from "@/types/auth";
 import { useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
 import { getCurrentUser } from "@/redux/slice/auth";
@@ -43,8 +43,8 @@ export default function Login({
     });
 
     if (data.message === "Success") {
-      setCookie("access_token", data.data.access_token);
-      setCookie("refresh_token", data.data.refresh_token);
+      setCookie("access_token", data.data.access_token, { path: "/" });
+      setCookie("refresh_token", data.data.refresh_token, { path: "/" });
       Notify({ message: dictionary.signInSuccessfully, type: "success" });
       dispatch(getCurrentUser());
       if (callbackUrl) {

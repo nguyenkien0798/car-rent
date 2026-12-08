@@ -4,6 +4,7 @@ export interface RootStatePayment {
   ordersSummary: OrdersSummary;
   listOrder: DataListOrders;
   orderDetail?: DataOrderDetail;
+  isLoadingOrderDetail: boolean;
   errorRentalSummary?: ErrorRentalSummary;
 }
 

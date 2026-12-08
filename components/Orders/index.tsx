@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import {
@@ -25,7 +25,7 @@ import NoData from "../../public/images/no-data.png";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: "#4F46E5",
+    backgroundColor: "var(--color-primary)",
     color: theme.palette.common.white,
     fontWeight: 700,
     fontSize: { xs: 14, sm: 18 },

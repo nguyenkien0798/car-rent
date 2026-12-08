@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { MenuItem, SxProps, TextField, TextFieldProps, Theme } from "@mui/material";
@@ -31,7 +31,7 @@ export const appMenuProps = {
         },
         "&.Mui-selected": {
           backgroundColor: "rgba(79, 70, 229, 0.1)",
-          color: "#4F46E5",
+          color: "var(--color-primary)",
           fontWeight: 600,
           "&:hover": {
             backgroundColor: "rgba(79, 70, 229, 0.16)",

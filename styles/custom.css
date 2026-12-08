@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Global Custom Styles
+   Chỉnh sửa màu sắc, font size, bo góc và style dùng chung tại file này.
+   ========================================================================== */
+
+:root {
+  /* Theme Colors - Đen / Xám sang trọng (chỉ cần đổi ở đây để đổi màu toàn app) */
+  --color-primary: #18181b;
+  --color-primary-hover: #3f3f46;
+  --color-primary-dark: #09090b;
+  --color-primary-accent: #52525b;
+  --color-primary-soft: #18181b2e;
+  --color-secondary-soft: #52525b33;
+  --color-border-accent: #d4d4d8;
+  --color-border-accent-soft: #d4d4d899;
+  --color-bg-page: #f4f4f5;
+  --color-bg-card: #ffffff;
+  --color-border-light: #00000026;
+
+  /* Font Sizes - Mobile (default) */
+  --font-size-title: 20px;
+  --font-size-subtitle: 14px;
+  --font-size-heading: 15px;
+  --font-size-body: 13px;
+  --font-size-sm: 13px;
+  --font-size-total: 15px;
+  --font-size-btn: 14px;
+
+  /* Radius */
+  --radius-card: 15px;
+  --radius-btn: 5px;
+}
+
+@media (min-width: 680px) {
+  :root {
+    --font-size-heading: 18px;
+    --font-size-body: 15px;
+    --font-size-sm: 14px;
+    --font-size-total: 17px;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --font-size-title: 28px;
+    --font-size-subtitle: 15px;
+  }
+}
+
+/* ==========================================================================
+   Reusable Typography & UI Classes
+   ========================================================================== */
+
+.app-card {
+  background-color: var(--color-bg-card);
+  border-radius: var(--radius-card);
+}
+
+.app-divider {
+  height: 1px;
+  background-color: var(--color-border-light);
+}
+
+.app-title {
+  font-size: var(--font-size-title);
+}
+
+.app-subtitle {
+  font-size: var(--font-size-subtitle);
+}
+
+.app-heading {
+  font-size: var(--font-size-heading);
+}
+
+.app-text {
+  font-size: var(--font-size-body);
+}
+
+.app-text-sm {
+  font-size: var(--font-size-sm);
+}
+
+.app-total {
+  font-size: var(--font-size-total);
+}
+
+.app-btn-primary {
+  font-size: var(--font-size-btn);
+  color: #ffffff;
+  font-weight: 700;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-btn);
+  transition: background-color 0.2s ease;
+}
+
+.app-btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}

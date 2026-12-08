@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import Radio from "@mui/joy/Radio";
 import RadioGroup from "@mui/joy/RadioGroup";
 import { getDictionary } from "@/get-dictionary";
@@ -11,7 +11,7 @@ const styleRadioButton = {
     fontSize: { xs: "14px", sm: "16px" },
   },
   "& .MuiRadio-icon": {
-    color: "#4F46E5 !important",
+    color: "var(--color-primary) !important",
   },
   "&.MuiRadio-root": {
     display: "flex",
@@ -61,8 +61,8 @@ export default function PaymentMethod({
             <div className="px-[32px] py-[16px] flex items-center justify-between bg-[#F6F7F9] rounded-[10px]">
               <Radio
                 checkedIcon={
-                  <div className="w-4 h-4 flex justify-center items-center bg-[#7C3AED4D] rounded-[50%]">
-                    <div className="w-2 h-2 bg-[#4F46E5] rounded-[50%]"></div>
+                  <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
+                    <div className="w-2 h-2 bg-[var(--color-primary)] rounded-[50%]"></div>
                   </div>
                 }
                 sx={styleRadioButton}
@@ -80,8 +80,8 @@ export default function PaymentMethod({
               <div className=" py-[16px]">
                 <Radio
                   checkedIcon={
-                    <div className="w-4 h-4 flex justify-center items-center bg-[#7C3AED4D] rounded-[50%]">
-                      <div className="w-2 h-2 bg-[#4F46E5] rounded-[50%]"></div>
+                    <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
+                      <div className="w-2 h-2 bg-[var(--color-primary)] rounded-[50%]"></div>
                     </div>
                   }
                   sx={styleRadioButton}

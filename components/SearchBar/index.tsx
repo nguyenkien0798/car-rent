@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+﻿/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
@@ -23,7 +23,7 @@ const styleInput = {
     borderRadius: "30px",
     padding: "12px",
     paddingRight: "48px",
-    border: "1px solid #C7D2FE66",
+    border: "1px solid var(--color-border-accent-soft)",
   },
   "& .MuiInputBase-input": {
     padding: 0,
@@ -178,12 +178,12 @@ const SearchBar = ({
         }}
         variant="outlined"
       />
-      <div className="absolute right-[10px] hd:hidden sm:flex justify-center w-[48px] h-[48px] sm:border-0 xs:border-[1px] xs:border-solid xs:border-[#C7D2FE66] rounded-[10px] cursor-pointer">
+      <div className="absolute right-[10px] hd:hidden sm:flex justify-center w-[48px] h-[48px] sm:border-0 xs:border-[1px] xs:border-solid xs:border-[var(--color-border-accent-soft)] rounded-[10px] cursor-pointer">
         <IconButton onClick={handleOpenPopover}>
           <Image src={FilterIcon} alt="filter-icon" width={24} height={24} />
         </IconButton>
       </div>
-      <div className="xs:flex sm:hidden justify-center w-[48px] h-[48px] sm:border-0 xs:border-[1px] xs:border-solid xs:border-[#C7D2FE66] rounded-[10px] cursor-pointer">
+      <div className="xs:flex sm:hidden justify-center w-[48px] h-[48px] sm:border-0 xs:border-[1px] xs:border-solid xs:border-[var(--color-border-accent-soft)] rounded-[10px] cursor-pointer">
         <IconButton sx={{ width: "48px" }} onClick={handleOpenPopover}>
           <Image src={FilterIcon} alt="filter-icon" width={24} height={24} />
         </IconButton>
@@ -247,7 +247,7 @@ const SearchBar = ({
           </div>
           <div className="mt-[16px] flex justify-center">
             <button
-              className="px-[20px] py-[6px] text-white font-semibold bg-[#4F46E5] rounded-[4px] hover:bg-[#7C3AED]"
+              className="px-[20px] py-[6px] text-white font-semibold bg-[var(--color-primary)] rounded-[4px] hover:bg-[var(--color-primary-hover)]"
               onClick={handleSubmitFilter}
             >
               {dictionary.common.search}

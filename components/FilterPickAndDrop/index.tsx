@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
@@ -35,7 +35,7 @@ const compactControlSx = {
       backgroundColor: "#FFFFFF",
       boxShadow: "0 0 0 3px rgba(79, 70, 229, 0.12)",
       "& fieldset": {
-        borderColor: "#4F46E5",
+        borderColor: "var(--color-primary)",
       },
     },
   },
@@ -73,8 +73,8 @@ const datePickerPaperSx = {
   boxShadow: "0 10px 30px rgba(26, 32, 44, 0.12)",
   border: "1px solid #E2E8F0",
   "& .MuiPickersDay-root.Mui-selected": {
-    backgroundColor: "#4F46E5",
-    "&:hover": { backgroundColor: "#3730A3" },
+    backgroundColor: "var(--color-primary)",
+    "&:hover": { backgroundColor: "var(--color-primary-hover)" },
   },
 };
 
@@ -111,12 +111,12 @@ const FilterPickAndDrop = ({
     <div className="xs:px-[20px] lg:px-[32px] py-[22px] bg-white w-full rounded-[10px] shadow-[0_2px_10px_rgba(26,32,44,0.03)]">
       <div className="mb-[16px] flex items-center">
         {isPickUp ? (
-          <div className="w-4 h-4 flex justify-center items-center bg-[#4F46E54D] rounded-full">
-            <div className="w-2 h-2 bg-[#4F46E5] rounded-full" />
+          <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-primary-soft)] rounded-full">
+            <div className="w-2 h-2 bg-[var(--color-primary)] rounded-full" />
           </div>
         ) : (
-          <div className="w-4 h-4 flex justify-center items-center bg-[#7C3AED4D] rounded-full">
-            <div className="w-2 h-2 bg-[#7C3AED] rounded-full" />
+          <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-full">
+            <div className="w-2 h-2 bg-[var(--color-primary-hover)] rounded-full" />
           </div>
         )}
         <p className="ml-[8px] text-[16px] font-semibold text-[#1A202C]">
@@ -153,7 +153,7 @@ const FilterPickAndDrop = ({
           />
         </div>
 
-        <div className="w-[1px] bg-[#C7D2FE66] my-1 shrink-0" />
+        <div className="w-[1px] bg-[var(--color-border-accent-soft)] my-1 shrink-0" />
 
         <div className="flex-1 min-w-0">
           <p className="mb-2 text-[14px] font-bold text-[#1A202C]">

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
@@ -39,7 +39,7 @@ export default function RecentCarDetail({
             <p className="text-[#90A3BF] text-[16px] font-semibold">
               {dictionary.titleRecentCar}
             </p>
-            <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[#4F46E5] font-semibold cursor-pointer">
+            <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[var(--color-primary)] font-semibold cursor-pointer">
               {dictionary.viewAll}
             </p>
           </div>

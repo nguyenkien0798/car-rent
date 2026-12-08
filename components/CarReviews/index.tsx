@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Rating } from "@mui/material";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
@@ -61,7 +61,7 @@ export default function CarReviews({
           <p className="text-[20px] text-[#1A202C] font-semibold leading-[25px]">
             {dictionary.reviews}
           </p>
-          <p className="text-[14px] text-white font-bold bg-[#4F46E5] leading-[17.64px] rounded-[4px] px-[20px] py-[6px]">
+          <p className="text-[14px] text-white font-bold bg-[var(--color-primary)] leading-[17.64px] rounded-[4px] px-[20px] py-[6px]">
             {totalCarReview}
           </p>
         </div>

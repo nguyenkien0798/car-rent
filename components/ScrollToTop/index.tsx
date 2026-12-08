@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import React from 'react'
 import ScrollToTop from 'react-scroll-up'
@@ -8,7 +8,7 @@ export default function ScrollToTopButton() {
 
   return (
     <ScrollToTop showUnder={160}>
-      <ArrowCircleUpIcon sx={{ color: '#4F46E5', fontSize: '36px' }}/>
+      <ArrowCircleUpIcon sx={{ color: 'var(--color-primary)', fontSize: '36px' }}/>
     </ScrollToTop>
   )
 }

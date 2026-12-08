@@ -48,8 +48,8 @@ export const registerUser = async (params: Register) => {
 
 export const loginUser = async (params: Login) => {
   const response = await post("/v1/auth/login", params);
-  setCookie("access_token", response.data.data.access_token);
-  setCookie("refresh_token", response.data.data.refresh_token);
+  setCookie("access_token", response.data.data.access_token, { path: "/" });
+  setCookie("refresh_token", response.data.data.refresh_token, { path: "/" });
   return response;
 };
 
@@ -82,9 +82,9 @@ export const refreshToken = async (): Promise<string | null> => {
     if (!newAccessToken) {
       return null;
     }
-    setCookie("access_token", newAccessToken);
+    setCookie("access_token", newAccessToken, { path: "/" });
     if (newRefreshToken) {
-      setCookie("refresh_token", newRefreshToken);
+      setCookie("refresh_token", newRefreshToken, { path: "/" });
     }
     return newAccessToken;
   } catch {
@@ -92,8 +92,10 @@ export const refreshToken = async (): Promise<string | null> => {
   }
 };
 
-export const logoutUser = async () => {
-  const response = await post(`/v1/auth/logout`);
+export const logoutUser = async (token?: string) => {
+  const response = await httpRequest.post(`/v1/auth/logout`, undefined, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
 
   return response;
 };

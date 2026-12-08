@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useState } from "react";
 import {
@@ -73,35 +73,35 @@ const labels = {
     actions: "Actions",
   },
   vi: {
-    title: "Quản lý xe",
-    add: "Thêm xe",
-    edit: "Sửa xe",
-    name: "Tên",
-    description: "Mô tả",
-    thumbnail: "Link ảnh đại diện (hoặc tải lên)",
-    upload: "Tải lên",
-    steering: "Hộp số",
-    gasoline: "Nhiên liệu",
-    capacity: "Số chỗ",
-    price: "Giá",
-    salePrice: "Giá khuyến mãi",
-    type: "Loại xe",
-    location: "Địa điểm",
-    popular: "Phổ biến",
-    recommended: "Đề xuất",
-    images: "Hình ảnh",
-    addImage: "Thêm ảnh",
-    imageUrl: "Link ảnh",
-    imageTitle: "Tiêu đề",
-    imageContent: "Nội dung",
-    save: "Lưu",
-    cancel: "Hủy",
-    remove: "Xóa",
-    confirmDelete: "Xóa xe này?",
-    saved: "Lưu thành công",
-    deleted: "Xóa thành công",
-    empty: "Chưa có xe",
-    actions: "Thao tác",
+    title: "Quáº£n lÃ½ xe",
+    add: "ThÃªm xe",
+    edit: "Sá»­a xe",
+    name: "TÃªn",
+    description: "MÃ´ táº£",
+    thumbnail: "Link áº£nh Ä‘áº¡i diá»‡n (hoáº·c táº£i lÃªn)",
+    upload: "Táº£i lÃªn",
+    steering: "Há»™p sá»‘",
+    gasoline: "NhiÃªn liá»‡u",
+    capacity: "Sá»‘ chá»—",
+    price: "GiÃ¡",
+    salePrice: "GiÃ¡ khuyáº¿n mÃ£i",
+    type: "Loáº¡i xe",
+    location: "Äá»‹a Ä‘iá»ƒm",
+    popular: "Phá»• biáº¿n",
+    recommended: "Äá» xuáº¥t",
+    images: "HÃ¬nh áº£nh",
+    addImage: "ThÃªm áº£nh",
+    imageUrl: "Link áº£nh",
+    imageTitle: "TiÃªu Ä‘á»",
+    imageContent: "Ná»™i dung",
+    save: "LÆ°u",
+    cancel: "Há»§y",
+    remove: "XÃ³a",
+    confirmDelete: "XÃ³a xe nÃ y?",
+    saved: "LÆ°u thÃ nh cÃ´ng",
+    deleted: "XÃ³a thÃ nh cÃ´ng",
+    empty: "ChÆ°a cÃ³ xe",
+    actions: "Thao tÃ¡c",
   },
 } as const;
 
@@ -313,12 +313,12 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
           startIcon={<AddIcon />}
           onClick={openCreate}
           sx={{
-            backgroundColor: "#4F46E5",
+            backgroundColor: "var(--color-primary)",
             borderRadius: "8px",
             textTransform: "none",
             fontWeight: 600,
             boxShadow: "none",
-            "&:hover": { backgroundColor: "#3730A3", boxShadow: "none" },
+            "&:hover": { backgroundColor: "var(--color-primary-hover)", boxShadow: "none" },
           }}
         >
           {t.add}
@@ -441,8 +441,8 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                 sx={{
                   height: "46px",
                   borderRadius: "10px",
-                  borderColor: "#4F46E5",
-                  color: "#4F46E5",
+                  borderColor: "var(--color-primary)",
+                  color: "var(--color-primary)",
                   textTransform: "none",
                   fontWeight: 600,
                   flexShrink: 0,
@@ -511,7 +511,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                     onChange={(e) => setField("is_popular", e.target.checked)}
                     sx={{
                       color: "#90A3BF",
-                      "&.Mui-checked": { color: "#4F46E5" },
+                      "&.Mui-checked": { color: "var(--color-primary)" },
                     }}
                   />
                 }
@@ -526,7 +526,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                     }
                     sx={{
                       color: "#90A3BF",
-                      "&.Mui-checked": { color: "#4F46E5" },
+                      "&.Mui-checked": { color: "var(--color-primary)" },
                     }}
                   />
                 }
@@ -544,7 +544,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                   startIcon={<AddIcon />}
                   onClick={addImage}
                   sx={{
-                    color: "#4F46E5",
+                    color: "var(--color-primary)",
                     textTransform: "none",
                     fontWeight: 600,
                   }}
@@ -578,8 +578,8 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                     sx={{
                       height: "46px",
                       borderRadius: "10px",
-                      borderColor: "#4F46E5",
-                      color: "#4F46E5",
+                      borderColor: "var(--color-primary)",
+                      color: "var(--color-primary)",
                       textTransform: "none",
                       fontWeight: 600,
                       flexShrink: 0,
@@ -626,13 +626,13 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
               variant="contained"
               disabled={saving}
               sx={{
-                backgroundColor: "#4F46E5",
+                backgroundColor: "var(--color-primary)",
                 textTransform: "none",
                 fontWeight: 600,
                 borderRadius: "8px",
                 px: 3,
                 boxShadow: "none",
-                "&:hover": { backgroundColor: "#3730A3", boxShadow: "none" },
+                "&:hover": { backgroundColor: "var(--color-primary-hover)", boxShadow: "none" },
               }}
             >
               {t.save}

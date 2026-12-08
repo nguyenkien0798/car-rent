@@ -11,8 +11,10 @@ import { User } from "@/types/auth";
 import { getDictionary } from "@/get-dictionary";
 import { useDispatch } from "react-redux";
 import { logout } from "@/redux/slice/auth";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Locale } from "@/i18n-config";
+
+const PROTECTED_SEGMENTS = ["admin", "payment", "orders"];
 
 const Avatar = ({
   user,
@@ -26,6 +28,7 @@ const Avatar = ({
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const dispatch = useDispatch();
   const router = useRouter();
+  const pathname = usePathname();
 
   const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -39,7 +42,10 @@ const Avatar = ({
 
   const handleLogoutUser = () => {
     dispatch(logout());
-    router.push(`/${lang}/`);
+    const firstSegment = pathname.split("/")[2];
+    if (PROTECTED_SEGMENTS.includes(firstSegment)) {
+      router.push(`/${lang}/`);
+    }
   };
 
   const redirectOrdersPage = () => {

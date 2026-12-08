@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useState } from "react";
@@ -83,7 +83,7 @@ export default function PaymentConfirm({
             <button
               type="submit"
               disabled={!checkoboxAgreeTerms}
-              className={`${!checkoboxAgreeTerms && "bg-[#cccccc]"} xs:px-[16px] sm:px-[32px] xs:py-[10px] sm:py-[16px] bg-[#4F46E5] xs:text-[12px] sm:text-[16px] text-[#FFFFFF] font-bold xs:leading-[15px] sm:leading-[20px] xs:rounded-[4px] sm:rounded-[10px]`}
+              className={`${!checkoboxAgreeTerms && "bg-[#cccccc]"} xs:px-[16px] sm:px-[32px] xs:py-[10px] sm:py-[16px] bg-[var(--color-primary)] xs:text-[12px] sm:text-[16px] text-[#FFFFFF] font-bold xs:leading-[15px] sm:leading-[20px] xs:rounded-[4px] sm:rounded-[10px]`}
             >
               {isLoadingButtonSubmit ? (
                 <RefreshIcon className="animate-spin h-4" />

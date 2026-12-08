@@ -80,17 +80,21 @@ const authSlice = createSlice({
     getCurrentUserSuccess: (state, action: PayloadAction<User>) => {
       state.user = action.payload;
       if (state.user) {
-        setCookie("user", state.user);
+        setCookie("user", state.user, { path: "/" });
       }
     },
-    getCurrentUserError: () => {
-      deleteCookie("user");
+    getCurrentUserError: (state) => {
+      state.user = undefined;
+      deleteCookie("user", { path: "/" });
+      deleteCookie("access_token", { path: "/" });
+      deleteCookie("refresh_token", { path: "/" });
     },
 
     logoutRefreshToken: (state) => {
       state.user = undefined;
-      deleteCookie('access_token')
-      deleteCookie('refresh_token')
+      deleteCookie("user", { path: "/" });
+      deleteCookie("access_token", { path: "/" });
+      deleteCookie("refresh_token", { path: "/" });
     },
 
     logout: (state) => {
@@ -101,9 +105,9 @@ const authSlice = createSlice({
       state.user = undefined;
     },
     logoutSucces: () => {
-      deleteCookie("user");
-      deleteCookie("access_token");
-      deleteCookie("refresh_token");
+      deleteCookie("user", { path: "/" });
+      deleteCookie("access_token", { path: "/" });
+      deleteCookie("refresh_token", { path: "/" });
     },
   },
 });

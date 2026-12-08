@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { Locale } from "@/i18n-config";
 import CardCar from "../CardCar";
@@ -23,7 +23,7 @@ export default function PopularCar({
         <p className="text-[#90A3BF] text-[16px] font-semibold">
           {dictionary.titlePopularCar}
         </p>
-        <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[#4F46E5] font-semibold cursor-pointer">
+        <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[var(--color-primary)] font-semibold cursor-pointer">
           {dictionary.viewAll}
         </p>
       </div>

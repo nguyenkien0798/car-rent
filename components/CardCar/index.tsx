@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Image from "next/image";
@@ -141,7 +141,7 @@ const CardCar = ({
           </div>
           <button
             onClick={redirectPayment}
-            className="text-[16px] text-white font-semibold bg-[#4F46E5] px-[20px] py-[8px] rounded-[5px] hover:bg-[#7C3AED] normal-case shrink-0"
+            className="text-[16px] text-white font-semibold bg-[var(--color-primary)] px-[20px] py-[8px] rounded-[5px] hover:bg-[var(--color-primary-hover)] normal-case shrink-0"
           >
             {dictionary.rentalNow}
           </button>
@@ -229,7 +229,7 @@ const CardCar = ({
           </div>
           <button
             onClick={redirectPayment}
-            className="text-[12px] text-white font-semibold bg-[#4F46E5] px-[16px] py-[10px] rounded-[5px] hover:bg-[#7C3AED] normal-case"
+            className="text-[12px] text-white font-semibold bg-[var(--color-primary)] px-[16px] py-[10px] rounded-[5px] hover:bg-[var(--color-primary-hover)] normal-case"
           >
             {dictionary.rentalNow}
           </button>

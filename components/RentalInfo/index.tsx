@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useEffect, useRef } from "react";
@@ -36,7 +36,7 @@ const styleDatePicker = {
       backgroundColor: "#FFFFFF",
       boxShadow: "0 0 0 3px rgba(79, 70, 229, 0.12)",
       "& fieldset": {
-        borderColor: "#4F46E5",
+        borderColor: "var(--color-primary)",
       },
     },
   },
@@ -109,8 +109,8 @@ export default function RentalInfo({
         {/* Pick up */}
         <div className="xs:mt-[24px] sm:mt-[32px]">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 flex justify-center items-center bg-[#4F46E54D] rounded-[50%]">
-              <div className="w-2 h-2 bg-[#4F46E5] rounded-[50%]"></div>
+            <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-primary-soft)] rounded-[50%]">
+              <div className="w-2 h-2 bg-[var(--color-primary)] rounded-[50%]"></div>
             </div>
             <p className="text-[16px] text-[#1A202C] font-semibold leading-[20px]">
               {dictionary.payment.pickUp}
@@ -189,8 +189,8 @@ export default function RentalInfo({
         {/* Drop off */}
         <div className="mt-[32px]">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 flex justify-center items-center bg-[#7C3AED4D] rounded-[50%]">
-              <div className="w-2 h-2 bg-[#7C3AED] rounded-[50%]"></div>
+            <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
+              <div className="w-2 h-2 bg-[var(--color-primary-hover)] rounded-[50%]"></div>
             </div>
             <p className="text-[16px] text-[#1A202C] font-semibold leading-[20px]">
               {dictionary.payment.dropOff}

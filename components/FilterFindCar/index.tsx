@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect } from "react";
 import FilterPickAndDrop from "../FilterPickAndDrop";
@@ -124,7 +124,7 @@ export default function FilterFindCar({
           <button
             onClick={handleFindCar}
             className="xs:w-full sm:w-[400px] absolute sm:left-[50%] sm:top-[210%] sm:translate-y-[-25%] sm:translate-x-[-50%] mh:left-[50%] mh:top-[90%] mh:translate-y-[-25%] mh:translate-x-[-50%] rounded-[4px] 
-              w-[400px] bg-[#4F46E5] text-white font-semibold py-[8px] hover:bg-[#7C3AED] normal-case"
+              w-[400px] bg-[var(--color-primary)] text-white font-semibold py-[8px] hover:bg-[var(--color-primary-hover)] normal-case"
           >
             {dictionary.findCar}
           </button>

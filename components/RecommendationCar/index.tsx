@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect } from "react";
 import CardCar from "../CardCar";
@@ -75,7 +75,7 @@ export default function RecommendationCar({
         ) : (
           <button
             onClick={handleShowMore}
-            className="px-[20px] py-[10px] text-white font-semibold bg-[#4F46E5] rounded-[4px] hover:bg-[#7C3AED] normal-case"
+            className="px-[20px] py-[10px] text-white font-semibold bg-[var(--color-primary)] rounded-[4px] hover:bg-[var(--color-primary-hover)] normal-case"
           >
             {dictionary.btnShowMore}
           </button>

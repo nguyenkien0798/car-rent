@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import {
@@ -172,13 +172,13 @@ export default function LoginForm({
         {errorMessage && <p className="mt-8 text-center text-[12px] text-[#D32F2F] font-medium">{errorMessage}</p>}
         <button
           type="submit"
-          className="w-full mt-8 px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[#4F46E5] font-bold hover:bg-[#7C3AED] rounded-[10px]"
+          className="w-full mt-8 px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[var(--color-primary)] font-bold hover:bg-[var(--color-primary-hover)] rounded-[10px]"
         >
           {dictionary.signin}
         </button>
         <Typography sx={{ mt: 4, textAlign: "center" }}>
           {dictionary.dontHaveAnAccount}{" "}
-          <Link className="underline text-[#4338CA]" href={`/register`}>
+          <Link className="underline text-[var(--color-primary)]" href={`/register`}>
             {dictionary.signupHere}
           </Link>
         </Typography>

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+﻿/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -478,7 +478,7 @@ export default function Category({
                 <button
                   onClick={handleFindCar}
                   className="xs:w-full sm:w-[400px] absolute sm:left-[50%] sm:top-[180%] sm:translate-y-[-25%] sm:translate-x-[-50%] lg:left-[50%] lg:top-[180%] lg:translate-y-[-25%] lg:translate-x-[-50%] xl:top-[90%] rounded-[4px] 
-                  w-[400px] bg-[#4F46E5] text-white font-semibold py-[8px] hover:bg-[#7C3AED] normal-case"
+                  w-[400px] bg-[var(--color-primary)] text-white font-semibold py-[8px] hover:bg-[var(--color-primary-hover)] normal-case"
                 >
                   {dictionary.findCar}
                 </button>
@@ -508,7 +508,7 @@ export default function Category({
               ""
             ) : (
               <button
-                className="px-[20px] py-[10px] text-white font-semibold bg-[#4F46E5] rounded-[4px] hover:bg-[#7C3AED] normal-case"
+                className="px-[20px] py-[10px] text-white font-semibold bg-[var(--color-primary)] rounded-[4px] hover:bg-[var(--color-primary-hover)] normal-case"
                 onClick={handleShowMore}
               >
                 {dictionary.btnShowMore}

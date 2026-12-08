@@ -6,7 +6,8 @@ import {
   getOrdersSummarySuccess,
   getOrderSummaryError,
   getOrderDetail,
-  getOrderDetailSuccess
+  getOrderDetailSuccess,
+  getOrderDetailFailure
 } from "../slice/payment";
 import { PayloadAction } from "@reduxjs/toolkit";
 import { DataListOrders, DataOrderDetail, OrdersSummary } from "@/types/payment";
@@ -35,13 +36,11 @@ function* getListOrdersSaga(action: PayloadAction<Params>) {
 }
 
 function* getOrderDetailsSaga(action: PayloadAction<string>) {
-  // eslint-disable-next-line no-useless-catch
   try {
     const result: DataOrderDetail = yield call(fetchOrderDetail, action.payload);
     yield put(getOrderDetailSuccess(result));
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    throw error
+  } catch {
+    yield put(getOrderDetailFailure());
   }
 }
 

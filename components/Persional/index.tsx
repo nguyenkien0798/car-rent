@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 
@@ -32,7 +32,7 @@ const Persional = ({
                 color: '#596780',
                 width: '44px', 
                 height: '44px',
-                border: '1px solid #C7D2FE'
+                border: '1px solid var(--color-border-accent)'
               }}
               aria-label="favorite"
             >
@@ -43,7 +43,7 @@ const Persional = ({
                 color: '#596780',
                 width: '44px', 
                 height: '44px',
-                border: '1px solid #C7D2FE'
+                border: '1px solid var(--color-border-accent)'
               }}
               aria-label="favorite"
             >
@@ -54,7 +54,7 @@ const Persional = ({
                 color: '#596780',
                 width: '44px', 
                 height: '44px',
-                border: '1px solid #C7D2FE'
+                border: '1px solid var(--color-border-accent)'
               }}
               aria-label="favorite"
             >
@@ -73,9 +73,12 @@ const Persional = ({
           <div>
             <SwitchLanguage lang={lang} />
           </div>
-          <button className="px-[20px] py-[10px] text-[#FFFFFF] font-semibold bg-[#4F46E5] rounded-[10px] hover:bg-[#7C3AED]">
-            <Link href={`/${lang}/login`}>{dictionary.signIn}</Link>
-          </button>
+          <Link
+            href={`/${lang}/login`}
+            className="inline-block px-[20px] py-[10px] text-[#FFFFFF] font-semibold bg-[var(--color-primary)] rounded-[10px] hover:bg-[var(--color-primary-hover)]"
+          >
+            {dictionary.signIn}
+          </Link>
         </div>
       )}
     </div>

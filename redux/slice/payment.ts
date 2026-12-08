@@ -31,7 +31,8 @@ const initialState: RootStatePayment = {
       offset: 0,
       total: 0
     }
-  }
+  },
+  isLoadingOrderDetail: false,
 };
 
 const paymentSlice = createSlice({
@@ -54,10 +55,22 @@ const paymentSlice = createSlice({
     },
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    getOrderDetail(state, action: PayloadAction<string>) {},
+    getOrderDetail(state, action: PayloadAction<string>) {
+      state.isLoadingOrderDetail = true;
+      state.orderDetail = undefined;
+    },
     getOrderDetailSuccess: (state, action: PayloadAction<DataOrderDetail>) => {
-      state.orderDetail = action.payload
-    }
+      state.orderDetail = action.payload;
+      state.isLoadingOrderDetail = false;
+    },
+    getOrderDetailFailure: (state) => {
+      state.orderDetail = undefined;
+      state.isLoadingOrderDetail = false;
+    },
+    resetOrderDetail: (state) => {
+      state.orderDetail = undefined;
+      state.isLoadingOrderDetail = false;
+    },
   },
 });
 
@@ -69,6 +82,8 @@ export const {
   getListOrdersSuccess,
   getOrderDetail,
   getOrderDetailSuccess,
+  getOrderDetailFailure,
+  resetOrderDetail,
 } = paymentSlice.actions;
 
 export default paymentSlice.reducer;

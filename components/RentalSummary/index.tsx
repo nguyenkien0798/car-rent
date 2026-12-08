@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -156,7 +156,7 @@ export default function RentalSummary({
 
         <div className="mt-[32px] flex items-center gap-4">
           <div
-            className="flex items-center justify-center xs:w-[116px] sm:w-[132px] xs:h-[80px] sm:h-[108px] rounded-[8px] bg-gradient-to-br from-[#4F46E5] to-[#7C3AED] p-2"
+            className="flex items-center justify-center xs:w-[116px] sm:w-[132px] xs:h-[80px] sm:h-[108px] rounded-[8px] bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary-hover)] p-2"
           >
             <img
               className=""
@@ -190,7 +190,7 @@ export default function RentalSummary({
           </div>
         </div>
 
-        <div className="my-8 border-[1px] border-solid broder-[#C7D2FE66]"></div>
+        <div className="my-8 border-[1px] border-solid broder-[var(--color-border-accent-soft)]"></div>
 
         <div className="flex justify-between">
           <p className="xs:text-[12px] sm:text-[16px] text-[#90A3BF] font-medium xs:leading-[15px] sm:leading-[24px]">

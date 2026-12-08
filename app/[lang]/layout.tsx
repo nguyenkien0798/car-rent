@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import "@/styles/custom.css";
 import { i18n, type Locale } from "../../i18n-config";
 import { ReduxProvider } from "@/redux/provider";
 import Header from "@/components/Header";
@@ -78,7 +79,7 @@ export default async function RootLayout({
         <PaypalProvider>
           <ReduxProvider>
             <Header dictionary={dictionary} lang={params.lang} />
-            <div className="bg-[#F5F5FA]">{children}</div>
+            <div className="bg-[var(--color-bg-page)]">{children}</div>
             <ScropToTop />
             <Footer dictionary={dictionary.footer} />
             <ToastContainer />

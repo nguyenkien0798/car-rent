@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import React, { useEffect, useState } from 'react'
 import CardCar from "../CardCar";
@@ -29,7 +29,7 @@ export default function RecommendationCarDetail({
         <p className="text-[#90A3BF] text-[16px] font-semibold">
           {dictionary.titleRecommendationCar}
         </p>
-        <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[#4F46E5] font-semibold cursor-pointer">
+        <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[var(--color-primary)] font-semibold cursor-pointer">
           {dictionary.viewAll}
         </p>
       </div>
