@@ -8,7 +8,7 @@ export default function ScrollToTopButton() {
 
   return (
     <ScrollToTop showUnder={160}>
-      <ArrowCircleUpIcon sx={{ color: '#3563E9', fontSize: '36px' }}/>
+      <ArrowCircleUpIcon sx={{ color: '#4F46E5', fontSize: '36px' }}/>
     </ScrollToTop>
   )
 }

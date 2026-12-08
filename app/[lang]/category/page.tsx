@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Category from "@/components/Category";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
@@ -88,7 +88,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    keywords: ["car rental", "Morent", ...carType, filters || "vehicle rental"],
+    keywords: ["car rental", "DriveX", ...carType, filters || "vehicle rental"],
     alternates: {
       canonical: `/${params.lang}/category`,
       languages: {
@@ -102,7 +102,7 @@ export async function generateMetadata({
       title,
       description,
       images: [...imageUrl],
-      siteName: "Morent",
+      siteName: "DriveX",
       locale: params.lang === "en" ? "en_US" : "vi_VN",
     },
   };
@@ -148,7 +148,7 @@ export default async function CategoryPage({
       },
       params.lang,
     ),
-    getCarTags(params.lang, CAR_REVALIDATE),
+    getCarTags(params.lang, CAR_REVALIDATE).catch(() => undefined),
   ]);
 
   const categorySchema = {
@@ -169,7 +169,7 @@ export default async function CategoryPage({
       item: {
         "@type": "Car",
         name: car.name,
-        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://morent.com"}/${params.lang}/cars/${car.id}`,
+        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/${params.lang}/cars/${car.id}`,
         image: car.thumbnail_url,
         offers: {
           "@type": "Offer",

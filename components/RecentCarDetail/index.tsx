@@ -39,7 +39,7 @@ export default function RecentCarDetail({
             <p className="text-[#90A3BF] text-[16px] font-semibold">
               {dictionary.titleRecentCar}
             </p>
-            <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[#3563E9] font-semibold cursor-pointer">
+            <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[#4F46E5] font-semibold cursor-pointer">
               {dictionary.viewAll}
             </p>
           </div>
@@ -47,7 +47,7 @@ export default function RecentCarDetail({
             {listCar?.map((item: DataCardCar, index: number) => (
               <CardCar
                 list={item}
-                key={item.id + index}
+                key={`${item.id}-${index}`}
                 dictionary={dictionary}
                 params={params}
               />
@@ -58,7 +58,7 @@ export default function RecentCarDetail({
             {listCar?.map((item: DataCardCar, index: number) => (
               <CardCar
                 list={item}
-                key={item.id + index}
+                key={`${item.id}-${index}`}
                 dictionary={dictionary}
                 params={params}
               />

@@ -52,7 +52,7 @@ export default function OrderDetail({
           {/* Info Order */}
           {orderDetail?.items.map((item, index) => (
             <div
-              key={item.id + index}
+              key={`${item.id}-${index}`}
               className="mt-4 flex lx:flex-row xs:flex-col lx:justify-between"
             >
               <div className="flex xs:justify-between sm:justify-start items-center gap-8">
@@ -75,8 +75,8 @@ export default function OrderDetail({
               <div className="flex xs:flex-col md:flex-row xs:justify-start md:justify-between lx:justify-start md:items-center xs:gap-8 md:gap-20">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 flex justify-center items-center bg-[#3563E94D] rounded-[50%]">
-                      <div className="w-2 h-2 bg-[#3563E9] rounded-[50%]"></div>
+                    <div className="w-4 h-4 flex justify-center items-center bg-[#4F46E54D] rounded-[50%]">
+                      <div className="w-2 h-2 bg-[#4F46E5] rounded-[50%]"></div>
                     </div>
                     <p className="xs:text-[16px] sm:text-[18px] font-semibold">
                       {dictionary.orders.pickUp}
@@ -106,8 +106,8 @@ export default function OrderDetail({
 
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 flex justify-center items-center bg-[#5CAFFC4D] rounded-[50%]">
-                      <div className="w-2 h-2 bg-[#54A6FF] rounded-[50%]"></div>
+                    <div className="w-4 h-4 flex justify-center items-center bg-[#7C3AED4D] rounded-[50%]">
+                      <div className="w-2 h-2 bg-[#7C3AED] rounded-[50%]"></div>
                     </div>
                     <p className="xs:text-[16px] sm:text-[18px] font-semibold">
                       {dictionary.orders.dropOff}
@@ -222,7 +222,7 @@ export default function OrderDetail({
           </div>
 
           <div className="mt-10 mb-4 flex justify-center">
-            <button className="w-[140px] text-white font-bold bg-[#3563E9] px-[20px] py-[10px] rounded-[5px] hover:bg-[#54A6FF] uppercase">
+            <button className="w-[140px] text-white font-bold bg-[#4F46E5] px-[20px] py-[10px] rounded-[5px] hover:bg-[#7C3AED] uppercase">
               {dictionary.orders.download}
             </button>
           </div>

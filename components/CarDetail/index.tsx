@@ -80,7 +80,7 @@ export default function ProductCarDetail({
             {productCarDetail?.images.map((item, index) => (
               <div
                 key={index}
-                className={`w-[33%] xs:p-[4px] rounded-[10px] cursor-pointer ${imageActive === index + 1 ? "sm:p-[8px] border-[2px] border-solid border-[#3563E9]" : ""}`}
+                className={`w-[33%] xs:p-[4px] rounded-[10px] cursor-pointer ${imageActive === index + 1 ? "sm:p-[8px] border-[2px] border-solid border-[#4F46E5]" : ""}`}
                 onClick={() => {
                   setImageSlider(item.image_url);
                   setImageTitle(item.title);
@@ -177,7 +177,7 @@ export default function ProductCarDetail({
             </div>
             <button
               onClick={redirectPayment}
-              className="text-[16px] text-white font-semibold bg-[#3563E9] xs:px-[16px] xs:py-[8px] sm:px-[32px] sm:py-[16px] rounded-[5px] hover:bg-[#54A6FF] normal-case"
+              className="text-[16px] text-white font-semibold bg-[#4F46E5] xs:px-[16px] xs:py-[8px] sm:px-[32px] sm:py-[16px] rounded-[5px] hover:bg-[#7C3AED] normal-case"
             >
               {dictionary.rentalNow}
             </button>

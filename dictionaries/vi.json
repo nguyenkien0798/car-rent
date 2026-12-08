@@ -82,7 +82,7 @@
   "privacyPolicy": {
     "title": "Chính sách bảo mật",
     "subTitle": "Bằng cách sử dụng trang web này, bạn đồng ý rằng bạn hiểu, chấp nhận và đồng ý với tuyên bố Chính sách quyền riêng tư của chúng tôi.",
-    "contentPrivacyPolicy": "Chúng tôi tôn trọng quyền riêng tư của bạn. Chúng tôi đảm bảo với bạn rằng tất cả thông tin được gửi hoặc thu thập trong quá trình sử dụng Trang web và các dịch vụ sẽ được Morent giữ bí mật nghiêm ngặt và được PHPJabbers 'duy nhất' sử dụng cho mục đích tiếp thị cũng như nâng cao và cải thiện trải nghiệm trực tuyến của người dùng. Chúng tôi không chia sẻ, thuê, bán hoặc tiết lộ thông tin này cho bất kỳ cá nhân, tổ chức hoặc bên thứ ba nào vì bất kỳ lý do gì, ngoại trừ theo yêu cầu của Pháp luật, Quy định hoặc Cơ quan chính phủ. Loại thông tin mà chúng tôi thu thập và lưu giữ tùy thuộc vào sự tương tác của bạn với Trang web của chúng tôi.",
+    "contentPrivacyPolicy": "Chúng tôi tôn trọng quyền riêng tư của bạn. Chúng tôi đảm bảo với bạn rằng tất cả thông tin được gửi hoặc thu thập trong quá trình sử dụng Trang web và các dịch vụ sẽ được DriveX giữ bí mật nghiêm ngặt và được PHPJabbers 'duy nhất' sử dụng cho mục đích tiếp thị cũng như nâng cao và cải thiện trải nghiệm trực tuyến của người dùng. Chúng tôi không chia sẻ, thuê, bán hoặc tiết lộ thông tin này cho bất kỳ cá nhân, tổ chức hoặc bên thứ ba nào vì bất kỳ lý do gì, ngoại trừ theo yêu cầu của Pháp luật, Quy định hoặc Cơ quan chính phủ. Loại thông tin mà chúng tôi thu thập và lưu giữ tùy thuộc vào sự tương tác của bạn với Trang web của chúng tôi.",
     "whatWeCollect": "Những gì chúng tôi thu thập",
     "contentWhatWeCollect1": "Chúng tôi thu thập thông tin nhận dạng cá nhân mà bạn cung cấp cho chúng tôi, bao gồm tên, địa chỉ gửi thư, số điện thoại, địa chỉ email và các thông tin khác. Tất cả thông tin này được Người dùng tự nguyện cung cấp thông qua nhiều biểu mẫu web khác nhau như tài khoản người dùng, biểu mẫu đặt hàng, email, biểu mẫu gửi hoặc sản phẩm hoặc các yêu cầu thông tin khác. Chúng tôi cũng có thể thu thập thông tin liên quan đến liên hệ của bạn với nhóm hỗ trợ khách hàng của chúng tôi hoặc lưu trữ kết quả khi bạn trả lời khảo sát.",
     "contentWhatWeCollect2": "Chúng tôi cũng thu thập các loại thông tin không thể nhận dạng cá nhân khác nhau về khách truy cập trang web của chúng tôi. Chúng bao gồm nhưng không giới hạn ở URL giới thiệu, địa chỉ IP của Người dùng, thời gian truy cập, địa chỉ trang web giới thiệu, các trang đã truy cập, thời gian dành cho Trang web, v.v.",
@@ -95,7 +95,7 @@
   "termsOfService": {
     "title": "Điều khoản Dịch vụ",
     "acceptanceOfTerms": "Chấp Nhận Các Điều Khoản",
-    "contentAcceptance": "Bằng cách truy cập hoặc sử dụng các dịch vụ do Morent cung cấp, bạn đồng ý tuân thủ các điều khoản và điều kiện này. Nếu bạn không đồng ý với bất kỳ phần nào của các điều khoản này, bạn không được sử dụng dịch vụ của chúng tôi.",
+    "contentAcceptance": "Bằng cách truy cập hoặc sử dụng các dịch vụ do DriveX cung cấp, bạn đồng ý tuân thủ các điều khoản và điều kiện này. Nếu bạn không đồng ý với bất kỳ phần nào của các điều khoản này, bạn không được sử dụng dịch vụ của chúng tôi.",
     "rentalAgreement": "Hợp Đồng Cho Thuê Xe",
     "contentRentalAgreement1": "Điều Kiện Đủ Điều Kiện: Để thuê xe, bạn phải đạt ít nhất 18 tuổi và có giấy phép lái xe hợp lệ.",
     "contentRentalAgreement2": "Đặt Chỗ: Việc đặt chỗ phụ thuộc vào sự có sẵn của xe và xác nhận. Chúng tôi có quyền hủy bỏ hoặc điều chỉnh đặt chỗ theo quyết định của chúng tôi.",
@@ -110,7 +110,7 @@
     "contentCancellation1": "Hủy Đặt Chỗ: Quý khách có thể hủy đặt chỗ trong vòng 1 giờ/ngày trước khi đặt chỗ để được hoàn trả. Hủy muộn có thể phải trả phí.",
     "contentCancellation2": "Hoàn Trả: Quyết định hoàn trả phụ thuộc vào quyền của chúng tôi và có thể được xử lý theo chính sách hoàn trả của chúng tôi.",
     "insuranceAndLiability": "Bảo Hiểm và Trách Nhiệm",
-    "contentInsurance1": "Bảo Hiểm: Morent cung cấp các tùy chọn bảo hiểm, và khuyến khích khách hàng xem xét và chọn bảo hiểm phù hợp với nhu cầu của họ.",
+    "contentInsurance1": "Bảo Hiểm: DriveX cung cấp các tùy chọn bảo hiểm, và khuyến khích khách hàng xem xét và chọn bảo hiểm phù hợp với nhu cầu của họ.",
     "contentInsurance2": "Trách Nhiệm: Khách hàng chịu trách nhiệm cho bất kỳ thiệt hại hoặc mất mát nào đối với xe thuê trong thời gian thuê.",
     "terminationOfAgreement": "Chấm Dứt Hợp Đồng",
     "contentTermination": "Chúng tôi giữ quyền chấm dứt hợp đồng thuê bất cứ lúc nào nếu bạn vi phạm các điều khoản và điều kiện quy định tại đây.",
@@ -150,7 +150,7 @@
     "podcast": "Chương trình radio",
     "inviteAFriend": "Mời bạn bè",
     "socials": "Mạng xã hội",
-    "copyright": "©2024 MORENT. Đã đăng ký bản quyền",
+    "copyright": "©2024 DRIVEX. Đã đăng ký bản quyền",
     "privacyPolicy": "Chính sách và bảo mật",
     "termsCondition": "Điều khoản và điều kiện"
   },

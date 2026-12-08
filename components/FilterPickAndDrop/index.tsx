@@ -2,58 +2,79 @@
 "use client";
 
 import React from "react";
-
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
 import dayjs from "dayjs";
 import { getDictionary } from "@/get-dictionary";
 import { Controller } from "react-hook-form";
+import AppSelect from "@/components/common/AppSelect";
+import { InputAdornment } from "@mui/material";
 
-const styleSelect = {
-  minWidth: { xs: "100px", sm: "180px" },
-  "& .MuiInputBase-root": {
-    background: "transparent",
-    pt: "-8px",
-    fontSize: "12px",
+const compactControlSx = {
+  "& .MuiOutlinedInput-root": {
+    height: "44px",
+    backgroundColor: "#F6F7F9",
+    borderRadius: "10px",
+    fontSize: "13px",
+    color: "#1A202C",
+    transition: "background-color 0.15s ease, box-shadow 0.15s ease",
+    "& fieldset": {
+      borderColor: "transparent",
+      borderWidth: "1.5px",
+    },
+    "&:hover": {
+      backgroundColor: "#EFF2F7",
+      "& fieldset": {
+        borderColor: "#CBD5E1",
+      },
+    },
+    "&.Mui-focused": {
+      backgroundColor: "#FFFFFF",
+      boxShadow: "0 0 0 3px rgba(79, 70, 229, 0.12)",
+      "& fieldset": {
+        borderColor: "#4F46E5",
+      },
+    },
+  },
+  "& .MuiInputBase-input": {
+    padding: "10px 12px 10px 4px",
+    fontSize: "13px",
+    fontWeight: 500,
+    color: "#1A202C",
+    "&::placeholder": {
+      color: "#90A3BF",
+      opacity: 1,
+      fontWeight: 400,
+    },
   },
   "& .MuiSelect-select": {
-    pl: 0,
-    pt: 2,
+    padding: "10px 34px 10px 4px !important",
+    display: "flex",
+    alignItems: "center",
   },
-  "& .MuiInputBase-root::before": {
-    borderBottom: "0",
+  "& .MuiSelect-icon": {
+    color: "#90A3BF",
+    fontSize: "20px",
+    right: "10px",
   },
-  "& .MuiFormControl-root": {
-    mt: "9px",
-  },
-  "& .MuiFormLabel-root": {
-    pt: "8px",
+  "& .MuiInputAdornment-positionEnd .MuiIconButton-root": {
+    color: "#90A3BF",
+    padding: "4px",
+    marginRight: "-4px",
   },
 };
 
-const styleDatePicker = {
-  "& .MuiFormControl-root": {
-    minWidth: 0,
-  },
-  "& .MuiInputBase-root": {
-    width: { xs: "150px", sm: "180px" },
-    fontSize: "12px",
-    backgroundColor: "#FFFFFF",
-  },
-  "& .MuiInputBase-root::before": {
-    borderBottom: "0",
-  },
-  "& .MuiInputBase-input": {
-    pl: 0,
-    pt: 2,
-  },
-  "& .MuiButtonBase-root": {
-    pb: "4px",
+const datePickerPaperSx = {
+  mt: 0.75,
+  borderRadius: "12px",
+  boxShadow: "0 10px 30px rgba(26, 32, 44, 0.12)",
+  border: "1px solid #E2E8F0",
+  "& .MuiPickersDay-root.Mui-selected": {
+    backgroundColor: "#4F46E5",
+    "&:hover": { backgroundColor: "#3730A3" },
   },
 };
 
@@ -68,157 +89,125 @@ const FilterPickAndDrop = ({
   control: any;
   watch: any;
 }) => {
-
   const todayNow = new Date();
+  const isPickUp = title === dictionary.pickUp;
+  const locationField = isPickUp ? "pickup_location_id" : "dropoff_location_id";
+  const dateField = isPickUp ? "pickup_date" : "dropoff_date";
+
+  const cityOptions = [
+    { value: "1", label: dictionary.danang },
+    { value: "2", label: dictionary.quangnam },
+  ];
+
+  const dateValue = isPickUp
+    ? watch("pickup_date")
+      ? dayjs(watch("pickup_date"))
+      : dayjs(todayNow)
+    : watch("dropoff_date")
+      ? dayjs(watch("dropoff_date"))
+      : dayjs(watch("pickup_date") || todayNow);
 
   return (
-    <>
-      <div className="xs:px-[24px] lg:px-[48px] py-[24px] bg-white w-full rounded-[10px]">
-        <div className="mb-[16px] flex items-center">
-          {title === dictionary.pickUp && (
-            <div className="w-4 h-4 flex justify-center items-center bg-[#3563E94D] rounded-[50%]">
-              <div className="w-2 h-2 bg-[#3563E9] rounded-[50%]"></div>
-            </div>
-          )}
-          {title === dictionary.dropOff && (
-            <div className="w-4 h-4 flex justify-center items-center bg-[#5CAFFC4D] rounded-[50%]">
-              <div className="w-2 h-2 bg-[#54A6FF] rounded-[50%]"></div>
-            </div>
-          )}
-          <p className="ml-[8px] text-[16px] font-semibold">{title}</p>
+    <div className="xs:px-[20px] lg:px-[32px] py-[22px] bg-white w-full rounded-[10px] shadow-[0_2px_10px_rgba(26,32,44,0.03)]">
+      <div className="mb-[16px] flex items-center">
+        {isPickUp ? (
+          <div className="w-4 h-4 flex justify-center items-center bg-[#4F46E54D] rounded-full">
+            <div className="w-2 h-2 bg-[#4F46E5] rounded-full" />
+          </div>
+        ) : (
+          <div className="w-4 h-4 flex justify-center items-center bg-[#7C3AED4D] rounded-full">
+            <div className="w-2 h-2 bg-[#7C3AED] rounded-full" />
+          </div>
+        )}
+        <p className="ml-[8px] text-[16px] font-semibold text-[#1A202C]">
+          {title}
+        </p>
+      </div>
+
+      <div className="flex items-stretch gap-4 sm:gap-5">
+        <div className="flex-1 min-w-0">
+          <p className="mb-2 text-[14px] font-bold text-[#1A202C]">
+            {dictionary.location}
+          </p>
+          <Controller
+            name={locationField}
+            control={control}
+            render={({ field }) => (
+              <AppSelect
+                value={watch(locationField) || ""}
+                onChange={(e) => field.onChange(e)}
+                placeholder={dictionary.selectYourCity}
+                options={cityOptions}
+                sx={compactControlSx}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" sx={{ mr: 0.5, ml: 0.5 }}>
+                      <LocationOnOutlinedIcon
+                        sx={{ fontSize: "18px", color: "#90A3BF" }}
+                      />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            )}
+          />
         </div>
-        <div className="flex justify-between gap-[10px]">
-          <div>
-            <p className="text-[16px] font-bold">{dictionary.location}</p>
-            <div>
-              {title === dictionary.pickUp ? (
-                <Controller
-                  name="pickup_location_id"
-                  control={control}
-                  render={({ field }) => (
-                    <FormControl variant="filled" sx={styleSelect}>
-                      <Select
-                        sx={{
-                          "& .MuiSvgIcon-root": {
-                            mt: 0.5,
+
+        <div className="w-[1px] bg-[#C7D2FE66] my-1 shrink-0" />
+
+        <div className="flex-1 min-w-0">
+          <p className="mb-2 text-[14px] font-bold text-[#1A202C]">
+            {dictionary.date}
+          </p>
+          <Controller
+            name={dateField}
+            control={control}
+            render={({ field }) => (
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  sx={{ width: "100%" }}
+                  format="DD/MM/YYYY"
+                  minDate={
+                    isPickUp
+                      ? dayjs(todayNow)
+                      : watch("pickup_date")
+                        ? dayjs(watch("pickup_date"))
+                        : dayjs(todayNow)
+                  }
+                  maxDate={
+                    isPickUp && watch("dropoff_date")
+                      ? dayjs(watch("dropoff_date"))
+                      : undefined
+                  }
+                  value={dateValue}
+                  onChange={(e) => field.onChange(e)}
+                  slots={{
+                    openPickerIcon: CalendarTodayOutlinedIcon,
+                  }}
+                  slotProps={{
+                    desktopPaper: { sx: datePickerPaperSx },
+                    openPickerIcon: { sx: { fontSize: "18px", color: "#90A3BF" } },
+                    textField: {
+                      variant: "outlined",
+                      fullWidth: true,
+                      placeholder: `${dictionary.selectYourDate}`,
+                      sx: [
+                        compactControlSx,
+                        {
+                          "& .MuiInputBase-input": {
+                            paddingLeft: "14px",
                           },
-                        }}
-                        value={watch('pickup_location_id')}
-                        onChange={(e) => field.onChange(e)}
-                        displayEmpty
-                        renderValue={
-                          watch('pickup_location_id') !== ""
-                            ? undefined
-                            : () => (
-                                <div className="text-[#aaa] text-[12px]">
-                                  {dictionary.selectYourCity}
-                                </div>
-                              )
-                        }
-                        IconComponent={KeyboardArrowDownIcon}
-                      >
-                        <MenuItem value={"1"}>{dictionary.danang}</MenuItem>
-                        <MenuItem value={"2"}>{dictionary.quangnam}</MenuItem>
-                      </Select>
-                    </FormControl>
-                  )}
+                        },
+                      ],
+                    },
+                  }}
                 />
-              ) : (
-                <Controller
-                  name="dropoff_location_id"
-                  control={control}
-                  render={({ field }) => (
-                    <FormControl variant="filled" sx={styleSelect}>
-                      <Select
-                        sx={{
-                          "& .MuiSvgIcon-root": {
-                            mt: 0.5,
-                          },
-                        }}
-                        value={watch('dropoff_location_id')}
-                        onChange={(e) => field.onChange(e)}
-                        displayEmpty
-                        renderValue={
-                          watch('dropoff_location_id') !== ""
-                            ? undefined
-                            : () => (
-                                <div className="text-[#aaa] text-[12px]">
-                                  {dictionary.selectYourCity}
-                                </div>
-                              )
-                        }
-                        IconComponent={KeyboardArrowDownIcon}
-                      >
-                        <MenuItem value={"1"}>{dictionary.danang}</MenuItem>
-                        <MenuItem value={"2"}>{dictionary.quangnam}</MenuItem>
-                      </Select>
-                    </FormControl>
-                  )}
-                />
-              )}
-            </div>
-          </div>
-          <div className="w-[1px] border-[1px] border-[#C3D4E966]"></div>
-          <div>
-            <p className="text-[16px] font-bold">{dictionary.date}</p>
-            <div>
-              {title === dictionary.pickUp ? (
-                <Controller
-                  name="pickup_date"
-                  control={control}
-                  render={({ field }) => (
-                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                      <DatePicker
-                        sx={styleDatePicker}
-                        format="DD/MM/YYYY"
-                        minDate={dayjs(todayNow)}
-                        maxDate={dayjs(watch("dropoff_date"))}
-                        value={watch('pickup_date') ? dayjs(watch('pickup_date')) : dayjs(todayNow)}
-                        onChange={(e) => field.onChange(e)}
-                        slots={{
-                          openPickerIcon: KeyboardArrowDownIcon,
-                        }}
-                        slotProps={{
-                          textField: {
-                            variant: "filled",
-                            placeholder: `${dictionary.selectYourDate}`,
-                          },
-                        }}
-                      />
-                    </LocalizationProvider>
-                  )}
-                />
-              ) : (
-                <Controller
-                  name="dropoff_date"
-                  control={control}
-                  render={({ field }) => (
-                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                      <DatePicker
-                        sx={styleDatePicker}
-                        format="DD/MM/YYYY"
-                        minDate={watch("pickup_date") ? dayjs(watch("pickup_date")) : dayjs(todayNow)}
-                        value={watch('dropoff_date') ? dayjs(watch('dropoff_date')) : dayjs(watch('pickup_date'))}
-                        onChange={(e) => field.onChange(e)}
-                        slots={{
-                          openPickerIcon: KeyboardArrowDownIcon,
-                        }}
-                        slotProps={{
-                          textField: {
-                            variant: "filled",
-                            placeholder: `${dictionary.selectYourDate}`,
-                          },
-                        }}
-                      />
-                    </LocalizationProvider>
-                  )}
-                />
-              )}
-            </div>
-          </div>
+              </LocalizationProvider>
+            )}
+          />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

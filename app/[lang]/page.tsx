@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import type { Metadata } from "next";
 import AdvertisingBanner from "@/components/AdvertisingBanner";
 import FilterFindCar from "@/components/FilterFindCar";
@@ -28,14 +28,14 @@ export async function generateMetadata({
 
   const description =
     params.lang === "en"
-      ? "Find the best car rental deals in Vietnam with Morent. Easy booking, flexible daily rentals, and trusted vehicles for every trip."
-      : "Tìm xe thuê tốt nhất tại Việt Nam cùng Morent. Đặt xe dễ dàng, linh hoạt theo ngày và dịch vụ tin cậy cho mọi chuyến đi.";
+      ? "Find the best car rental deals in Vietnam with DriveX. Easy booking, flexible daily rentals, and trusted vehicles for every trip."
+      : "Tìm xe thuê tốt nhất tại Việt Nam cùng DriveX. Đặt xe dễ dàng, linh hoạt theo ngày và dịch vụ tin cậy cho mọi chuyến đi.";
 
   return {
     title:
       params.lang === "en" ? "Car Rental in Vietnam" : "Thuê xe tại Việt Nam",
     description,
-    keywords: [...carName, "Morent", "car rental", ...carType],
+    keywords: [...carName, "DriveX", "car rental", ...carType],
     alternates: {
       canonical: `/${params.lang}`,
       languages: {
@@ -48,11 +48,11 @@ export async function generateMetadata({
       type: "website",
       title:
         params.lang === "en"
-          ? "Morent | Car Rental in Vietnam"
-          : "Morent | Thuê xe tại Việt Nam",
+          ? "DriveX | Car Rental in Vietnam"
+          : "DriveX | Thuê xe tại Việt Nam",
       description,
       images: [...imageUrl],
-      siteName: "Morent",
+      siteName: "DriveX",
       locale: params.lang === "en" ? "en_US" : "vi_VN",
     },
   };
@@ -71,21 +71,21 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
     "@type": "WebSite",
     name:
       params.lang === "en"
-        ? "Morent | Car Rental in Vietnam"
-        : "Morent | Thuê xe tại Việt Nam",
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://morent.com"}/${params.lang}`,
+        ? "DriveX | Car Rental in Vietnam"
+        : "DriveX | Thuê xe tại Việt Nam",
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/${params.lang}`,
     description:
       params.lang === "en"
-        ? "Find the best car rental deals in Vietnam with Morent. Easy booking, flexible daily rentals, and trusted vehicles for every trip."
-        : "Tìm xe thuê tốt nhất tại Việt Nam cùng Morent. Đặt xe dễ dàng, linh hoạt theo ngày và dịch vụ tin cậy cho mọi chuyến đi.",
+        ? "Find the best car rental deals in Vietnam with DriveX. Easy booking, flexible daily rentals, and trusted vehicles for every trip."
+        : "Tìm xe thuê tốt nhất tại Việt Nam cùng DriveX. Đặt xe dễ dàng, linh hoạt theo ngày và dịch vụ tin cậy cho mọi chuyến đi.",
     publisher: {
       "@type": "Organization",
-      name: "Morent",
-      logo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://morent.com"}/images/icon_car.png`,
+      name: "DriveX",
+      logo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/images/icon_car.png`,
     },
     potentialAction: {
       "@type": "SearchAction",
-      target: `${process.env.NEXT_PUBLIC_SITE_URL || "https://morent.com"}/${params.lang}/category?search={search_term_string}`,
+      target: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/${params.lang}/category?search={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   };
@@ -98,8 +98,8 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
       />
       <h1 className="sr-only">
         {params.lang === "en"
-          ? "Morent | Premium car rental in Vietnam"
-          : "Morent | Thuê xe cao cấp tại Việt Nam"}
+          ? "DriveX | Premium car rental in Vietnam"
+          : "DriveX | Thuê xe cao cấp tại Việt Nam"}
       </h1>
       <AdvertisingBanner dictionary={dictionary.banner} />
       {/* Filter Pick up and Drop off */}

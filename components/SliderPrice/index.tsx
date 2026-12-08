@@ -24,7 +24,7 @@ const SliderPrice = ({
       sx={{
         "&.MuiSlider-root": {
           height: { md: "12px", xs: "8px" },
-          color: "#3563E9",
+          color: "#4F46E5",
         },
       }}
       defaultValue={max_price ? +max_price : defaultValue}

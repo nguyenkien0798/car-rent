@@ -86,17 +86,22 @@ export default function Category({
     setOpenDrawer(newOpen);
   };
 
+  const todayNow = new Date();
   const { control, watch, setValue } = useForm<PickUpAndDropOff>({
     defaultValues: {
-      pickup_location_id: "",
-      pickup_date: "",
-      dropoff_location_id: "",
-      dropoff_date: "",
+      pickup_location_id:
+        pickup_location_id || dataPickUpAndDropOff?.pickup_location_id || "",
+      pickup_date: pickup_date
+        ? dayjs(pickup_date).toString()
+        : dataPickUpAndDropOff?.pickup_date || "",
+      dropoff_location_id:
+        dropoff_location_id || dataPickUpAndDropOff?.dropoff_location_id || "",
+      dropoff_date: dropoff_date
+        ? dayjs(dropoff_date).toString()
+        : dataPickUpAndDropOff?.dropoff_date || dayjs(todayNow).toString(),
     },
     mode: "all",
   });
-
-  const todayNow = new Date();
   const buildCategoryRoute = (nextValues?: {
     type_ids?: string;
     capacities?: string;
@@ -473,7 +478,7 @@ export default function Category({
                 <button
                   onClick={handleFindCar}
                   className="xs:w-full sm:w-[400px] absolute sm:left-[50%] sm:top-[180%] sm:translate-y-[-25%] sm:translate-x-[-50%] lg:left-[50%] lg:top-[180%] lg:translate-y-[-25%] lg:translate-x-[-50%] xl:top-[90%] rounded-[4px] 
-                  w-[400px] bg-[#3563E9] text-white font-semibold py-[8px] hover:bg-[#54A6FF] normal-case"
+                  w-[400px] bg-[#4F46E5] text-white font-semibold py-[8px] hover:bg-[#7C3AED] normal-case"
                 >
                   {dictionary.findCar}
                 </button>
@@ -487,7 +492,7 @@ export default function Category({
               {listCarCategory.map((car, index) => (
                 <CardCar
                   list={car}
-                  key={car.id + index}
+                  key={`${car.id}-${index}`}
                   dictionary={dictionary}
                   params={params}
                   isListCategory={true}
@@ -503,7 +508,7 @@ export default function Category({
               ""
             ) : (
               <button
-                className="px-[20px] py-[10px] text-white font-semibold bg-[#3563E9] rounded-[4px] hover:bg-[#54A6FF] normal-case"
+                className="px-[20px] py-[10px] text-white font-semibold bg-[#4F46E5] rounded-[4px] hover:bg-[#7C3AED] normal-case"
                 onClick={handleShowMore}
               >
                 {dictionary.btnShowMore}

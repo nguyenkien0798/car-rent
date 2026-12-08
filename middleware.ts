@@ -59,7 +59,7 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (segments.join("/") === "payment" || segments.join("/") === "orders" || (segments[0] === "orders" && segments.length > 1)) {
+  if (segments[0] === "admin" || segments.join("/") === "payment" || segments.join("/") === "orders" || (segments[0] === "orders" && segments.length > 1)) {
     const accessToken = request.cookies.get("access_token")?.value;
 
     if (!accessToken) {
@@ -77,4 +77,5 @@ export const config = {
     "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|images/|.*\\..*).*)",
   ],
 };
+
 

@@ -32,7 +32,7 @@ const Persional = ({
                 color: '#596780',
                 width: '44px', 
                 height: '44px',
-                border: '1px solid #C3D4E9'
+                border: '1px solid #C7D2FE'
               }}
               aria-label="favorite"
             >
@@ -43,7 +43,7 @@ const Persional = ({
                 color: '#596780',
                 width: '44px', 
                 height: '44px',
-                border: '1px solid #C3D4E9'
+                border: '1px solid #C7D2FE'
               }}
               aria-label="favorite"
             >
@@ -54,7 +54,7 @@ const Persional = ({
                 color: '#596780',
                 width: '44px', 
                 height: '44px',
-                border: '1px solid #C3D4E9'
+                border: '1px solid #C7D2FE'
               }}
               aria-label="favorite"
             >
@@ -73,7 +73,7 @@ const Persional = ({
           <div>
             <SwitchLanguage lang={lang} />
           </div>
-          <button className="px-[20px] py-[10px] text-[#FFFFFF] font-semibold bg-[#3563E9] rounded-[10px] hover:bg-[#54A6FF]">
+          <button className="px-[20px] py-[10px] text-[#FFFFFF] font-semibold bg-[#4F46E5] rounded-[10px] hover:bg-[#7C3AED]">
             <Link href={`/${lang}/login`}>{dictionary.signIn}</Link>
           </button>
         </div>

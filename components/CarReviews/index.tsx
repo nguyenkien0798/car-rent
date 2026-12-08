@@ -61,7 +61,7 @@ export default function CarReviews({
           <p className="text-[20px] text-[#1A202C] font-semibold leading-[25px]">
             {dictionary.reviews}
           </p>
-          <p className="text-[14px] text-white font-bold bg-[#3563E9] leading-[17.64px] rounded-[4px] px-[20px] py-[6px]">
+          <p className="text-[14px] text-white font-bold bg-[#4F46E5] leading-[17.64px] rounded-[4px] px-[20px] py-[6px]">
             {totalCarReview}
           </p>
         </div>
@@ -69,7 +69,7 @@ export default function CarReviews({
         {/* Reviewers */}
         <div className="mt-[32px] mb-[24px]">
           {listDataCarReview?.map((review, index) => (
-            <div key={review.user_id + index}>
+            <div key={`${review.user_id}-${index}`}>
               <div className="flex justify-between items-center">
                 <div className="flex xs:gap-2 sm:gap-4">
                   <img

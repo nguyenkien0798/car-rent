@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import React from "react";
 import CarDetail from "@/components/CarDetail";
 import CarReviews from "@/components/CarReviews";
@@ -25,7 +25,7 @@ export async function generateMetadata({
     (item: ImageCarDetail) => item.image_url,
   );
   const description =
-    car.description || `Explore ${car.name} at Morent.`;
+    car.description || `Explore ${car.name} at DriveX.`;
 
   return {
     title: car.name,
@@ -33,7 +33,7 @@ export async function generateMetadata({
     keywords: [
       car.name,
       car.car_type,
-      "Morent",
+      "DriveX",
       "car rental",
     ],
     category: car.car_type,
@@ -50,7 +50,7 @@ export async function generateMetadata({
       title: car.name,
       description,
       images: [...imageUrl],
-      siteName: "Morent",
+      siteName: "DriveX",
       locale: params.lang === "en" ? "en_US" : "vi_VN",
     },
   };
@@ -77,7 +77,7 @@ export default async function CarDetailPage({
     image: car.images.map((item: ImageCarDetail) => item.image_url),
     brand: {
       "@type": "Brand",
-      name: "Morent",
+      name: "DriveX",
     },
     vehicleType: car.car_type,
     seatingCapacity: car.capacity,
@@ -87,7 +87,7 @@ export default async function CarDetailPage({
       price: car.sale_price || car.price,
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://morent.com"}/${params.lang}/cars/${params.car_id}`,
+      url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/${params.lang}/cars/${params.car_id}`,
     },
   };
 

@@ -1,4 +1,6 @@
-﻿export type QueryParamValue = string | number | boolean | null | undefined;
+import { deleteCookie } from "cookies-next";
+
+export type QueryParamValue = string | number | boolean | null | undefined;
 
 const normalizeQueryParams = (params?: Record<string, QueryParamValue>) => {
   if (!params) return "";
@@ -67,9 +69,25 @@ export const customFetch = async <T>(
   });
 
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      typeof window !== "undefined" &&
+      !cleanUrl.includes("auth/login")
+    ) {
+      deleteCookie("access_token");
+      deleteCookie("refresh_token");
+      const currentLocale = locale === "en" ? "en" : "vi";
+      if (!window.location.pathname.endsWith("/login")) {
+        const callbackPath = encodeURIComponent(
+          window.location.pathname + window.location.search,
+        );
+        window.location.href = `/${currentLocale}/login?callbackUrl=${callbackPath}`;
+      }
+    }
+
     const errorText = await response.text();
     throw new Error(
-      `Request failed: ${response.status} ${response.statusText}${
+      `Request failed (${options.method || "GET"} ${endpoint}): ${response.status} ${response.statusText}${
         errorText ? ` - ${errorText}` : ""
       }`,
     );

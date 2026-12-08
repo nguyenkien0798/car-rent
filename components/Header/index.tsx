@@ -1,13 +1,12 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
-import Logo from "../../public/images/Logo.png";
+import BrandLogo from "../common/BrandLogo";
 import SearchBar from "../SearchBar";
 import Persional from "../Persional";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
-import { customFetch } from "@/services/http";
+import { getCarTags } from "@/services/api/carService";
 import { useDispatch, useSelector } from "react-redux";
 import { getCurrentUser } from "@/redux/slice/auth";
 import { RootState } from "@/redux/store";
@@ -42,22 +41,15 @@ function Header({
 
   useEffect(() => {
     getFilter();
-  }, [pathName]);
+  }, [lang]);
 
   const getFilter = async () => {
-    // eslint-disable-next-line no-useless-catch
     try {
-      const listFilter = await customFetch<{ data: FilterTag }>(
-        "/v1/car-tags",
-        {
-          lang,
-        },
-      );
-      setListFilterTag(listFilter.data);
-
-      return listFilter.data;
+      const listFilter = await getCarTags(lang);
+      setListFilterTag(listFilter);
+      return listFilter;
     } catch (error) {
-      throw error;
+      console.error("Failed to fetch car tags:", error);
     }
   };
 
@@ -68,7 +60,7 @@ function Header({
           onClick={() => router.push(`/${lang}/`)}
           className="cursor-pointer"
         >
-          <Image src={Logo} alt="logo" className="xs:w-[130px] xm:w-[148px]" />
+          <BrandLogo />
         </div>
 
         {/* Search Bar */}

@@ -2,40 +2,9 @@
 "use client";
 
 import { getDictionary } from "@/get-dictionary";
-import { TextField } from "@mui/material";
+import AppInput from "@/components/common/AppInput";
 import React, { useEffect, useRef } from "react";
 import { Controller } from "react-hook-form";
-
-const styleInput = {
-  "& .MuiInputBase-input": {
-    fontSize: { xs: "12px", sm: "14px" },
-    paddingLeft: "32px",
-    paddingRight: "32px",
-    paddingTop: "16px",
-    paddingBottom: "16px",
-    "&::placeholder": {
-      color: '#90A3BF',
-      opacity: 1,
-      fontSize: '14px',
-      lineHeight: '21px',
-      fontWeight: '500'
-    }
-  },
-  "& .MuiInputBase-root": {
-    backgroundColor: "#F6F7F9",
-    borderRadius: "10px !important",
-    "&::before": {
-      borderBottom: "0px !important",
-    },
-  },
-  "input::-webkit-outer-spin-button, input::-webkit-inner-spin-button": {
-    WebkitAppearance: "none",
-    margin: 0,
-  },
-  "input[type=number]": {
-    MozAppearance: "textfield",
-  },
-};
 
 interface BillingInfo {
   customer_name: string;
@@ -93,12 +62,9 @@ return (
               control={control}
               render={({ field }) => {
                 return (
-                  <TextField
+                  <AppInput
                     {...field}
-                    sx={styleInput}
-                    fullWidth
                     type="text"
-                    variant="filled"
                     placeholder={dictionary.payment.name}
                     error={!!errors?.customer_name}
                     helperText={errors.customer_name?.message}
@@ -126,12 +92,9 @@ return (
               control={control}
               render={({ field }) => {
                 return (
-                  <TextField
-                    {...field}  
-                    sx={styleInput}
-                    fullWidth
+                  <AppInput
+                    {...field}
                     type="number"
-                    variant="filled"
                     placeholder={dictionary.payment.phoneNumber}
                     error={!!errors?.phone_number}
                     helperText={errors.phone_number?.message}
@@ -154,12 +117,9 @@ return (
               control={control}
               render={({ field }) => {
                 return (
-                  <TextField
+                  <AppInput
                     {...field}
-                    sx={styleInput}
-                    fullWidth
                     type="text"
-                    variant="filled"
                     placeholder={dictionary.payment.address}
                     error={!!errors?.address}
                     helperText={errors.address?.message}
@@ -187,12 +147,9 @@ return (
               control={control}
               render={({ field }) => {
                 return (
-                  <TextField
+                  <AppInput
                     {...field}
-                    sx={styleInput}
-                    fullWidth
                     type="text"
-                    variant="filled"
                     placeholder={dictionary.payment.townOrCity}
                     error={!!errors?.city}
                     helperText={errors.city?.message}

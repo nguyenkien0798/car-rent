@@ -7,16 +7,37 @@ import { store } from "@/redux/store";
 import { logoutRefreshToken } from "@/redux/slice/auth";
 import Notify from "@/components/Notify";
 
-const refreshTokenValue = getCookie("refresh_token");
-const locale = getCookie('locale')
-
 const httpRequest = axios.create({
   baseURL: process.env.NEXT_PUBLIC_URL_API,
-  headers: { 
+  headers: {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${refreshTokenValue}`,
   },
 });
+
+let isRedirectingToLogin = false;
+
+export const handleUnauthorized = () => {
+  const currentLocale = getCookie("locale") === "en" ? "en" : "vi";
+  store.dispatch(logoutRefreshToken());
+
+  if (typeof window !== "undefined" && !isRedirectingToLogin) {
+    const pathname = window.location.pathname;
+    if (!pathname.endsWith("/login")) {
+      isRedirectingToLogin = true;
+      Notify({
+        message:
+          currentLocale === "en"
+            ? "Your login session has expired"
+            : "Phiên đăng nhập của bạn đã hết hạn",
+        type: "error",
+      });
+      const callbackPath = encodeURIComponent(
+        pathname + window.location.search,
+      );
+      window.location.href = `/${currentLocale}/login?callbackUrl=${callbackPath}`;
+    }
+  }
+};
 
 export const registerUser = async (params: Register) => {
   const response = await post("/v1/auth/register", params);
@@ -43,23 +64,30 @@ export const getMe = async () => {
   return response.data.data;
 };
 
-export const refreshToken = async () => {
-  try {
-    const res = await httpRequest.post("/v1/auth/refresh");
-    const response = await res.data.data;
-    setCookie("access_token", response.access_token);
+export const refreshToken = async (): Promise<string | null> => {
+  const currentRefreshToken = getCookie("refresh_token");
+  if (!currentRefreshToken) {
+    return null;
+  }
 
-    return response.access_token;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    if (error.response.data.error_id === 'CUS-0406') {
-      store.dispatch(logoutRefreshToken())
-      if (locale === 'en') {
-        Notify({ message: 'Your login session has expired', type: 'error' })
-      } else if (locale === 'vi') {
-        Notify({ message: 'Phiên đăng nhập của bạn đã hết hạn', type: 'error' })
-      }
+  try {
+    const res = await httpRequest.post("/v1/auth/refresh", undefined, {
+      headers: {
+        Authorization: `Bearer ${currentRefreshToken}`,
+      },
+    });
+    const newAccessToken = res.data?.data?.access_token;
+    const newRefreshToken = res.data?.data?.refresh_token;
+    if (!newAccessToken) {
+      return null;
     }
+    setCookie("access_token", newAccessToken);
+    if (newRefreshToken) {
+      setCookie("refresh_token", newRefreshToken);
+    }
+    return newAccessToken;
+  } catch {
+    return null;
   }
 };
 
@@ -71,4 +99,3 @@ export const logoutUser = async () => {
 
 export const registerAccount = (params: Register, lang?: string) =>
   customFetch("/v1/auth/register", { method: "POST", lang, body: params });
-

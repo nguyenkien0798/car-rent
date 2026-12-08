@@ -312,12 +312,12 @@ export default function RegisterForm({
           />
           <p className="text-[14px]">
             {dictionary.accept}
-            <Link className="text-[#254ACC]" href={`/terms-of-service`}>
+            <Link className="text-[#4338CA]" href={`/terms-of-service`}>
               {" "}
               {dictionary.termOfServce}{" "}
             </Link>
             {dictionary.and}
-            <Link className="text-[#254ACC]" href={`/privacy-policy`}>
+            <Link className="text-[#4338CA]" href={`/privacy-policy`}>
               {" "}
               {dictionary.privacyPolicy}
             </Link>
@@ -329,14 +329,14 @@ export default function RegisterForm({
         <button
           type="submit"
           disabled={!checkedPolicy}
-          className="w-full mt-[24px] px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[#3563E9] font-bold hover:bg-[#54A6FF] rounded-[10px]"
+          className="w-full mt-[24px] px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[#4F46E5] font-bold hover:bg-[#7C3AED] rounded-[10px] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#4F46E5]"
         >
           {dictionary.signUp}
         </button>
         <div className="mt-[36px] flex justify-center">
           <p className="text-[14px]">
             {dictionary.alreadyHaveAccount}
-            <Link className="text-[#254ACC]" href={`/login`}>
+            <Link className="text-[#4338CA]" href={`/login`}>
               {" "}
               {dictionary.signInHere}
             </Link>

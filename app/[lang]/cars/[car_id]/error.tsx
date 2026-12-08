@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import notFound from "../../../public/images/not-found.jpg";
+import notFound from "../../../../public/images/not-found.jpg";
 
 export default function Error({
   error,
@@ -19,7 +19,7 @@ export default function Error({
           <p className="text-[24px] font-bold">Page Not Found</p>
           <div className="mt-10">
             <Link
-              className="px-4 py-2 bg-[#3563E9] text-white font-semibold rounded-[10px]"
+              className="px-4 py-2 bg-[#4F46E5] text-white font-semibold rounded-[10px]"
               href="/"
             >
               Return Home

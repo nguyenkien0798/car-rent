@@ -64,7 +64,7 @@ export default function FilterFindCar({
   }, [dataPickUpAndDropOff]);
 
   const handleFindCar = () => {
-    const paramsUrl = appendQueryString("", {
+    const targetUrl = appendQueryString(`/${params}/category`, {
       pickup_location_id: watch("pickup_location_id") || undefined,
       pickup_date: dayjs(watch("pickup_date") || todayNow).toISOString(),
       dropoff_location_id: watch("dropoff_location_id") || undefined,
@@ -94,7 +94,7 @@ export default function FilterFindCar({
       );
     }
 
-    router.push(`/${params}/category${paramsUrl ? `?${paramsUrl}` : ""}`, {
+    router.push(targetUrl, {
       scroll: true,
     });
   };
@@ -124,7 +124,7 @@ export default function FilterFindCar({
           <button
             onClick={handleFindCar}
             className="xs:w-full sm:w-[400px] absolute sm:left-[50%] sm:top-[210%] sm:translate-y-[-25%] sm:translate-x-[-50%] mh:left-[50%] mh:top-[90%] mh:translate-y-[-25%] mh:translate-x-[-50%] rounded-[4px] 
-              w-[400px] bg-[#3563E9] text-white font-semibold py-[8px] hover:bg-[#54A6FF] normal-case"
+              w-[400px] bg-[#4F46E5] text-white font-semibold py-[8px] hover:bg-[#7C3AED] normal-case"
           >
             {dictionary.findCar}
           </button>

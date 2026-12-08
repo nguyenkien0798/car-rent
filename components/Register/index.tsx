@@ -22,7 +22,7 @@ export default function Register({
     try {
       await registerAccount(register, lang);
       Notify({ message: dictionary.signInSuccessfully, type: "success" });
-      router.push("/login");
+      router.push(`/${lang}/login`);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : String(error));
     }

@@ -1,7 +1,6 @@
 import React from "react";
-import Image from "next/image";
 import { getDictionary } from "../../get-dictionary";
-import Logo from "../../public/images/Logo.png";
+import BrandLogo from "../common/BrandLogo";
 import Link from "next/link";
 
 function Footer({
@@ -14,7 +13,7 @@ function Footer({
       {/* Content top */}
       <div className="flex justify-between xs:flex-col lg:flex-row gap-12  py-[42px] xs:px-[24px] 2xl:px-0 2xl:mx-[64px] sm:border-b-[1px] sm:border-solid sm:border-[#13131329]">
         <div className="xl:w-[30%] sm:w-[40%] xs:w-[80%] ">
-          <Image src={Logo} alt="logo" width={148} height={44} />
+          <BrandLogo />
           <p className="mt-[16px] text-[16px] font-medium leading-6 text-[#13131399]">
             {dictionary["ourVision"]}
           </p>

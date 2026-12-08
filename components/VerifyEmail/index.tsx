@@ -61,7 +61,7 @@ export default function VerifyEmail({
                 {dictionary.contentVerifyEmailSuccess}
               </p>
               <button
-                className="mt-[24px] px-[24px] py-[12px] bg-[#3563E9] text-[#FFFFFF] text-[18px] font-semibold normal-case"
+                className="mt-[24px] px-[24px] py-[12px] bg-[#4F46E5] text-[#FFFFFF] text-[18px] font-semibold normal-case"
                 onClick={handleRedirectSignIn}
               >
                 {dictionary.goToSignIn}
@@ -81,7 +81,7 @@ export default function VerifyEmail({
                 {dictionary.contentVerifyEmailFail}
               </p>
               <button
-                className="mt-[24px] px-[24px] py-[12px] bg-[#3563E9] text-[#FFFFFF] text-[18px] font-semibold normal-case"
+                className="mt-[24px] px-[24px] py-[12px] bg-[#4F46E5] text-[#FFFFFF] text-[18px] font-semibold normal-case"
                 onClick={handleRedirectSignIn}
               >
                 {dictionary.goToSignIn}

@@ -2,7 +2,7 @@
 /* eslint-disable no-useless-catch */
 
 import axios from "axios";
-import { refreshToken } from "./api/authService";
+import { handleUnauthorized, refreshToken } from "./api/authService";
 import { getCookie } from "cookies-next";
 
 export const instance = axios.create({
@@ -27,21 +27,35 @@ instance.interceptors.response.use(
     return response;
   },
   async (error) => {
-    const request = await error.config;
+    const request = error.config;
+    const status = error.response?.status;
+    const data = error.response?.data;
+    const isLoginRequest = request?.url?.includes("/v1/auth/login");
 
-    if (
-      (error.response.data === "errors.CUS-0408" ||
-        error.response.data.error_id === "AUTH-0504" ||
-        error.response.data.error_id === "CUS-0408" ||
-        error.response.statusCode === 401) &&
-      !request._retry
-    ) {
-      request._retry = true;
-      const access_token = await refreshToken();
+    const isUnauthorized =
+      status === 401 ||
+      data === "errors.CUS-0408" ||
+      data?.error_id === "AUTH-0504" ||
+      data?.error_id === "CUS-0408" ||
+      data?.statusCode === 401;
 
-      request.headers = { Authorization: `Bearer ${access_token}` };
-      return instance(request);
+    if (isUnauthorized && !isLoginRequest) {
+      if (request && !request._retry) {
+        request._retry = true;
+        const access_token = await refreshToken();
+
+        if (access_token) {
+          request.headers = {
+            ...request.headers,
+            Authorization: `Bearer ${access_token}`,
+          };
+          return instance(request);
+        }
+      }
+
+      handleUnauthorized();
     }
+
     return Promise.reject(error);
   },
 );

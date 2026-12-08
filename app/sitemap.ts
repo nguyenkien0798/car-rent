@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { customFetch } from "@/services/http";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://morent.com";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com";
 
   const baseRoutes: MetadataRoute.Sitemap = [
     {

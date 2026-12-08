@@ -2,7 +2,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import BgImage from "../../public/images/bg_rental_car_2.png";
 import { Rating, TextField } from "@mui/material";
 import { getDictionary } from "@/get-dictionary";
 import { useDispatch, useSelector } from "react-redux";
@@ -157,8 +156,7 @@ export default function RentalSummary({
 
         <div className="mt-[32px] flex items-center gap-4">
           <div
-            className="flex items-center justify-center xs:w-[116px] sm:w-[132px] xs:h-[80px] sm:h-[108px] bg-repeat-round rounded-[8px]"
-            style={{ backgroundImage: `url(${BgImage.src})` }}
+            className="flex items-center justify-center xs:w-[116px] sm:w-[132px] xs:h-[80px] sm:h-[108px] rounded-[8px] bg-gradient-to-br from-[#4F46E5] to-[#7C3AED] p-2"
           >
             <img
               className=""
@@ -192,7 +190,7 @@ export default function RentalSummary({
           </div>
         </div>
 
-        <div className="my-8 border-[1px] border-solid broder-[#C3D4E966]"></div>
+        <div className="my-8 border-[1px] border-solid broder-[#C7D2FE66]"></div>
 
         <div className="flex justify-between">
           <p className="xs:text-[12px] sm:text-[16px] text-[#90A3BF] font-medium xs:leading-[15px] sm:leading-[24px]">

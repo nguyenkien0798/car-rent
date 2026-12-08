@@ -65,18 +65,20 @@ const CardCar = ({
   };
 
   return (
-    <div className="">
+    <div className="h-full">
       <div
-        className={`mh:block xs:hidden p-[24px] ${isListCategory && "1xl:w-[320px]"} ${params.lang === "vi" ? "mh:w-[314px]" : "mh:w-[306px]"} h-fit bg-white rounded-[10px]`}
+        className={`mh:flex mh:flex-col xs:hidden p-[24px] ${isListCategory ? "1xl:w-[320px]" : ""} ${params.lang === "vi" ? "mh:w-[314px]" : "mh:w-[306px]"} h-full bg-white rounded-[10px]`}
       >
-        <div className="flex justify-between">
-          <div>
-            <p className="text-[16px] font-bold">{list.name}</p>
-            <p className="mt-[4px] text-[14px] text-[#90A3BF] font-bold">
+        <div className="flex justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[16px] font-bold truncate" title={list.name}>
+              {list.name}
+            </p>
+            <p className="mt-[4px] text-[14px] text-[#90A3BF] font-bold truncate">
               {list.type}
             </p>
           </div>
-          <div>
+          <div className="shrink-0">
             {Math.random() > 0.5 ? (
               <FavoriteIcon sx={{ color: "red" }} />
             ) : (
@@ -86,15 +88,21 @@ const CardCar = ({
         </div>
         <div
           onClick={handleRedirectCarDetail}
-          className="relative px-[16px] pt-[64px] pb-[50px] cursor-pointer"
+          className="relative my-[28px] w-full h-[140px] flex items-center justify-center overflow-hidden rounded-[8px] cursor-pointer"
         >
-          <Image src={list.thumbnail_url} alt="car" width={232} height={72} />
+          <Image
+            src={list.thumbnail_url || ImageCar}
+            alt={list.name}
+            width={260}
+            height={140}
+            className="w-full h-full object-contain"
+          />
           <Image
             src={ShadowCar}
-            alt="car"
-            width={232}
-            height={72}
-            className="absolute bottom-[25%]"
+            alt=""
+            width={260}
+            height={40}
+            className="absolute bottom-0 left-0 right-0 w-full pointer-events-none"
           />
         </div>
         <div className="flex justify-between gap-2">
@@ -117,15 +125,15 @@ const CardCar = ({
             </p>
           </div>
         </div>
-        <div className="flex justify-between items-center mt-[42px]">
-          <div>
+        <div className="flex justify-between items-center mt-auto pt-[28px]">
+          <div className="min-h-[42px] flex flex-col justify-center">
             <p className="text-[16px] font-bold">
-              ${list.sale_price ? list.sale_price : list.price} /{" "}
+              ${list.sale_price > 0 ? list.sale_price : list.price} /{" "}
               <span className="font-bold text-[14px] text-[#90A3BF]">
                 {dictionary.day}
               </span>
             </p>
-            {list.sale_price && (
+            {list.sale_price > 0 && (
               <p className="text-[12px] text-[#90A3BF] line-through">
                 ${list.price}
               </p>
@@ -133,7 +141,7 @@ const CardCar = ({
           </div>
           <button
             onClick={redirectPayment}
-            className="text-[16px] text-white font-semibold bg-[#3563E9] px-[20px] py-[8px] rounded-[5px] hover:bg-[#54A6FF] normal-case"
+            className="text-[16px] text-white font-semibold bg-[#4F46E5] px-[20px] py-[8px] rounded-[5px] hover:bg-[#7C3AED] normal-case shrink-0"
           >
             {dictionary.rentalNow}
           </button>
@@ -141,11 +149,13 @@ const CardCar = ({
       </div>
 
       {/* Mobile */}
-      <div className="mh:hidden xs:block p-[24px] xm:w-[380px] xs:w-[327px] min-h-[240px] bg-white rounded-[10px]">
+      <div className="mh:hidden xs:flex xs:flex-col p-[24px] xm:w-[380px] xs:w-[327px] h-full min-h-[240px] bg-white rounded-[10px]">
         <div className="flex justify-between">
-          <div>
-            <p className="text-[20px] font-bold">{list.name}</p>
-            <p className="mt-[4px] text-[14px] text-[#90A3BF] font-bold">
+          <div className="min-w-0">
+            <p className="text-[20px] font-bold truncate" title={list.name}>
+              {list.name}
+            </p>
+            <p className="mt-[4px] text-[14px] text-[#90A3BF] font-bold truncate">
               {list.type}
             </p>
           </div>
@@ -157,19 +167,25 @@ const CardCar = ({
             )}
           </div> */}
         </div>
-        <div className="flex justify-between">
+        <div className="flex justify-between items-center my-4 gap-3">
           {/* ------------Car image------------ */}
           <div
             onClick={handleRedirectCarDetail}
-            className="relative px-[16px] pt-[32px] pb-[32px] cursor-pointer"
+            className="relative w-[160px] h-[96px] flex items-center justify-center overflow-hidden rounded-[8px] cursor-pointer shrink-0"
           >
-            <Image src={ImageCar} alt="car" width={142} height={64} />
+            <Image
+              src={list.thumbnail_url || ImageCar}
+              alt={list.name}
+              width={160}
+              height={96}
+              className="w-full h-full object-contain"
+            />
             <Image
               src={ShadowCar}
-              alt="car"
-              width={221}
-              height={44}
-              className="absolute bottom-[25%]"
+              alt=""
+              width={160}
+              height={32}
+              className="absolute bottom-0 left-0 right-0 w-full pointer-events-none"
             />
           </div>
           {/* ------------Car detail------------ */}
@@ -197,15 +213,15 @@ const CardCar = ({
           </div>
         </div>
 
-        <div className="flex justify-between items-center mt-[32px]">
-          <div>
+        <div className="flex justify-between items-center mt-auto pt-[16px]">
+          <div className="min-h-[42px] flex flex-col justify-center">
             <p className="text-[16px] font-bold">
-              ${list.sale_price ? list.sale_price : list.price} /{" "}
+              ${list.sale_price > 0 ? list.sale_price : list.price} /{" "}
               <span className="font-bold text-[14px] text-[#90A3BF]">
                 {dictionary.day}
               </span>
             </p>
-            {list.sale_price && (
+            {list.sale_price > 0 && (
               <p className="text-[12px] text-[#90A3BF] line-through">
                 ${list.price}
               </p>
@@ -213,7 +229,7 @@ const CardCar = ({
           </div>
           <button
             onClick={redirectPayment}
-            className="text-[12px] text-white font-semibold bg-[#3563E9] px-[16px] py-[10px] rounded-[5px] hover:bg-[#54A6FF] normal-case"
+            className="text-[12px] text-white font-semibold bg-[#4F46E5] px-[16px] py-[10px] rounded-[5px] hover:bg-[#7C3AED] normal-case"
           >
             {dictionary.rentalNow}
           </button>

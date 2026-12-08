@@ -57,7 +57,7 @@ export default function PaymentConfirm({
               },
             }}
           />
-          <p className="xs:text-[12px] sm:text-[16px] xs:leading-[19px] sm:leading-[21px] xs:font-medium sm:font-semibol text-[#1F2544]">
+          <p className="xs:text-[12px] sm:text-[16px] xs:leading-[19px] sm:leading-[21px] xs:font-medium sm:font-semibol text-[#1E1B4B]">
             {dictionary.payment.iAgreeWithSending}
           </p>
         </div>
@@ -73,7 +73,7 @@ export default function PaymentConfirm({
             }}
             onChange={(e, val) => setCheckboxAgreeTerms(val)}
           />
-          <p className="xs:text-[12px] sm:text-[16px] xs:leading-[19px] sm:leading-[21px] xs:font-medium sm:font-semibol text-[#1F2544]">
+          <p className="xs:text-[12px] sm:text-[16px] xs:leading-[19px] sm:leading-[21px] xs:font-medium sm:font-semibol text-[#1E1B4B]">
             {dictionary.payment.iAgreeWithOurTerms}
           </p>
         </div>
@@ -83,7 +83,7 @@ export default function PaymentConfirm({
             <button
               type="submit"
               disabled={!checkoboxAgreeTerms}
-              className={`${!checkoboxAgreeTerms && "bg-[#cccccc]"} xs:px-[16px] sm:px-[32px] xs:py-[10px] sm:py-[16px] bg-[#3563E9] xs:text-[12px] sm:text-[16px] text-[#FFFFFF] font-bold xs:leading-[15px] sm:leading-[20px] xs:rounded-[4px] sm:rounded-[10px]`}
+              className={`${!checkoboxAgreeTerms && "bg-[#cccccc]"} xs:px-[16px] sm:px-[32px] xs:py-[10px] sm:py-[16px] bg-[#4F46E5] xs:text-[12px] sm:text-[16px] text-[#FFFFFF] font-bold xs:leading-[15px] sm:leading-[20px] xs:rounded-[4px] sm:rounded-[10px]`}
             >
               {isLoadingButtonSubmit ? (
                 <RefreshIcon className="animate-spin h-4" />

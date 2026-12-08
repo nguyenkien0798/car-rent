@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { i18n, type Locale } from "../../i18n-config";
@@ -16,42 +16,42 @@ const inter = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://morent.com",
+    process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com",
   ),
   title: {
-    default: "Morent | Premium Car Rental",
-    template: "%s | Morent",
+    default: "DriveX | Premium Car Rental",
+    template: "%s | DriveX",
   },
   description:
-    "Morent is a modern car rental platform in Vietnam, offering daily and long-term vehicle rental with easy booking and trusted service.",
+    "DriveX is a modern car rental platform in Vietnam, offering daily and long-term vehicle rental with easy booking and trusted service.",
   keywords: [
     "car rental Vietnam",
     "rent car",
     "daily car rental",
-    "Morent",
+    "DriveX",
     "vehicle rental",
     "car booking",
   ],
   openGraph: {
     type: "website",
     locale: "vi_VN",
-    siteName: "Morent",
-    title: "Morent | Premium Car Rental",
+    siteName: "DriveX",
+    title: "DriveX | Premium Car Rental",
     description:
-      "Book the right car for your trip with Morent. Flexible rental packages, trusted vehicles, and fast booking in Vietnam.",
+      "Book the right car for your trip with DriveX. Flexible rental packages, trusted vehicles, and fast booking in Vietnam.",
     images: [
       {
         url: "/images/icon_car.png",
         width: 1200,
         height: 630,
-        alt: "Morent car rental",
+        alt: "DriveX car rental",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Morent | Premium Car Rental",
-    description: "Book a reliable car rental in Vietnam with Morent.",
+    title: "DriveX | Premium Car Rental",
+    description: "Book a reliable car rental in Vietnam with DriveX.",
     images: ["/images/icon_car.png"],
   },
   icons: {
@@ -78,7 +78,7 @@ export default async function RootLayout({
         <PaypalProvider>
           <ReduxProvider>
             <Header dictionary={dictionary} lang={params.lang} />
-            <div className="bg-[#F6F7F9]">{children}</div>
+            <div className="bg-[#F5F5FA]">{children}</div>
             <ScropToTop />
             <Footer dictionary={dictionary.footer} />
             <ToastContainer />

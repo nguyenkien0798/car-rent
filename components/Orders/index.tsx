@@ -25,7 +25,7 @@ import NoData from "../../public/images/no-data.png";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: "#3563E9",
+    backgroundColor: "#4F46E5",
     color: theme.palette.common.white,
     fontWeight: 700,
     fontSize: { xs: 14, sm: 18 },
@@ -100,7 +100,7 @@ export default function Orders({
               </TableHead>
               <TableBody>
                 {listDataOrders.map((row, index) => (
-                  <StyledTableRow key={row.id + index} hover>
+                  <StyledTableRow key={`${row.id}-${index}`} hover>
                     <StyledTableCell component="th" scope="row">
                       {row.code}
                     </StyledTableCell>

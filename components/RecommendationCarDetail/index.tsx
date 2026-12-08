@@ -29,19 +29,19 @@ export default function RecommendationCarDetail({
         <p className="text-[#90A3BF] text-[16px] font-semibold">
           {dictionary.titleRecommendationCar}
         </p>
-        <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[#3563E9] font-semibold cursor-pointer">
+        <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[#90A3BF] text-[16px] !text-[#4F46E5] font-semibold cursor-pointer">
           {dictionary.viewAll}
         </p>
       </div>
       <div className="xs:hidden sm:grid 1xl:grid-cols-4 lg:grid-cols-3 ml:grid-cols-2 xs:grid-cols-1 gap-8 justify-items-center">
         {listCarRecommend?.map((item, index) => (
-          <CardCar list={item} key={item.id + index} dictionary={dictionary} params={params}/>
+          <CardCar list={item} key={`${item.id}-${index}`} dictionary={dictionary} params={params}/>
         ))}
       </div>
 
       <div className="sm:hidden xs:flex justify-between gap-[22px] overflow-x-auto no-scrollbar">
         {listCarRecommend?.map((item, index) => (
-          <CardCar list={item} key={item.id + index} dictionary={dictionary} params={params}/>
+          <CardCar list={item} key={`${item.id}-${index}`} dictionary={dictionary} params={params}/>
         ))}
       </div>
     </div>

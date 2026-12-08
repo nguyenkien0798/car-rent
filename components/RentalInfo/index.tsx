@@ -2,63 +2,49 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { MenuItem, TextField } from "@mui/material";
 import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import { getDictionary } from "@/get-dictionary";
 import dayjs from "dayjs";
 import { Controller } from "react-hook-form";
+import AppSelect from "@/components/common/AppSelect";
 
 const styleDatePicker = {
   "&.MuiStack-root": {
     pt: 0,
     backgroundColor: "#FFFFFF",
   },
-  "& .MuiInputBase-root": {
-    borderRadius: "8px !important",
-    backgroundColor: "#F6F7F9",
-  },
   "& .MuiTextField-root": {
     width: "100%",
   },
   "& .MuiOutlinedInput-root": {
-    "& fieldset": {
-      borderColor: "white",
-    },
-    "&:hover fieldset": {
-      borderColor: "white",
-    },
-    "&.Mui-focused fieldset": {
-      borderColor: "white",
-    },
-  },
-  "& .MuiInputBase-input": {
-    fontSize: { xs: "12px", sm: "14px" },
-    paddingLeft: { xs: "24px", sm: "32px" },
-    paddingTop: "16px",
-    paddingBottom: "16px"
-  },
-  "& .MuiSvgIcon-root": {
-    color: "#90A3BF",
-  },
-};
-
-const styleInput = {
-  "& .MuiInputBase-input": {
-    fontSize: { xs: "12px", sm: "14px" },
-    paddingLeft: "32px",
-    paddingRight: "32px",
-    paddingTop: "16px",
-    paddingBottom: "16px",
-  },
-  "& .MuiInputBase-root": {
+    borderRadius: "10px",
     backgroundColor: "#F6F7F9",
-    borderRadius: "10px !important",
-    "&::before": {
-      borderBottom: "0px !important",
+    "& fieldset": {
+      borderColor: "transparent",
+      borderWidth: "1.5px",
     },
+    "&:hover": {
+      backgroundColor: "#EFF2F7",
+      "& fieldset": {
+        borderColor: "#CBD5E1",
+      },
+    },
+    "&.Mui-focused": {
+      backgroundColor: "#FFFFFF",
+      boxShadow: "0 0 0 3px rgba(79, 70, 229, 0.12)",
+      "& fieldset": {
+        borderColor: "#4F46E5",
+      },
+    },
+  },
+  "& .MuiInputBase-input": {
+    fontSize: { xs: "13px", sm: "14px" },
+    fontWeight: 500,
+    color: "#1A202C",
+    padding: "13px 16px",
   },
   "& .MuiSvgIcon-root": {
     color: "#90A3BF",
@@ -123,8 +109,8 @@ export default function RentalInfo({
         {/* Pick up */}
         <div className="xs:mt-[24px] sm:mt-[32px]">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 flex justify-center items-center bg-[#3563E94D] rounded-[50%]">
-              <div className="w-2 h-2 bg-[#3563E9] rounded-[50%]"></div>
+            <div className="w-4 h-4 flex justify-center items-center bg-[#4F46E54D] rounded-[50%]">
+              <div className="w-2 h-2 bg-[#4F46E5] rounded-[50%]"></div>
             </div>
             <p className="text-[16px] text-[#1A202C] font-semibold leading-[20px]">
               {dictionary.payment.pickUp}
@@ -141,39 +127,20 @@ export default function RentalInfo({
                 control={control}
                 render={({ field }) => {
                   return (
-                    <TextField
+                    <AppSelect
                       {...field}
-                      sx={styleInput}
-                      select
-                      fullWidth
-                      variant="filled"
                       placeholder={dictionary.payment.selectYourCity}
-                      value={pickup_location_id ? pickup_location_id : undefined}
+                      value={field.value || pickup_location_id || ""}
                       error={!!errors?.pickup_location_id}
                       helperText={errors.pickup_location_id?.message}
                       onChange={(e) => {
                         field.onChange(e);
                       }}
-                      SelectProps={{
-                        displayEmpty: true,
-                        renderValue:
-                          pickup_location_id || field.value !== undefined
-                            ? undefined
-                            : () => (
-                                <div className="text-[#90A3BF] text-[12px]">
-                                  {dictionary.payment.selectYourCity}
-                                </div>
-                              ),
-                        IconComponent: KeyboardArrowDownIcon,
-                      }}
-                    >
-                      <MenuItem value={"1"}>
-                        {dictionary.common.danang}
-                      </MenuItem>
-                      <MenuItem value={"2"}>
-                        {dictionary.common.quangnam}
-                      </MenuItem>
-                    </TextField>                 
+                      options={[
+                        { value: "1", label: dictionary.common.danang },
+                        { value: "2", label: dictionary.common.quangnam },
+                      ]}
+                    />
                   );
                 }}
               />
@@ -194,7 +161,7 @@ export default function RentalInfo({
                       <DatePicker
                         format="DD/MM/YYYY"
                         slots={{
-                          openPickerIcon: KeyboardArrowDownIcon,
+                          openPickerIcon: CalendarTodayOutlinedIcon,
                         }}
                         minDate={dayjs(today)}
                         maxDate={watch('dropoff_date') ? dayjs(watch('dropoff_date')) : undefined}
@@ -222,8 +189,8 @@ export default function RentalInfo({
         {/* Drop off */}
         <div className="mt-[32px]">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 flex justify-center items-center bg-[#5CAFFC4D] rounded-[50%]">
-              <div className="w-2 h-2 bg-[#54A6FF] rounded-[50%]"></div>
+            <div className="w-4 h-4 flex justify-center items-center bg-[#7C3AED4D] rounded-[50%]">
+              <div className="w-2 h-2 bg-[#7C3AED] rounded-[50%]"></div>
             </div>
             <p className="text-[16px] text-[#1A202C] font-semibold leading-[20px]">
               {dictionary.payment.dropOff}
@@ -240,39 +207,20 @@ export default function RentalInfo({
                 control={control}
                 render={({ field }) => {
                   return (
-                    <TextField
+                    <AppSelect
                       {...field}
-                      sx={styleInput}
-                      select
-                      fullWidth
-                      variant="filled"
                       placeholder={dictionary.payment.selectYourCity}
-                      value={dropoff_location_id ? dropoff_location_id : undefined}
+                      value={field.value || dropoff_location_id || ""}
                       error={!!errors?.dropoff_location_id}
                       helperText={errors.dropoff_location_id?.message}
                       onChange={(e) => {
                         field.onChange(e);
                       }}
-                      SelectProps={{
-                        displayEmpty: true,
-                        renderValue:
-                          dropoff_location_id || field.value !== undefined
-                            ? undefined
-                            : () => (
-                                <div className="text-[#90A3BF] text-[12px]">
-                                  {dictionary.payment.selectYourCity}
-                                </div>
-                              ),
-                        IconComponent: KeyboardArrowDownIcon,
-                      }}
-                    >
-                      <MenuItem value={"1"}>
-                        {dictionary.common.danang}
-                      </MenuItem>
-                      <MenuItem value={"2"}>
-                        {dictionary.common.quangnam}
-                      </MenuItem>
-                    </TextField>
+                      options={[
+                        { value: "1", label: dictionary.common.danang },
+                        { value: "2", label: dictionary.common.quangnam },
+                      ]}
+                    />
                   );
                 }}
               />
@@ -293,7 +241,7 @@ export default function RentalInfo({
                       <DatePicker
                         format="DD/MM/YYYY"
                         slots={{
-                          openPickerIcon: KeyboardArrowDownIcon,
+                          openPickerIcon: CalendarTodayOutlinedIcon,
                         }}
                         minDate={dayjs(watch('pickup_date'))}
                         value={dayjs(watch('dropoff_date'))}

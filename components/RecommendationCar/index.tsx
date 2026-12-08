@@ -61,7 +61,7 @@ export default function RecommendationCar({
         {listRecommendCar?.map((item: DataCardCar, index: number) => (
           <CardCar
             list={item}
-            key={item.id + index}
+            key={`${item.id}-${index}`}
             dictionary={dictionary}
             params={params}
           />
@@ -75,7 +75,7 @@ export default function RecommendationCar({
         ) : (
           <button
             onClick={handleShowMore}
-            className="px-[20px] py-[10px] text-white font-semibold bg-[#3563E9] rounded-[4px] hover:bg-[#54A6FF] normal-case"
+            className="px-[20px] py-[10px] text-white font-semibold bg-[#4F46E5] rounded-[4px] hover:bg-[#7C3AED] normal-case"
           >
             {dictionary.btnShowMore}
           </button>
