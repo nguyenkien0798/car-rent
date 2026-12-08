@@ -56,24 +56,57 @@ export const getCarForEdit = async (id: number): Promise<CarForEdit> => {
   return response.data.data;
 };
 
-/** Uploads an image file and returns the stored path (e.g. /uploads/cars/x.jpg). */
+/** Uploads an image file and returns the absolute image URL (e.g. Cloudinary). */
 export const uploadCarImage = async (file: File): Promise<string> => {
   const formData = new FormData();
   formData.append("file", file);
 
-  const response = await instance.post("/v1/cars/upload", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const response = await instance.post("/v1/cars/upload", formData);
   const body = response.data;
 
-  return body?.data?.path ?? body?.path;
+  return (
+    body?.data?.url ??
+    body?.url ??
+    body?.data?.path ??
+    body?.path ??
+    ""
+  );
 };
+
+export interface UploadCarGalleryOptions {
+  title?: string;
+  content?: string;
+  sort_order?: number;
+  is_thumbnail?: boolean;
+}
+
+export const uploadCarGalleryImage = async (
+  carId: number,
+  file: File,
+  options: UploadCarGalleryOptions = {},
+) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  if (options.title !== undefined) formData.append("title", options.title);
+  if (options.content !== undefined)
+    formData.append("content", options.content);
+  if (options.sort_order !== undefined)
+    formData.append("sort_order", String(options.sort_order));
+  if (options.is_thumbnail !== undefined)
+    formData.append("is_thumbnail", String(options.is_thumbnail));
+
+  const response = await instance.post(`/v1/cars/${carId}/images`, formData);
+  return response.data;
+};
+
+export const deleteCarImage = (carId: number, imageId: number) =>
+  instance.delete(`/v1/cars/${carId}/images/${imageId}`);
 
 export const createCar = (payload: CarPayload) =>
   instance.post("/v1/cars", payload);
 
 export const updateCar = (id: number, payload: CarPayload) =>
-  instance.put(`/v1/cars/${id}`, payload);
+  instance.patch(`/v1/cars/${id}`, payload);
 
 export const deleteCar = (id: number) => instance.delete(`/v1/cars/${id}`);
 

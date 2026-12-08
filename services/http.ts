@@ -1,4 +1,5 @@
-import { deleteCookie } from "cookies-next";
+import { deleteCookie, getCookie } from "cookies-next";
+import { API_BASE_URL } from "./config";
 
 export type QueryParamValue = string | number | boolean | null | undefined;
 
@@ -44,16 +45,21 @@ export const customFetch = async <T>(
     revalidate?: number | false;
   } = {},
 ): Promise<T> => {
-  const baseUrl = (process.env.NEXT_PUBLIC_URL_API || "").replace(/\/+$/, "");
+  const baseUrl = API_BASE_URL;
   const cleanUrl = url.replace(/^\/+/, "");
   const endpoint = buildApiUrl(`${baseUrl}/${cleanUrl}`, options.query);
   const locale = options.lang || "vi";
+  const clientAccessToken =
+    typeof window !== "undefined" ? getCookie("access_token") : undefined;
 
   const response = await fetch(endpoint, {
     method: options.method || "GET",
     headers: {
       "Content-Type": "application/json",
       "Accept-Language": locale === "en" ? "en-US" : "vi",
+      ...(clientAccessToken
+        ? { Authorization: `Bearer ${clientAccessToken}` }
+        : {}),
       ...options.headers,
     },
     next:

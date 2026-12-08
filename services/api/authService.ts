@@ -1,5 +1,6 @@
 import { Register, Login } from "@/types/auth";
 import { post, get } from "../axios";
+import { API_BASE_URL } from "../config";
 import { customFetch } from "../http";
 import axios from "axios";
 import { getCookie, setCookie } from "cookies-next";
@@ -8,7 +9,7 @@ import { logoutRefreshToken } from "@/redux/slice/auth";
 import Notify from "@/components/Notify";
 
 const httpRequest = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_URL_API,
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },

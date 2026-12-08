@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { customFetch } from "@/services/http";
+import { API_BASE_URL } from "@/services/config";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com";
@@ -55,7 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const apiBaseUrl = process.env.NEXT_PUBLIC_URL_API;
+  const apiBaseUrl = API_BASE_URL;
 
   if (!apiBaseUrl) {
     return baseRoutes;

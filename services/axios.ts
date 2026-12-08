@@ -2,22 +2,30 @@
 /* eslint-disable no-useless-catch */
 
 import axios from "axios";
+import { API_BASE_URL } from "./config";
 import { handleUnauthorized, refreshToken } from "./api/authService";
 import { getCookie } from "cookies-next";
 
 export const instance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_URL_API,
+  baseURL: API_BASE_URL,
 });
 
 instance.interceptors.request.use(async (config: any) => {
   const locale = getCookie("locale");
   const accessToken = getCookie("access_token");
+  const isFormData =
+    typeof FormData !== "undefined" && config.data instanceof FormData;
+
   config.headers = {
-    Authorization: accessToken ? `Bearer ${accessToken}` : "",
-    "Content-Type": "application/json",
+    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    ...(!isFormData ? { "Content-Type": "application/json" } : {}),
     "Accept-Language": `${locale === "en" ? "en-US" : "vi"}`,
     ...config.headers,
   };
+
+  if (isFormData && config.headers["Content-Type"]) {
+    delete config.headers["Content-Type"];
+  }
 
   return config;
 });
@@ -30,7 +38,9 @@ instance.interceptors.response.use(
     const request = error.config;
     const status = error.response?.status;
     const data = error.response?.data;
-    const isLoginRequest = request?.url?.includes("/v1/auth/login");
+    const isAuthBypassRequest =
+      request?.url?.includes("/v1/auth/login") ||
+      request?.url?.includes("/v1/auth/refresh");
 
     const isUnauthorized =
       status === 401 ||
@@ -39,7 +49,7 @@ instance.interceptors.response.use(
       data?.error_id === "CUS-0408" ||
       data?.statusCode === 401;
 
-    if (isUnauthorized && !isLoginRequest) {
+    if (isUnauthorized && !isAuthBypassRequest) {
       if (request && !request._retry) {
         request._retry = true;
         const access_token = await refreshToken();

@@ -11,6 +11,16 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
+        hostname: 'res.cloudinary.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'car-rent-api-bi34.onrender.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
         hostname: '**',
         pathname: '/**',
       },

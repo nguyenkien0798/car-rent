@@ -121,13 +121,6 @@ const emptyForm: CarPayload = {
   images: [],
 };
 
-const apiOrigin = (process.env.NEXT_PUBLIC_URL_API || "").replace(
-  /\/api\/?$/,
-  "",
-);
-const toSrc = (url: string) =>
-  url.startsWith("/") ? `${apiOrigin}${url}` : url;
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const errorMessage = (error: any) =>
   error?.response?.data?.message || error?.message || "Error";
@@ -353,7 +346,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                 <TableCell>
                   {car.thumbnail_url && (
                     <img
-                      src={toSrc(car.thumbnail_url)}
+                      src={car.thumbnail_url}
                       alt={car.name}
                       className="w-[64px] h-[40px] object-contain"
                     />
