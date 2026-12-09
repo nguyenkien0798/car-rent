@@ -172,7 +172,7 @@ export default function LoginForm({
         {errorMessage && <p className="mt-8 text-center text-[12px] text-[#D32F2F] font-medium">{errorMessage}</p>}
         <button
           type="submit"
-          className="w-full mt-8 px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[var(--color-primary)] font-bold hover:bg-[var(--color-primary-hover)] rounded-[10px]"
+          className="w-full mt-8 px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[var(--color-primary)] font-bold hover:bg-[var(--color-primary-hover)] rounded-[var(--radius-card)]"
         >
           {dictionary.signin}
         </button>

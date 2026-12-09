@@ -5,16 +5,18 @@ import Image from "next/image";
 import DefaultAvatar from "../../public/images/avatar-default.png";
 import { Popover, Typography } from "@mui/material";
 import ListAltIcon from "@mui/icons-material/ListAlt";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import { User } from "@/types/auth";
 import { getDictionary } from "@/get-dictionary";
 import { useDispatch } from "react-redux";
 import { logout } from "@/redux/slice/auth";
+import { clearFavoriteCarIds } from "@/redux/slice/product";
 import { usePathname, useRouter } from "next/navigation";
 import { Locale } from "@/i18n-config";
 
-const PROTECTED_SEGMENTS = ["admin", "payment", "orders"];
+const PROTECTED_SEGMENTS = ["admin", "payment", "orders", "favorites"];
 
 const Avatar = ({
   user,
@@ -42,10 +44,15 @@ const Avatar = ({
 
   const handleLogoutUser = () => {
     dispatch(logout());
+    dispatch(clearFavoriteCarIds());
     const firstSegment = pathname.split("/")[2];
     if (PROTECTED_SEGMENTS.includes(firstSegment)) {
       router.push(`/${lang}/`);
     }
+  };
+
+  const redirectFavoritesPage = () => {
+    router.push(`/${lang}/favorites`);
   };
 
   const redirectOrdersPage = () => {
@@ -81,6 +88,18 @@ const Avatar = ({
           <p className="flex items-center px-[16px] pb-[12px] cursor-pointer">
             <AccountCircleIcon />
             <Typography className="px-[16px]">{user?.full_name}</Typography>
+          </p>
+          <p
+            onClick={() => {
+              redirectFavoritesPage();
+              handlePopoverClose();
+            }}
+            className="flex items-center px-[16px] pb-[12px] cursor-pointer"
+          >
+            <FavoriteBorderIcon />
+            <Typography className="px-[16px]">
+              {dictionary.favoriteCars}
+            </Typography>
           </p>
           <p
             onClick={() => {

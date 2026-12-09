@@ -26,7 +26,9 @@ const initialState: RootProduct = {
       limit: 0,
       offset: 0
     }
-  }
+  },
+  favoriteCarIds: [],
+  favoriteIdsLoaded: false,
 };
 
 const productSlice = createSlice({
@@ -70,7 +72,31 @@ const productSlice = createSlice({
 
     saveDataPickUpAndDropOff(state, action: PayloadAction<LocalPickUpAndDropOff>) {
       state.dataPickUpAndDropOff = action.payload
-    }
+    },
+
+    setFavoriteCarIds(state, action: PayloadAction<number[]>) {
+      state.favoriteCarIds = action.payload;
+      state.favoriteIdsLoaded = true;
+    },
+
+    setCarFavoriteStatus(
+      state,
+      action: PayloadAction<{ carId: number; isFavorite: boolean }>,
+    ) {
+      const { carId, isFavorite } = action.payload;
+      if (isFavorite) {
+        if (!state.favoriteCarIds.includes(carId)) {
+          state.favoriteCarIds.push(carId);
+        }
+      } else {
+        state.favoriteCarIds = state.favoriteCarIds.filter((id) => id !== carId);
+      }
+    },
+
+    clearFavoriteCarIds(state) {
+      state.favoriteCarIds = [];
+      state.favoriteIdsLoaded = false;
+    },
   },
 });
 
@@ -85,7 +111,10 @@ export const {
   getListCarSuccess,
   getRecommendationCarDetail,
   getRecommendationCarDetailSuccess,
-  saveDataPickUpAndDropOff
+  saveDataPickUpAndDropOff,
+  setFavoriteCarIds,
+  setCarFavoriteStatus,
+  clearFavoriteCarIds,
 } = productSlice.actions;
 
 export default productSlice.reducer;

@@ -1,6 +1,13 @@
 import dayjs from "dayjs";
 import { customFetch } from "../http";
-import { CarDetail, FilterTag, ListCar, ListCarReview } from "@/types/product";
+import { instance } from "../axios";
+import {
+  CarDetail,
+  FavoriteCarResponse,
+  FilterTag,
+  ListCar,
+  ListCarReview,
+} from "@/types/product";
 
 const formatDate = (date?: string) =>
   date ? dayjs(date).format("MM/DD/YYYY") : undefined;
@@ -97,4 +104,29 @@ export const getCarReviews = async (
   return response.data;
 };
 
+export const addFavoriteCar = async (
+  carId: number,
+): Promise<FavoriteCarResponse> => {
+  const response = await instance.post(`/v1/cars/${carId}/favorite`);
+  return response.data.data;
+};
 
+export const removeFavoriteCar = async (
+  carId: number,
+): Promise<FavoriteCarResponse> => {
+  const response = await instance.delete(`/v1/cars/${carId}/favorite`);
+  return response.data.data;
+};
+
+export const getFavoriteCars = async (params?: {
+  page?: number;
+  limit?: number;
+}): Promise<ListCar> => {
+  const response = await instance.get("/v1/cars/favorites", {
+    params: {
+      page: params?.page ?? 1,
+      limit: params?.limit ?? 20,
+    },
+  });
+  return response.data.data;
+};

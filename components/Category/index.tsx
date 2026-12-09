@@ -1,4 +1,4 @@
-﻿/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -455,7 +455,7 @@ export default function Category({
         <div className="w-[1015px] flex flex-col w-full items-center pt-[32px] pb-[65px] 2xl:pr-0">
           {/* ---------------- Pick-up and Drop-off ---------------- */}
           <div className="xl:mt-[100px] xl:mb-[50px] lg:mt-[140px] lg:mb-[160px] sm:mt-[110px] sm:mb-[160px] xs:mt-0 xs:mb-[300px]">
-            <div className="relative 2xl:w-[1025px] 1xl:w-[890px] xl:w-[870px] h-[120px] m-auto xl:bg-[#D9D9D929] xs:bg-transparent rounded-[10px] xl:shadow-filter">
+            <div className="relative 2xl:w-[1025px] 1xl:w-[890px] xl:w-[870px] h-[120px] m-auto xl:bg-[#D9D9D929] xs:bg-transparent rounded-[var(--radius-card)] xl:shadow-filter">
               <div className="sm:absolute sm:left-[50%] sm:top-[-50%] sm:translate-y-[-25%] sm:translate-x-[-50%] flex xs:flex-col xl:flex-row justify-center xs:gap-2 1xl:gap-4">
                 <div className="2xl:w-[480px] 1xl:w-[440px] xl:w-[430px] lg:w-[620px] mh:w-[610px] sm:w-[600px] xs:w-full">
                   <FilterPickAndDrop
@@ -477,7 +477,7 @@ export default function Category({
               <div className="xs:mt-[32px] lg:mt-0">
                 <button
                   onClick={handleFindCar}
-                  className="xs:w-full sm:w-[400px] absolute sm:left-[50%] sm:top-[180%] sm:translate-y-[-25%] sm:translate-x-[-50%] lg:left-[50%] lg:top-[180%] lg:translate-y-[-25%] lg:translate-x-[-50%] xl:top-[90%] rounded-[4px] 
+                  className="xs:w-full sm:w-[400px] absolute sm:left-[50%] sm:top-[180%] sm:translate-y-[-25%] sm:translate-x-[-50%] lg:left-[50%] lg:top-[180%] lg:translate-y-[-25%] lg:translate-x-[-50%] xl:top-[90%] rounded-[var(--radius-btn)] 
                   w-[400px] bg-[var(--color-primary)] text-white font-semibold py-[8px] hover:bg-[var(--color-primary-hover)] normal-case"
                 >
                   {dictionary.findCar}
@@ -488,7 +488,7 @@ export default function Category({
 
           {/* -------------- List Car -------------- */}
           {listCarCategory && (
-            <div className="w-full grid justify-items-center 2xl:grid-cols-3 1xl:grid-cols-2 lg:grid-cols-2 mh:grid-cols-1 ml:grid-cols-2 xs:grid-cols-1 -mx-4 xs:gap-6 sm:gap-6 mh:gap-8">
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
               {listCarCategory.map((car, index) => (
                 <CardCar
                   list={car}
@@ -508,7 +508,7 @@ export default function Category({
               ""
             ) : (
               <button
-                className="px-[20px] py-[10px] text-white font-semibold bg-[var(--color-primary)] rounded-[4px] hover:bg-[var(--color-primary-hover)] normal-case"
+                className="px-[20px] py-[10px] text-white font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] normal-case"
                 onClick={handleShowMore}
               >
                 {dictionary.btnShowMore}

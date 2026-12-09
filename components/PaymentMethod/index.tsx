@@ -35,7 +35,7 @@ export default function PaymentMethod({
   handleChangePaymentMethod: (value: number) => void;
 }) {
   return (
-    <div className="mt-[32px] w-full h-fit bg-white rounded-[10px]">
+    <div className="mt-[32px] w-full h-fit bg-white rounded-[var(--radius-card)]">
       <div className="xs:p-4 sm:p-6">
         <div className="flex justify-between">
           <div className="flex flex-col">
@@ -58,7 +58,7 @@ export default function PaymentMethod({
             defaultValue={paymentMethod}
             onChange={(e) => handleChangePaymentMethod(+e.target.value)}
           >
-            <div className="px-[32px] py-[16px] flex items-center justify-between bg-[#F6F7F9] rounded-[10px]">
+            <div className="px-[32px] py-[16px] flex items-center justify-between bg-[#F6F7F9] rounded-[var(--radius-inner)]">
               <Radio
                 checkedIcon={
                   <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
@@ -76,7 +76,7 @@ export default function PaymentMethod({
                 className="xs:w-[96px] sm:w-[100px] sm:h-[24px] xs:h-[20px]"
               />
             </div>
-            <div className="mt-[24px] px-[32px] flex items-center justify-between bg-[#F6F7F9] rounded-[10px]">
+            <div className="mt-[24px] px-[32px] flex items-center justify-between bg-[#F6F7F9] rounded-[var(--radius-inner)]">
               <div className=" py-[16px]">
                 <Radio
                   checkedIcon={

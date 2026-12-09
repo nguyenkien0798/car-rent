@@ -329,7 +329,7 @@ export default function RegisterForm({
         <button
           type="submit"
           disabled={!checkedPolicy}
-          className="w-full mt-[24px] px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[var(--color-primary)] font-bold hover:bg-[var(--color-primary-hover)] rounded-[10px] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--color-primary)]"
+          className="w-full mt-[24px] px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[var(--color-primary)] font-bold hover:bg-[var(--color-primary-hover)] rounded-[var(--radius-card)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--color-primary)]"
         >
           {dictionary.signUp}
         </button>

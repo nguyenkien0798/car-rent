@@ -26,9 +26,13 @@
   --font-size-total: 15px;
   --font-size-btn: 14px;
 
-  /* Radius */
-  --radius-card: 15px;
-  --radius-btn: 5px;
+  /* Border Radius - Mềm mại, hiện đại (chỉ cần đổi ở đây để chỉnh độ bo tròn toàn app) */
+  --radius-banner: 24px;
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-input: 12px;
+  --radius-btn: 12px;
+  --radius-pill: 9999px;
 }
 
 @media (min-width: 680px) {

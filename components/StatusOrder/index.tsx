@@ -12,25 +12,25 @@ export default function StatusOrder({
     switch (status) {
       case "open":
         return (
-          <div className="w-[150px] py-2 px-4 rounded-[10px] bg-[#ccc]">
+          <div className="w-[150px] py-2 px-4 rounded-[var(--radius-card)] bg-[#ccc]">
             <p className="text-white font-bold">{dictionary.common.statusOpen}</p>
           </div>
         );
       case "pending":
         return (
-          <div className="w-[150px] py-2 px-4 rounded-[10px] bg-[#FFD700]">
+          <div className="w-[150px] py-2 px-4 rounded-[var(--radius-card)] bg-[#FFD700]">
             <p className="text-white font-bold">{dictionary.common.statusPending}</p>
           </div>
         );
       case "paid":
         return (
-          <div className="w-[150px] py-2 px-4 rounded-[10px] bg-[#32CD32]">
+          <div className="w-[150px] py-2 px-4 rounded-[var(--radius-card)] bg-[#32CD32]">
             <p className="text-white font-bold">{dictionary.common.statusPaid}</p>
           </div>
         );
       case "cancelled":
         return (
-          <div className="w-[150px] py-2 px-4 rounded-[10px] bg-[#DC143C]">
+          <div className="w-[150px] py-2 px-4 rounded-[var(--radius-card)] bg-[#DC143C]">
             <p className="text-white font-bold">{dictionary.common.statusCancel}</p>
           </div>
         );

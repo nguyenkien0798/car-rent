@@ -22,7 +22,7 @@ export default async function NotFound({
           </p>
           <div className="mt-10">
             <Link
-              className="px-4 py-2 bg-[var(--color-primary)] text-white font-semibold rounded-[10px]"
+              className="px-4 py-2 bg-[var(--color-primary)] text-white font-semibold rounded-[var(--radius-card)]"
               href={`/${params.lang}/`}
             >
               {dictionary.common.returnHome}

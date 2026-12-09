@@ -52,7 +52,7 @@ export default function VerifyEmail({
       case "success":
         return (
           <div className="max-w-[600px] mx-auto bg-[#FFFFFF]">
-            <div className="py-[32px] flex flex-col items-center rounded-[10px] shadow-cardCar">
+            <div className="py-[32px] flex flex-col items-center rounded-[var(--radius-card)] shadow-cardCar">
               <Image src={EmailSuccess} width={200} height={200} alt="email" />
               <p className="mt-[24px] text-center text-[32px] font-bold">
                 {dictionary.titleVerifyEmailSuccess}
@@ -72,7 +72,7 @@ export default function VerifyEmail({
       case "error":
         return (
           <div className="max-w-[600px] mx-auto bg-[#FFFFFF]">
-            <div className="py-[32px] flex flex-col items-center rounded-[10px] shadow-cardCar">
+            <div className="py-[32px] flex flex-col items-center rounded-[var(--radius-card)] shadow-cardCar">
               <Image src={EmailFailed} width={200} height={200} alt="email" />
               <p className="mt-[24px] text-center text-[32px] font-bold">
                 {dictionary.titleVerifyEmailFail}

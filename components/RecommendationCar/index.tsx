@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect } from "react";
 import CardCar from "../CardCar";
@@ -51,13 +51,13 @@ export default function RecommendationCar({
   };
 
   return (
-    <div className="1xl:w-[1312px] m-auto pt-[32px] xs:px-[24px] 1xl:px-0">
-      <div className="h-[44px] sm:px-[20px]">
+    <div className="max-w-[1312px] mx-auto pt-[32px] px-4 sm:px-6 1xl:px-0">
+      <div className="flex items-center h-[44px] mb-2">
         <p className="text-[#90A3BF] text-[16px] font-semibold">
           {dictionary.titleRecommendationCar}
         </p>
       </div>
-      <div className="grid 1xl:grid-cols-4 lg:grid-cols-3 ml:grid-cols-2 xs:grid-cols-1 gap-8 xs:justify-items-center lg:justify-items-start">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
         {listRecommendCar?.map((item: DataCardCar, index: number) => (
           <CardCar
             list={item}
@@ -75,7 +75,7 @@ export default function RecommendationCar({
         ) : (
           <button
             onClick={handleShowMore}
-            className="px-[20px] py-[10px] text-white font-semibold bg-[var(--color-primary)] rounded-[4px] hover:bg-[var(--color-primary-hover)] normal-case"
+            className="px-[20px] py-[10px] text-white font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] normal-case"
           >
             {dictionary.btnShowMore}
           </button>

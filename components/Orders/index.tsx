@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import {
@@ -77,7 +77,7 @@ export default function Orders({
               {dictionary.orders.ordersList}
             </p>
           </div>
-          <TableContainer component={Paper}>
+          <TableContainer component={Paper} sx={{ borderRadius: "var(--radius-card)", overflow: "hidden" }}>
             <Table sx={{ minWidth: 700 }} aria-label="customized table">
               <TableHead>
                 <TableRow>

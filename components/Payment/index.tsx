@@ -332,7 +332,7 @@ export default function Payment({
             />
           </div>
 
-          <div className="xs:order-1 mh:order-2 mh:max-w-[492px] w-full xs:w-full h-fit bg-white rounded-[10px]">
+          <div className="xs:order-1 mh:order-2 mh:max-w-[492px] w-full xs:w-full h-fit bg-white rounded-[var(--radius-card)]">
             <RentalSummary
               dictionary={dictionary}
               cars_id={cars_id}

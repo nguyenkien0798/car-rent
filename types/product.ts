@@ -7,6 +7,8 @@ export interface RootProduct {
   carDetail?: CarDetail;
   listCar: ListCar;
   dataPickUpAndDropOff?: LocalPickUpAndDropOff;
+  favoriteCarIds: number[];
+  favoriteIdsLoaded: boolean;
 }
 
 export interface LocalPickUpAndDropOff {
@@ -47,13 +49,19 @@ export interface ListCar {
 export interface DataCardCar {
   id: number;
   name: string;
-  thumbnail_url: string,
-  steering: string,
-  gasoline: number,
-  price: number,
-  sale_price: number,
-  capacity: number,
-  type: string
+  thumbnail_url: string;
+  steering: string;
+  gasoline: number;
+  price: number;
+  sale_price: number;
+  capacity: number;
+  type: string;
+  is_favorite?: boolean;
+}
+
+export interface FavoriteCarResponse {
+  car_id: number;
+  is_favorite: boolean;
 }
 
 export interface CarDetail {
@@ -68,7 +76,8 @@ export interface CarDetail {
   capacity: number;
   car_type: string;
   location: number;
-  images: ImageCarDetail[]
+  images: ImageCarDetail[];
+  is_favorite?: boolean;
 }
 
 export interface ImageCarDetail {
@@ -84,6 +93,8 @@ export interface ListCarReview {
 }
 
 export interface CarReview {
+  id?: number;
+  car_id?: number;
   user_id: number;
   avatar_url: string;
   user_name: string;
@@ -91,4 +102,22 @@ export interface CarReview {
   content: string;
   rating: number;
   created_at: string;
+}
+
+export interface ReviewEligibility {
+  can_review: boolean;
+  has_rented: boolean;
+}
+
+export interface CreateReviewPayload {
+  car_id: number;
+  rating: number;
+  content: string;
+  user_job?: string;
+}
+
+export interface UpdateReviewPayload {
+  rating?: number;
+  content?: string;
+  user_job?: string;
 }

@@ -6,9 +6,10 @@ import SearchBar from "../SearchBar";
 import Persional from "../Persional";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
-import { getCarTags } from "@/services/api/carService";
+import { getCarTags, getFavoriteCars } from "@/services/api/carService";
 import { useDispatch, useSelector } from "react-redux";
 import { getCurrentUser } from "@/redux/slice/auth";
+import { clearFavoriteCarIds, setFavoriteCarIds } from "@/redux/slice/product";
 import { RootState } from "@/redux/store";
 
 import { getCookie, setCookie } from "cookies-next";
@@ -38,6 +39,21 @@ function Header({
       dispatch(getCurrentUser());
     }
   }, [accessToken]);
+
+  useEffect(() => {
+    if (user) {
+      getFavoriteCars({ page: 1, limit: 100 })
+        .then((res) => {
+          const ids = (res?.items || []).map((item) => item.id);
+          dispatch(setFavoriteCarIds(ids));
+        })
+        .catch(() => {
+          // Ignore silent favorite preload error
+        });
+    } else {
+      dispatch(clearFavoriteCarIds());
+    }
+  }, [user, dispatch]);
 
   useEffect(() => {
     getFilter();

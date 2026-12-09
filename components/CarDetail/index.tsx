@@ -1,14 +1,20 @@
-﻿"use client";
+"use client";
 
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { RootState } from "@/redux/store";
 import { CarDetail } from "@/types/product";
-import { Rating } from "@mui/material";
+import { IconButton, Rating } from "@mui/material";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import FavoriteIcon from "@mui/icons-material/Favorite";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { getCookie } from "cookies-next";
 import { appendQueryString } from "@/utils/helpers";
+import { addFavoriteCar, removeFavoriteCar } from "@/services/api/carService";
+import { setCarFavoriteStatus } from "@/redux/slice/product";
+import Notify from "../Notify";
 
 export default function ProductCarDetail({
   dictionary,
@@ -22,13 +28,60 @@ export default function ProductCarDetail({
   productCarDetail: CarDetail;
 }) {
   const router = useRouter();
+  const dispatch = useDispatch();
   const [imageActive, setImageActive] = useState<number>(1);
   const [imageSlider, setImageSlider] = useState<string>();
   const [imageTitle, setImageTitle] = useState<string>();
   const [imageContent, setImageContent] = useState<string>();
-  const { dataPickUpAndDropOff } = useSelector(
-    (state: RootState) => state.product,
-  );
+  const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
+  const { dataPickUpAndDropOff, favoriteCarIds, favoriteIdsLoaded } =
+    useSelector((state: RootState) => state.product);
+
+  const carIdNum = productCarDetail?.id ?? Number(car_id);
+  const isFavorite = favoriteIdsLoaded
+    ? favoriteCarIds.includes(carIdNum)
+    : Boolean(productCarDetail?.is_favorite) || favoriteCarIds.includes(carIdNum);
+
+  const handleToggleFavorite = async () => {
+    if (isTogglingFavorite || !carIdNum) return;
+
+    const accessToken = getCookie("access_token");
+    if (!accessToken) {
+      Notify({ message: dictionary.pleaseSignInFavorite, type: "warning" });
+      const callbackUrl = encodeURIComponent(
+        window.location.pathname + window.location.search,
+      );
+      router.push(`/${lang}/login?callbackUrl=${callbackUrl}`);
+      return;
+    }
+
+    const nextFavorite = !isFavorite;
+    setIsTogglingFavorite(true);
+    dispatch(setCarFavoriteStatus({ carId: carIdNum, isFavorite: nextFavorite }));
+
+    try {
+      const res = nextFavorite
+        ? await addFavoriteCar(carIdNum)
+        : await removeFavoriteCar(carIdNum);
+      const confirmedFavorite = res?.is_favorite ?? nextFavorite;
+      dispatch(
+        setCarFavoriteStatus({
+          carId: carIdNum,
+          isFavorite: confirmedFavorite,
+        }),
+      );
+      Notify({
+        message: confirmedFavorite
+          ? dictionary.addFavoriteSuccess
+          : dictionary.removeFavoriteSuccess,
+        type: "success",
+      });
+    } catch {
+      dispatch(setCarFavoriteStatus({ carId: carIdNum, isFavorite }));
+    } finally {
+      setIsTogglingFavorite(false);
+    }
+  };
 
   useEffect(() => {
     if (productCarDetail) {
@@ -73,14 +126,14 @@ export default function ProductCarDetail({
                   ? `${productCarDetail?.name} - ${imageTitle}`
                   : productCarDetail?.name || "Car image"
               }
-              className="w-full xs:h-[232px] xm:h-[360px] sm:h-[430px] md:h-[500px] mh:h-[380px] lx:h-[400px] 1xl:h-[450px] rounded-[10px]"
+              className="w-full xs:h-[232px] xm:h-[360px] sm:h-[430px] md:h-[500px] mh:h-[380px] lx:h-[400px] 1xl:h-[450px] rounded-[var(--radius-card)]"
             />
           </div>
           <div className="mt-[24px] flex justify-between sm:gap-6">
             {productCarDetail?.images.map((item, index) => (
               <div
                 key={index}
-                className={`w-[33%] xs:p-[4px] rounded-[10px] cursor-pointer ${imageActive === index + 1 ? "sm:p-[8px] border-[2px] border-solid border-[var(--color-primary)]" : ""}`}
+                className={`w-[33%] xs:p-[4px] rounded-[var(--radius-card)] cursor-pointer ${imageActive === index + 1 ? "sm:p-[8px] border-[2px] border-solid border-[var(--color-primary)]" : ""}`}
                 onClick={() => {
                   setImageSlider(item.image_url);
                   setImageTitle(item.title);
@@ -94,7 +147,7 @@ export default function ProductCarDetail({
                     item.title || `${productCarDetail?.name} image ${index + 1}`
                   }
                   loading="lazy"
-                  className={`w-full ${imageActive === index + 1 ? "xs:h-[64px] xm:h-[100px] sm:h-[108px] ml:h-[150px] mh:h-[94px] lg:h-[114px] lm:h-[136px]" : "xs:h-[64px] xm:h-[106px] sm:h-[124px] ml:h-[156px] mh:h-[108px] lg:h-[130px] lm:h-[148px]"} rounded-[10px]`}
+                  className={`w-full ${imageActive === index + 1 ? "xs:h-[64px] xm:h-[100px] sm:h-[108px] ml:h-[150px] mh:h-[94px] lg:h-[114px] lm:h-[136px]" : "xs:h-[64px] xm:h-[106px] sm:h-[124px] ml:h-[156px] mh:h-[108px] lg:h-[130px] lm:h-[148px]"} rounded-[var(--radius-card)]`}
                 />
               </div>
             ))}
@@ -102,17 +155,43 @@ export default function ProductCarDetail({
         </div>
 
         {/* Car Detail */}
-        <div className="mh:w-[50%] h-fit p-[24px] bg-[#FFFFFF] rounded-[10px]">
-          <div className="mb-[32px]">
-            <p className="xs:text-[20px] sm:text-[32px] text-[#1A202C] sm:leading-[48px] xs:leading-[30px] font-bold">
-              {productCarDetail?.name}
-            </p>
-            <div className="flex items-center gap-1">
-              <Rating name="read-only" value={4} readOnly />
-              <p className="xs:text-[12px] sm:text-[14px] text-[#596780] font-medium">
-                440+ {dictionary.reviewer}
+        <div className="mh:w-[50%] h-fit p-[24px] bg-[#FFFFFF] rounded-[var(--radius-card)]">
+          <div className="mb-[32px] flex items-start justify-between gap-4">
+            <div>
+              <p className="xs:text-[20px] sm:text-[32px] text-[#1A202C] sm:leading-[48px] xs:leading-[30px] font-bold">
+                {productCarDetail?.name}
               </p>
+              <div className="flex items-center gap-1">
+                <Rating
+                  name="read-only"
+                  value={productCarDetail?.avg_rating ?? 0}
+                  precision={0.5}
+                  readOnly
+                />
+                <p className="xs:text-[12px] sm:text-[14px] text-[#596780] font-medium">
+                  {productCarDetail?.avg_rating
+                    ? `${Number(productCarDetail.avg_rating).toFixed(1)} • `
+                    : ""}
+                  {dictionary.reviewer}
+                </p>
+              </div>
             </div>
+            <IconButton
+              onClick={handleToggleFavorite}
+              disabled={isTogglingFavorite}
+              aria-label="Toggle favorite"
+              sx={{
+                border: "1px solid var(--color-border-accent)",
+                width: "44px",
+                height: "44px",
+              }}
+            >
+              {isFavorite ? (
+                <FavoriteIcon sx={{ color: "#EF4444" }} />
+              ) : (
+                <FavoriteBorderIcon sx={{ color: "#90A3BF" }} />
+              )}
+            </IconButton>
           </div>
           <p className="xs:text-[12px] sm:text-[20px] text-[#596780] sm:leading-[40px] xs:leading-[24px] font-normal">
             {productCarDetail?.description}
@@ -177,7 +256,7 @@ export default function ProductCarDetail({
             </div>
             <button
               onClick={redirectPayment}
-              className="text-[16px] text-white font-semibold bg-[var(--color-primary)] xs:px-[16px] xs:py-[8px] sm:px-[32px] sm:py-[16px] rounded-[5px] hover:bg-[var(--color-primary-hover)] normal-case"
+              className="text-[16px] text-white font-semibold bg-[var(--color-primary)] xs:px-[16px] xs:py-[8px] sm:px-[32px] sm:py-[16px] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] normal-case"
             >
               {dictionary.rentalNow}
             </button>

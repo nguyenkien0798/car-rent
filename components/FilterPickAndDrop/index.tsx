@@ -17,7 +17,7 @@ const compactControlSx = {
   "& .MuiOutlinedInput-root": {
     height: "44px",
     backgroundColor: "#F6F7F9",
-    borderRadius: "10px",
+    borderRadius: "var(--radius-input)",
     fontSize: "13px",
     color: "#1A202C",
     transition: "background-color 0.15s ease, box-shadow 0.15s ease",
@@ -108,7 +108,7 @@ const FilterPickAndDrop = ({
       : dayjs(watch("pickup_date") || todayNow);
 
   return (
-    <div className="xs:px-[20px] lg:px-[32px] py-[22px] bg-white w-full rounded-[10px] shadow-[0_2px_10px_rgba(26,32,44,0.03)]">
+    <div className="xs:px-[20px] lg:px-[32px] py-[22px] bg-white w-full rounded-[var(--radius-card)] shadow-[0_2px_10px_rgba(26,32,44,0.03)]">
       <div className="mb-[16px] flex items-center">
         {isPickUp ? (
           <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-primary-soft)] rounded-full">

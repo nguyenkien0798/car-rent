@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { i18n } from "./i18n-config";
@@ -59,7 +59,7 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (segments[0] === "admin" || segments.join("/") === "payment" || segments.join("/") === "orders" || (segments[0] === "orders" && segments.length > 1)) {
+  if (segments[0] === "admin" || segments[0] === "favorites" || segments.join("/") === "payment" || segments.join("/") === "orders" || (segments[0] === "orders" && segments.length > 1)) {
     const accessToken = request.cookies.get("access_token")?.value;
 
     if (!accessToken) {

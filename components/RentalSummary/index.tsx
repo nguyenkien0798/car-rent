@@ -28,7 +28,7 @@ const styleInput = {
     },
   },
   "& .MuiInputBase-root": {
-    borderRadius: "10px !important",
+    borderRadius: "var(--radius-input) !important",
     "&::before": {
       borderBottom: "0px !important",
     },
@@ -145,7 +145,7 @@ export default function RentalSummary({
   };
 
   return (
-    <div className="w-full h-fit bg-white rounded-[10px]">
+    <div className="w-full h-fit bg-white rounded-[var(--radius-card)]">
       <div className="p-6">
         <p className="sm:text-[20px] xs:text-[16px] text-[#1A202C] font-bold xs:leading-[24px] sm:leading-[30px] tracking-[-3%]">
           {dictionary.payment.rentalSummary}
@@ -156,7 +156,7 @@ export default function RentalSummary({
 
         <div className="mt-[32px] flex items-center gap-4">
           <div
-            className="flex items-center justify-center xs:w-[116px] sm:w-[132px] xs:h-[80px] sm:h-[108px] rounded-[8px] bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary-hover)] p-2"
+            className="flex items-center justify-center xs:w-[116px] sm:w-[132px] xs:h-[80px] sm:h-[108px] rounded-[var(--radius-inner)] bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary-hover)] p-2"
           >
             <img
               className=""

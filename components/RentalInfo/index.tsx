@@ -20,7 +20,7 @@ const styleDatePicker = {
     width: "100%",
   },
   "& .MuiOutlinedInput-root": {
-    borderRadius: "10px",
+    borderRadius: "var(--radius-input)",
     backgroundColor: "#F6F7F9",
     "& fieldset": {
       borderColor: "transparent",
@@ -88,7 +88,7 @@ export default function RentalInfo({
   }, [errors])
 
   return (
-    <div ref={elementRef} className="mt-[32px] w-full mx-auto h-fit bg-white rounded-[10px]">
+    <div ref={elementRef} className="mt-[32px] w-full mx-auto h-fit bg-white rounded-[var(--radius-card)]">
       <div className="xs:p-4 sm:p-6">
         <div className="flex justify-between">
           <div className="flex flex-col">

@@ -6,7 +6,7 @@ import { SxProps, TextField, TextFieldProps, Theme } from "@mui/material";
 export const appInputSx: SxProps<Theme> = {
   "& .MuiOutlinedInput-root": {
     backgroundColor: "#F6F7F9",
-    borderRadius: "10px",
+    borderRadius: "var(--radius-input)",
     fontSize: { xs: "13px", sm: "14px" },
     color: "#1A202C",
     transition: "background-color 0.15s ease, box-shadow 0.15s ease",

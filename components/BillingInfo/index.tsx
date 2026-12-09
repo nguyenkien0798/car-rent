@@ -34,7 +34,7 @@ export default function BillingInfo({
   }, [errors])
 
 return (
-    <div ref={elementRef} className="w-full h-fit bg-white rounded-[10px]">
+    <div ref={elementRef} className="w-full h-fit bg-white rounded-[var(--radius-card)]">
       <div className="xs:p-4 sm:p-6">
         <div className="flex justify-between">
           <div className="flex flex-col">

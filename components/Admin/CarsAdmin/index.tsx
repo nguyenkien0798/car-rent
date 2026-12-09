@@ -305,7 +305,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
   );
 
   return (
-    <div className="bg-white rounded-[10px] p-6">
+    <div className="bg-white rounded-[var(--radius-card)] p-6">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-[24px] font-bold text-[#1A202C]">{t.title}</h1>
         <Button
@@ -314,7 +314,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
           onClick={openCreate}
           sx={{
             backgroundColor: "var(--color-primary)",
-            borderRadius: "8px",
+            borderRadius: "var(--radius-input)",
             textTransform: "none",
             fontWeight: 600,
             boxShadow: "none",
@@ -440,7 +440,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                 component="label"
                 sx={{
                   height: "46px",
-                  borderRadius: "10px",
+                  borderRadius: "var(--radius-input)",
                   borderColor: "var(--color-primary)",
                   color: "var(--color-primary)",
                   textTransform: "none",
@@ -577,7 +577,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                     component="label"
                     sx={{
                       height: "46px",
-                      borderRadius: "10px",
+                      borderRadius: "var(--radius-input)",
                       borderColor: "var(--color-primary)",
                       color: "var(--color-primary)",
                       textTransform: "none",
@@ -616,7 +616,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                 color: "#596780",
                 textTransform: "none",
                 fontWeight: 600,
-                borderRadius: "8px",
+                borderRadius: "var(--radius-input)",
               }}
             >
               {t.cancel}
@@ -629,7 +629,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
                 backgroundColor: "var(--color-primary)",
                 textTransform: "none",
                 fontWeight: 600,
-                borderRadius: "8px",
+                borderRadius: "var(--radius-input)",
                 px: 3,
                 boxShadow: "none",
                 "&:hover": { backgroundColor: "var(--color-primary-hover)", boxShadow: "none" },

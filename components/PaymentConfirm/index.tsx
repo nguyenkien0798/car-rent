@@ -29,7 +29,7 @@ export default function PaymentConfirm({
   const [checkoboxAgreeTerms, setCheckboxAgreeTerms] = useState<boolean>(false);
 
   return (
-    <div className="mt-[32px] w-full h-fit bg-white rounded-[10px]">
+    <div className="mt-[32px] w-full h-fit bg-white rounded-[var(--radius-card)]">
       <div className="xs:p-4 sm:p-6">
         <div className="flex justify-between">
           <div className="flex flex-col">
@@ -47,7 +47,7 @@ export default function PaymentConfirm({
           </div>
         </div>
 
-        <div className="mt-[32px] px-[32px] py-[16px] flex items-center gap-[20px] bg-[#F6F7F9] rounded-[10px]">
+        <div className="mt-[32px] px-[32px] py-[16px] flex items-center gap-[20px] bg-[#F6F7F9] rounded-[var(--radius-inner)]">
           <Checkbox
             sx={{
               "&.MuiButtonBase-root": {
@@ -62,7 +62,7 @@ export default function PaymentConfirm({
           </p>
         </div>
 
-        <div className="mt-[32px] px-[32px] py-[16px] flex items-center gap-[20px] bg-[#F6F7F9] rounded-[10px]">
+        <div className="mt-[32px] px-[32px] py-[16px] flex items-center gap-[20px] bg-[#F6F7F9] rounded-[var(--radius-inner)]">
           <Checkbox
             sx={{
               "&.MuiButtonBase-root": {
@@ -83,7 +83,7 @@ export default function PaymentConfirm({
             <button
               type="submit"
               disabled={!checkoboxAgreeTerms}
-              className={`${!checkoboxAgreeTerms && "bg-[#cccccc]"} xs:px-[16px] sm:px-[32px] xs:py-[10px] sm:py-[16px] bg-[var(--color-primary)] xs:text-[12px] sm:text-[16px] text-[#FFFFFF] font-bold xs:leading-[15px] sm:leading-[20px] xs:rounded-[4px] sm:rounded-[10px]`}
+              className={`${!checkoboxAgreeTerms && "bg-[#cccccc]"} xs:px-[16px] sm:px-[32px] xs:py-[10px] sm:py-[16px] bg-[var(--color-primary)] xs:text-[12px] sm:text-[16px] text-[#FFFFFF] font-bold xs:leading-[15px] sm:leading-[20px] xs:rounded-[var(--radius-btn)] sm:rounded-[var(--radius-card)]`}
             >
               {isLoadingButtonSubmit ? (
                 <RefreshIcon className="animate-spin h-4" />

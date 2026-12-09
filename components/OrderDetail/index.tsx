@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { getDictionary } from "@/get-dictionary";
 import { getOrderDetail, resetOrderDetail } from "@/redux/slice/payment";
@@ -12,7 +12,7 @@ import NoData from "../../public/images/no-data.png";
 
 function OrderDetailSkeleton() {
   return (
-    <div className="xs:m-6 1xl:m-0 p-6 bg-white rounded-[15px]">
+    <div className="xs:m-6 1xl:m-0 p-6 bg-white rounded-[var(--radius-card)]">
       {/* Back */}
       <div className="w-fit flex items-center">
         <Skeleton variant="text" width={70} height={24} />

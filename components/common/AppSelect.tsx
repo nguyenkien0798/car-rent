@@ -14,14 +14,14 @@ export const appMenuProps = {
   PaperProps: {
     sx: {
       mt: 0.75,
-      borderRadius: "10px",
+      borderRadius: "var(--radius-input)",
       boxShadow: "0 10px 30px rgba(26, 32, 44, 0.12)",
       border: "1px solid #E2E8F0",
       "& .MuiList-root": {
         padding: "6px",
       },
       "& .MuiMenuItem-root": {
-        borderRadius: "8px",
+        borderRadius: "var(--radius-input)",
         fontSize: "14px",
         fontWeight: 500,
         color: "#1A202C",
