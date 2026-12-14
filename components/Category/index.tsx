@@ -13,8 +13,8 @@ import { saveDataPickUpAndDropOff } from "@/redux/slice/product";
 import { Locale } from "@/i18n-config";
 import { useRouter } from "next/navigation";
 import { DataCardCar, FilterTag, ListCar } from "@/types/product";
-import { Drawer, IconButton } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
+import { Drawer } from "@mui/material";
+import TuneIcon from "@mui/icons-material/Tune";
 import dayjs from "dayjs";
 import { useForm } from "react-hook-form";
 import NoData from "../../public/images/no-data.png";
@@ -35,6 +35,7 @@ export default function Category({
   filterTag,
   type_ids,
   capacities,
+  brands,
   max_price,
   search,
   pickup_location_id,
@@ -48,6 +49,7 @@ export default function Category({
   filterTag?: FilterTag;
   type_ids: string;
   capacities: string;
+  brands?: string;
   max_price: string;
   search: string;
   pickup_location_id: string;
@@ -62,6 +64,7 @@ export default function Category({
   );
   const [page, setPage] = useState<number>(1);
   const [valueCheckBoxType, setValueCheckBoxType] = useState<string[]>([]);
+  const [valueCheckBoxBrand, setValueCheckBoxBrand] = useState<string[]>([]);
   const [valueCheckBoxCapacity, setValueCheckBoxCapacity] = useState<string[]>(
     [],
   );
@@ -105,6 +108,7 @@ export default function Category({
   const buildCategoryRoute = (nextValues?: {
     type_ids?: string;
     capacities?: string;
+    brands?: string;
     max_price?: string;
     search?: string;
     pickup_location_id?: string;
@@ -113,8 +117,9 @@ export default function Category({
     dropoff_date?: string;
   }) =>
     appendQueryString(`/${params.lang}/category`, {
-      type_ids: nextValues?.type_ids ?? (type_ids || undefined),
-      capacities: nextValues?.capacities ?? (capacities || undefined),
+      type_ids: nextValues && "type_ids" in nextValues ? nextValues.type_ids : (type_ids || undefined),
+      capacities: nextValues && "capacities" in nextValues ? nextValues.capacities : (capacities || undefined),
+      brands: nextValues && "brands" in nextValues ? nextValues.brands : (brands || undefined),
       max_price: nextValues?.max_price ?? (max_price || undefined),
       search: nextValues?.search ?? (search || undefined),
       pickup_location_id:
@@ -188,13 +193,10 @@ export default function Category({
   }, [params.lang]);
 
   useEffect(() => {
-    if (type_ids) {
-      setValueCheckBoxType(type_ids.split(","));
-    }
-    if (capacities) {
-      setValueCheckBoxCapacity(capacities.split(","));
-    }
-  }, [capacities, type_ids]);
+    setValueCheckBoxType(type_ids ? type_ids.split(",") : []);
+    setValueCheckBoxCapacity(capacities ? capacities.split(",") : []);
+    setValueCheckBoxBrand(brands ? brands.split(",") : []);
+  }, [capacities, type_ids, brands]);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -207,6 +209,7 @@ export default function Category({
   }, [
     type_ids,
     capacities,
+    brands,
     search,
     max_price,
     pickup_date,
@@ -237,6 +240,7 @@ export default function Category({
         offset: page,
         type_ids,
         capacities,
+        brands,
         max_price,
         search,
         pickup_location_id,
@@ -296,6 +300,21 @@ export default function Category({
     );
   };
 
+  const handleChangeValueCheckBoxBrand = (checked: boolean, name: string) => {
+    const nextBrandValues = checked
+      ? [...valueCheckBoxBrand, name]
+      : valueCheckBoxBrand.filter((item) => item !== name);
+
+    setPage(1);
+    setValueCheckBoxBrand(nextBrandValues);
+    router.push(
+      buildCategoryRoute({
+        brands: nextBrandValues.join(",") || undefined,
+      }),
+      { scroll: false },
+    );
+  };
+
   const handleChangeCommited = (
     event: React.SyntheticEvent | Event,
     newValue: string,
@@ -304,6 +323,7 @@ export default function Category({
       appendQueryString(`/${params.lang}/category`, {
         capacities: capacities || undefined,
         type_ids: type_ids || undefined,
+        brands: brands || undefined,
         max_price: newValue,
         search: search || undefined,
         pickup_location_id: pickup_location_id || undefined,
@@ -358,8 +378,8 @@ export default function Category({
 
   const renderSidebarMobile = () => {
     return (
-      <div className="w-[240px] h-full bg-white pl-[20px] pt-[32px]">
-        <p className="mb-[20px] h-[20px] text-[12px] font-semibold text-[#90A3BF]">
+      <div className="w-[280px] h-full bg-white p-6 overflow-y-auto">
+        <p className="mb-4 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
           {dictionary.type}
         </p>
         <SidebarFilter
@@ -370,7 +390,25 @@ export default function Category({
           isSearchFilter={true}
         />
 
-        <p className="mt-[24px] mb-[28px] h-[20px] text-[12px] font-semibold text-[#90A3BF]">
+        {listFilterTag?.brands && listFilterTag.brands.length > 0 && (
+          <>
+            <div className="my-6 h-[1px] bg-zinc-100" />
+            <p className="mb-4 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
+              {dictionary.brand}
+            </p>
+            <SidebarFilter
+              list={listFilterTag.brands}
+              onChangeValue={handleChangeValueCheckBoxBrand}
+              typeFilter="brand"
+              checked={valueCheckBoxBrand}
+              isSearchFilter={true}
+            />
+          </>
+        )}
+
+        <div className="my-6 h-[1px] bg-zinc-100" />
+
+        <p className="mb-4 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
           {dictionary.capacity}
         </p>
         <SidebarFilter
@@ -382,8 +420,10 @@ export default function Category({
           isSearchFilter={true}
         />
 
-        <div className="mt-[24px] pr-[32px] pb-[32px]">
-          <p className="mb-[20px] h-[20px] text-[12px] font-semibold text-[#90A3BF]">
+        <div className="my-6 h-[1px] bg-zinc-100" />
+
+        <div className="pb-6">
+          <p className="mb-3 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
             {dictionary.price}
           </p>
           <SliderPrice
@@ -392,7 +432,7 @@ export default function Category({
             handleChangeCommited={handleChangeCommited}
             defaultValue={priceMax && priceMax}
           />
-          <p className="text-[16px] text-[#596780] font-semibold">
+          <p className="mt-1 text-[15px] text-[#596780] font-semibold">
             {dictionary.max} ${priceMax}
           </p>
         </div>
@@ -401,93 +441,127 @@ export default function Category({
   };
 
   return (
-    <>
-      {/* Sidebar Mobile */}
-      <div className="xs:block mh:hidden pl-[24px] pt-[24px]">
-        <IconButton onClick={toggleDrawer(true)}>
-          <MenuIcon />
-        </IconButton>
+    <div className="max-w-[1312px] mx-auto px-4 sm:px-6 1xl:px-0 py-6 sm:py-8">
+      {/* Mobile Filter Trigger & Count */}
+      <div className="flex mh:hidden items-center justify-between mb-4">
+        <button
+          type="button"
+          onClick={toggleDrawer(true)}
+          className="inline-flex items-center gap-2 h-[var(--btn-height)] px-4 bg-white text-[#1A202C] text-[length:var(--font-size-btn)] font-semibold rounded-[var(--radius-btn)] border border-zinc-200 shadow-sm hover:border-[var(--color-primary)] transition-colors"
+        >
+          <TuneIcon sx={{ fontSize: "18px", color: "var(--color-primary)" }} />
+          <span>{params.lang === "vi" ? "Bộ lọc" : "Filters"}</span>
+        </button>
+        <p className="text-[14px] text-[#90A3BF] font-medium">
+          {totalListCar} {dictionary.car}
+        </p>
       </div>
+
       <Drawer open={openDrawer} onClose={toggleDrawer(false)}>
         {renderSidebarMobile()}
       </Drawer>
-      <div className="flex mh:gap-8">
-        <div>
-          {/* Sidebar PC*/}
-          <div className="mh:block xs:hidden xl:min-w-[360px] lg:min-w-[320px] mh:min-w-[280px] h-full bg-white pl-[28px] pt-[32px]">
-            <p className="mb-[28px] h-[20px] text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[2px]">
-              {dictionary.type}
-            </p>
-            <SidebarFilter
-              list={listFilterTag?.types}
-              onChangeValue={handleChangeValueCheckBoxType}
-              typeFilter="type"
-              checked={valueCheckBoxType}
-            />
 
-            <p className="mt-[56px] mb-[28px] h-[20px] text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[2px]">
-              {dictionary.capacity}
-            </p>
-            <SidebarFilter
-              list={listFilterTag?.capacities}
-              dictionary={dictionary}
-              onChangeValue={handleChangeValueCheckBoxCapacity}
-              typeFilter="capacity"
-              checked={valueCheckBoxCapacity}
-            />
+      <div className="flex items-start gap-6 lg:gap-7">
+        {/* Sidebar PC */}
+        <aside className="hidden mh:block w-[260px] xl:w-[280px] shrink-0 bg-white rounded-[var(--radius-card)] shadow-sm p-6 sticky top-6">
+          <p className="mb-4 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
+            {dictionary.type}
+          </p>
+          <SidebarFilter
+            list={listFilterTag?.types}
+            onChangeValue={handleChangeValueCheckBoxType}
+            typeFilter="type"
+            checked={valueCheckBoxType}
+          />
 
-            <div className="pr-[32px] pb-[32px]">
-              <p className="mt-[56px] mb-[20px] h-[20px] text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[2px]">
-                {dictionary.price}
+          {listFilterTag?.brands && listFilterTag.brands.length > 0 && (
+            <>
+              <div className="my-6 h-[1px] bg-zinc-100" />
+              <p className="mb-4 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
+                {dictionary.brand}
               </p>
-              <SliderPrice
-                min={listFilterTag?.price_range.min}
-                max={listFilterTag?.price_range.max}
-                handleChangeCommited={handleChangeCommited}
-                defaultValue={priceMax && priceMax}
+              <SidebarFilter
+                list={listFilterTag.brands}
+                onChangeValue={handleChangeValueCheckBoxBrand}
+                typeFilter="brand"
+                checked={valueCheckBoxBrand}
               />
-              <p className="text-[20px] text-[#596780] font-semibold">
-                {dictionary.max} ${priceMax}
-              </p>
+            </>
+          )}
+
+          <div className="my-6 h-[1px] bg-zinc-100" />
+
+          <p className="mb-4 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
+            {dictionary.capacity}
+          </p>
+          <SidebarFilter
+            list={listFilterTag?.capacities}
+            dictionary={dictionary}
+            onChangeValue={handleChangeValueCheckBoxCapacity}
+            typeFilter="capacity"
+            checked={valueCheckBoxCapacity}
+          />
+
+          <div className="my-6 h-[1px] bg-zinc-100" />
+
+          <div>
+            <p className="mb-3 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
+              {dictionary.price}
+            </p>
+            <SliderPrice
+              min={listFilterTag?.price_range.min}
+              max={listFilterTag?.price_range.max}
+              handleChangeCommited={handleChangeCommited}
+              defaultValue={priceMax && priceMax}
+            />
+            <p className="mt-1 text-[15px] text-[#596780] font-semibold">
+              {dictionary.max} ${priceMax}
+            </p>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          {/* ---------------- Pick-up and Drop-off ---------------- */}
+          <div className="w-full bg-white/80 rounded-[var(--radius-card)] p-4 shadow-sm mb-6">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <div className="w-full min-w-0">
+                <FilterPickAndDrop
+                  title={dictionary.pickUp}
+                  dictionary={dictionary}
+                  control={control}
+                  watch={watch}
+                />
+              </div>
+              <div className="w-full min-w-0">
+                <FilterPickAndDrop
+                  title={dictionary.dropOff}
+                  dictionary={dictionary}
+                  control={control}
+                  watch={watch}
+                />
+              </div>
+            </div>
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={handleFindCar}
+                className="w-full sm:w-[240px] h-[var(--btn-height)] inline-flex items-center justify-center rounded-[var(--radius-btn)] bg-[var(--color-primary)] text-[length:var(--font-size-btn)] text-white font-semibold hover:bg-[var(--color-primary-hover)] transition-colors normal-case"
+              >
+                {dictionary.findCar}
+              </button>
             </div>
           </div>
-        </div>
-        <div className="w-[1015px] flex flex-col w-full items-center pt-[32px] pb-[65px] 2xl:pr-0">
-          {/* ---------------- Pick-up and Drop-off ---------------- */}
-          <div className="xl:mt-[100px] xl:mb-[50px] lg:mt-[140px] lg:mb-[160px] sm:mt-[110px] sm:mb-[160px] xs:mt-0 xs:mb-[300px]">
-            <div className="relative 2xl:w-[1025px] 1xl:w-[890px] xl:w-[870px] h-[120px] m-auto xl:bg-[#D9D9D929] xs:bg-transparent rounded-[var(--radius-card)] xl:shadow-filter">
-              <div className="sm:absolute sm:left-[50%] sm:top-[-50%] sm:translate-y-[-25%] sm:translate-x-[-50%] flex xs:flex-col xl:flex-row justify-center xs:gap-2 1xl:gap-4">
-                <div className="2xl:w-[480px] 1xl:w-[440px] xl:w-[430px] lg:w-[620px] mh:w-[610px] sm:w-[600px] xs:w-full">
-                  <FilterPickAndDrop
-                    title={dictionary.pickUp}
-                    dictionary={dictionary}
-                    control={control}
-                    watch={watch}
-                  />
-                </div>
-                <div className="2xl:w-[480px] 1xl:w-[440px] xl:w-[430px] lg:w-[620px] mh:w-[610px] sm:w-[600px] xs:w-full">
-                  <FilterPickAndDrop
-                    title={dictionary.dropOff}
-                    dictionary={dictionary}
-                    control={control}
-                    watch={watch}
-                  />
-                </div>
-              </div>
-              <div className="xs:mt-[32px] lg:mt-0">
-                <button
-                  onClick={handleFindCar}
-                  className="xs:w-full sm:w-[400px] absolute sm:left-[50%] sm:top-[180%] sm:translate-y-[-25%] sm:translate-x-[-50%] lg:left-[50%] lg:top-[180%] lg:translate-y-[-25%] lg:translate-x-[-50%] xl:top-[90%] rounded-[var(--radius-btn)] 
-                  w-[400px] bg-[var(--color-primary)] text-white font-semibold py-[8px] hover:bg-[var(--color-primary-hover)] normal-case"
-                >
-                  {dictionary.findCar}
-                </button>
-              </div>
-            </div>
+
+          {/* Result summary bar (Desktop) */}
+          <div className="hidden mh:flex items-center justify-end mb-4">
+            <p className="text-[14px] text-[#90A3BF] font-medium">
+              {totalListCar} {dictionary.car}
+            </p>
           </div>
 
           {/* -------------- List Car -------------- */}
-          {listCarCategory && (
+          {listCarCategory && listCarCategory.length > 0 && (
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
               {listCarCategory.map((car, index) => (
                 <CardCar
@@ -502,38 +576,30 @@ export default function Category({
           )}
 
           {/* -------------- Show more button -------------- */}
-          <div className="relative w-full mt-[64px] flex justify-center">
-            {listCarCategory?.length === 0 ||
-            listCarCategory?.length >= totalListCar ? (
-              ""
-            ) : (
-              <button
-                className="px-[20px] py-[10px] text-white font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] normal-case"
-                onClick={handleShowMore}
-              >
-                {dictionary.btnShowMore}
-              </button>
+          {listCarCategory?.length > 0 &&
+            listCarCategory.length < totalListCar && (
+              <div className="w-full mt-8 flex justify-center">
+                <button
+                  type="button"
+                  className="h-[var(--btn-height)] inline-flex items-center justify-center px-5 text-[length:var(--font-size-btn)] text-white font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors normal-case"
+                  onClick={handleShowMore}
+                >
+                  {dictionary.btnShowMore}
+                </button>
+              </div>
             )}
-            {listCarCategory?.length === 0 ? (
-              ""
-            ) : (
-              <p className="absolute top-[25%] right-4 text-[14px] text-[#90A3BF]">
-                {totalListCar} {dictionary.car}
-              </p>
-            )}
-          </div>
 
           {listCarCategory?.length === 0 && (
-            <div className="mt-[64px]">
+            <div className="my-12 flex flex-col items-center">
               <img src={NoData.src} alt="no-data" />
-              <p className="mt-8 text-center text-[18px] font-semibold">
+              <p className="mt-6 text-center text-[16px] font-semibold text-[#596780]">
                 {dictionary.noData}
               </p>
             </div>
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

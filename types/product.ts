@@ -19,9 +19,15 @@ export interface LocalPickUpAndDropOff {
 }
 
 export interface FilterTag {
-  types: Types[],
-  capacities: CapacityType[]
-  price_range: Prices
+  types: Types[];
+  capacities: CapacityType[];
+  brands?: BrandType[];
+  price_range: Prices;
+}
+
+export interface BrandType {
+  name: string;
+  total: number;
 }
 
 export interface Types {
@@ -49,6 +55,7 @@ export interface ListCar {
 export interface DataCardCar {
   id: number;
   name: string;
+  brand?: string;
   thumbnail_url: string;
   steering: string;
   gasoline: number;
@@ -67,6 +74,7 @@ export interface FavoriteCarResponse {
 export interface CarDetail {
   id: number;
   name: string;
+  brand?: string;
   description: string;
   steering: string;
   gasoline: number;

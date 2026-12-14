@@ -17,6 +17,8 @@ export type CarListFilter = {
   offset?: number;
   type_ids?: string;
   capacities?: string;
+  brand?: string;
+  brands?: string;
   max_price?: string;
   search?: string;
   pickup_location_id?: string;
@@ -45,6 +47,8 @@ export const getCars = async (
       offset: filter.offset,
       type_ids: filter.type_ids || undefined,
       capacities: filter.capacities || undefined,
+      brand: filter.brand || undefined,
+      brands: filter.brands || undefined,
       max_price: filter.max_price || undefined,
       search: filter.search || undefined,
       pickup_location_id: filter.pickup_location_id || undefined,

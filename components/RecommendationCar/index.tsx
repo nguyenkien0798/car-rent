@@ -51,38 +51,38 @@ export default function RecommendationCar({
   };
 
   return (
-    <div className="max-w-[1312px] mx-auto pt-[32px] px-4 sm:px-6 1xl:px-0">
-      <div className="flex items-center h-[44px] mb-2">
-        <p className="text-[#90A3BF] text-[16px] font-semibold">
-          {dictionary.titleRecommendationCar}
-        </p>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-        {listRecommendCar?.map((item: DataCardCar, index: number) => (
-          <CardCar
-            list={item}
-            key={`${item.id}-${index}`}
-            dictionary={dictionary}
-            params={params}
-          />
-        ))}
-      </div>
+    <div className="max-w-[1312px] mx-auto pt-6 sm:pt-8 px-4 sm:px-6 1xl:px-0">
+      <div className="app-section-box p-4 sm:p-6">
+        <div className="flex items-center justify-between h-[40px] mb-3">
+          <h2 className="text-[#1A202C] text-[16px] sm:text-[18px] font-bold">
+            {dictionary.titleRecommendationCar}
+          </h2>
+          <p className="text-[14px] text-[#596780] font-medium">
+            {totalListCar} {dictionary.car}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+          {listRecommendCar?.map((item: DataCardCar, index: number) => (
+            <CardCar
+              list={item}
+              key={`${item.id}-${index}`}
+              dictionary={dictionary}
+              params={params}
+            />
+          ))}
+        </div>
 
-      {/* Show More */}
-      <div className="relative mt-[64px] mb-[24px] flex justify-center">
-        {listRecommendCar?.length >= totalListCar ? (
-          ""
-        ) : (
-          <button
-            onClick={handleShowMore}
-            className="px-[20px] py-[10px] text-white font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] normal-case"
-          >
-            {dictionary.btnShowMore}
-          </button>
+        {/* Show More */}
+        {listRecommendCar?.length < totalListCar && (
+          <div className="mt-8 flex justify-center">
+            <button
+              onClick={handleShowMore}
+              className="h-[var(--btn-height)] inline-flex items-center justify-center px-5 text-[length:var(--font-size-btn)] text-white font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors normal-case"
+            >
+              {dictionary.btnShowMore}
+            </button>
+          </div>
         )}
-        <p className="absolute top-[25%] right-0 text-[14px] text-[#90A3BF]">
-          {totalListCar} {dictionary.car}
-        </p>
       </div>
     </div>
   );

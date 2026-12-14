@@ -13,6 +13,8 @@ import React, { Suspense } from "react";
 type CategorySearchParams = {
   type_ids?: string;
   capacities?: string;
+  brand?: string;
+  brands?: string;
   max_price?: string;
   search?: string;
   pickup_location_id?: string;
@@ -28,6 +30,8 @@ export async function generateMetadata({
   searchParams: {
     type_ids,
     capacities,
+    brand,
+    brands,
     search,
     max_price,
     pickup_date,
@@ -40,6 +44,8 @@ export async function generateMetadata({
   searchParams: {
     type_ids: string;
     capacities: string;
+    brand?: string;
+    brands?: string;
     search: string;
     max_price: string;
     pickup_location_id: string;
@@ -52,6 +58,8 @@ export async function generateMetadata({
     {
       type_ids,
       capacities,
+      brand,
+      brands,
       max_price,
       search,
       pickup_location_id,
@@ -113,6 +121,8 @@ export default async function CategoryPage({
   searchParams: {
     type_ids,
     capacities,
+    brand,
+    brands,
     search,
     max_price,
     pickup_date,
@@ -125,6 +135,8 @@ export default async function CategoryPage({
   searchParams: {
     type_ids: string;
     capacities: string;
+    brand?: string;
+    brands?: string;
     search: string;
     max_price: string;
     pickup_location_id: string;
@@ -133,12 +145,14 @@ export default async function CategoryPage({
     dropoff_date: string;
   };
 }) {
+  const resolvedBrands = brands || brand;
   const [dictionary, listCar, filterTag] = await Promise.all([
     getDictionary(params.lang),
     fetchCarsByCategory(
       {
         type_ids,
         capacities,
+        brands: resolvedBrands,
         max_price,
         search,
         pickup_location_id,
@@ -200,6 +214,7 @@ export default async function CategoryPage({
             filterTag={filterTag}
             type_ids={type_ids && decodeURIComponent(type_ids)}
             capacities={capacities && decodeURIComponent(capacities)}
+            brands={resolvedBrands && decodeURIComponent(resolvedBrands)}
             max_price={max_price && decodeURIComponent(max_price)}
             search={search && search}
             pickup_location_id={pickup_location_id}

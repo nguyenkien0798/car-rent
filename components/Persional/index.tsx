@@ -94,7 +94,7 @@ const Persional = ({
           </div>
           <Link
             href={`/${lang}/login`}
-            className="inline-block px-[20px] py-[10px] text-[#FFFFFF] font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors"
+            className="inline-flex items-center justify-center h-[var(--btn-height)] px-4 text-[length:var(--font-size-btn)] text-[#FFFFFF] font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors"
           >
             {dictionary.signIn}
           </Link>

@@ -1,5 +1,5 @@
 import { PayloadAction } from "@reduxjs/toolkit";
-import { call, put, takeLatest } from "redux-saga/effects";
+import { call, put, takeLatest, takeLeading } from "redux-saga/effects";
 import { getCookie } from "cookies-next";
 import {
   loginUser,
@@ -79,6 +79,6 @@ export default function* authSaga() {
   yield takeLatest(register.type, registerSaga);
   yield takeLatest(login.type, loginSaga);
   yield takeLatest(verifyEmail.type, verifyEmailSaga);
-  yield takeLatest(getCurrentUser.type, getCurrentUserSaga);
+  yield takeLeading(getCurrentUser.type, getCurrentUserSaga);
   yield takeLatest(logout.type, logoutSaga);
 }

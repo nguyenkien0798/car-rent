@@ -92,12 +92,12 @@ export default async function CarDetailPage({
   };
 
   return (
-    <div className="1xl:w-[1312px] mx-auto">
+    <div className="max-w-[1312px] mx-auto">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <div className="pt-[10px] pb-[32px]">
+      <div className="pt-[10px] pb-[24px]">
         <FilterFindCar dictionary={dictionary.common} params={params.lang} />
       </div>
 

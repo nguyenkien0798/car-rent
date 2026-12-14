@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import {
+  CircularProgress,
   IconButton,
   InputAdornment,
   Stack,
@@ -42,12 +43,14 @@ export default function LoginForm({
   dictionary,
   handleLoginForm,
   errorMessage,
-  handleChangeErrorMessage
+  handleChangeErrorMessage,
+  isLoading = false,
 }: {
   dictionary: Awaited<ReturnType<typeof getDictionary>>["login"];
   handleLoginForm: (data: Login) => void;
   errorMessage: string;
   handleChangeErrorMessage: () => void;
+  isLoading?: boolean;
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const authSchema = Yup.object()
@@ -74,6 +77,7 @@ export default function LoginForm({
   });
 
   const onSubmit = (data: Login) => {
+    if (isLoading) return;
     handleLoginForm(data);
   };
 
@@ -172,9 +176,11 @@ export default function LoginForm({
         {errorMessage && <p className="mt-8 text-center text-[12px] text-[#D32F2F] font-medium">{errorMessage}</p>}
         <button
           type="submit"
-          className="w-full mt-8 px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[var(--color-primary)] font-bold hover:bg-[var(--color-primary-hover)] rounded-[var(--radius-card)]"
+          disabled={isLoading}
+          className="w-full mt-8 px-4 h-[var(--btn-height-lg)] flex items-center justify-center gap-2 text-[#FFFFFF] text-[length:var(--font-size-btn)] bg-[var(--color-primary)] font-semibold hover:bg-[var(--color-primary-hover)] rounded-[var(--radius-btn)] transition-opacity disabled:opacity-70 disabled:cursor-not-allowed"
         >
-          {dictionary.signin}
+          {isLoading && <CircularProgress size={18} color="inherit" />}
+          <span>{dictionary.signin}</span>
         </button>
         <Typography sx={{ mt: 4, textAlign: "center" }}>
           {dictionary.dontHaveAnAccount}{" "}

@@ -11,6 +11,7 @@ const initialState: RootAuth = {
   isLogin: "",
   isLoadingVerifyEmail: false,
   isVerifyEmail: "",
+  isLoadingUser: false,
 };
 
 const authSlice = createSlice({
@@ -76,15 +77,19 @@ const authSlice = createSlice({
       }
     },
 
-    getCurrentUser() {},
+    getCurrentUser(state) {
+      state.isLoadingUser = true;
+    },
     getCurrentUserSuccess: (state, action: PayloadAction<User>) => {
       state.user = action.payload;
+      state.isLoadingUser = false;
       if (state.user) {
         setCookie("user", state.user, { path: "/" });
       }
     },
     getCurrentUserError: (state) => {
       state.user = undefined;
+      state.isLoadingUser = false;
       deleteCookie("user", { path: "/" });
       deleteCookie("access_token", { path: "/" });
       deleteCookie("refresh_token", { path: "/" });
@@ -92,6 +97,7 @@ const authSlice = createSlice({
 
     logoutRefreshToken: (state) => {
       state.user = undefined;
+      state.isLoadingUser = false;
       deleteCookie("user", { path: "/" });
       deleteCookie("access_token", { path: "/" });
       deleteCookie("refresh_token", { path: "/" });
@@ -103,6 +109,7 @@ const authSlice = createSlice({
       state.isLogin = "";
       state.isVerifyEmail = "";
       state.user = undefined;
+      state.isLoadingUser = false;
     },
     logoutSucces: () => {
       deleteCookie("user", { path: "/" });

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect } from "react";
 import Image from "next/image";
@@ -61,7 +61,7 @@ export default function VerifyEmail({
                 {dictionary.contentVerifyEmailSuccess}
               </p>
               <button
-                className="mt-[24px] px-[24px] py-[12px] bg-[var(--color-primary)] text-[#FFFFFF] text-[18px] font-semibold normal-case"
+                className="mt-[24px] h-[var(--btn-height)] inline-flex items-center justify-center px-6 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[#FFFFFF] text-[length:var(--font-size-btn)] font-semibold rounded-[var(--radius-btn)] normal-case"
                 onClick={handleRedirectSignIn}
               >
                 {dictionary.goToSignIn}
@@ -81,7 +81,7 @@ export default function VerifyEmail({
                 {dictionary.contentVerifyEmailFail}
               </p>
               <button
-                className="mt-[24px] px-[24px] py-[12px] bg-[var(--color-primary)] text-[#FFFFFF] text-[18px] font-semibold normal-case"
+                className="mt-[24px] h-[var(--btn-height)] inline-flex items-center justify-center px-6 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[#FFFFFF] text-[length:var(--font-size-btn)] font-semibold rounded-[var(--radius-btn)] normal-case"
                 onClick={handleRedirectSignIn}
               >
                 {dictionary.goToSignIn}

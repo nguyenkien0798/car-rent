@@ -16,6 +16,8 @@
     "danang": "Đà Nẵng",
     "quangnam": "Quảng Nam",
     "type": "Kiểu xe",
+    "brand": "Hãng xe",
+    "browseByBrand": "Khám phá theo hãng xe",
     "capacity": "Sức chứa",
     "price": "Giá",
     "max": "Tối đa.",

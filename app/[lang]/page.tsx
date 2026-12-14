@@ -3,18 +3,33 @@ import type { Metadata } from "next";
 import AdvertisingBanner from "@/components/AdvertisingBanner";
 import FilterFindCar from "@/components/FilterFindCar";
 import PopularCar from "@/components/PopularCar";
+import CarTypeSection from "@/components/CarTypeSection";
 import RecommendationCar from "@/components/RecommendationCar";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { DataCardCar } from "@/types/product";
-import { getFeaturedCars } from "@/services/api/carService";
+import {
+  CAR_REVALIDATE,
+  getCars,
+  getCarTags,
+  getFeaturedCars,
+} from "@/services/api/carService";
+
+const EMPTY_LIST_CAR = {
+  items: [] as DataCardCar[],
+  pagination: { total: 0, limit: 0, offset: 0 },
+};
 
 export async function generateMetadata({
   params,
 }: {
   params: { lang: Locale };
 }): Promise<Metadata> {
-  const listRecommendCar = await getFeaturedCars("recommended", 8, params.lang);
+  const listRecommendCar = await getFeaturedCars(
+    "recommended",
+    8,
+    params.lang,
+  ).catch(() => EMPTY_LIST_CAR);
 
   const imageUrl = listRecommendCar.items.map(
     (item: DataCardCar) => item.thumbnail_url,
@@ -61,10 +76,67 @@ export async function generateMetadata({
 export default async function Home({ params }: { params: { lang: Locale } }) {
   const dictionary = await getDictionary(params.lang);
 
-  const [listRecommendCar, listPopularCar] = await Promise.all([
-    getFeaturedCars("recommended", 8, params.lang),
-    getFeaturedCars("popular", 4, params.lang),
+  const [listRecommendCar, listPopularCar, filterTag] = await Promise.all([
+    getFeaturedCars("recommended", 8, params.lang).catch(() => EMPTY_LIST_CAR),
+    getFeaturedCars("popular", 4, params.lang).catch(() => EMPTY_LIST_CAR),
+    getCarTags(params.lang, CAR_REVALIDATE).catch(() => undefined),
   ]);
+
+  const availableBrands = (filterTag?.brands ?? [])
+    .filter((b) => b.total > 0)
+    .sort((a, b) => b.total - a.total);
+
+  const topBrands = availableBrands.slice(0, 4);
+
+  const brandSections = await Promise.all(
+    topBrands.map(async (brand) => {
+      try {
+        const res = await getCars(
+          { brand: brand.name, limit: 4, offset: 1 },
+          params.lang,
+          CAR_REVALIDATE,
+        );
+        return {
+          brand,
+          items: res?.items ?? [],
+        };
+      } catch {
+        return {
+          brand,
+          items: [] as DataCardCar[],
+        };
+      }
+    }),
+  );
+
+  const topCarTypes =
+    brandSections.some((s) => s.items.length > 0)
+      ? []
+      : (filterTag?.types ?? [])
+          .filter((t) => t.total > 0)
+          .sort((a, b) => b.total - a.total)
+          .slice(0, 4);
+
+  const carTypeSections = await Promise.all(
+    topCarTypes.map(async (carType) => {
+      try {
+        const res = await getCars(
+          { type_ids: String(carType.id), limit: 4, offset: 1 },
+          params.lang,
+          CAR_REVALIDATE,
+        );
+        return {
+          type: carType,
+          items: res?.items ?? [],
+        };
+      } catch {
+        return {
+          type: carType,
+          items: [] as DataCardCar[],
+        };
+      }
+    }),
+  );
 
   const homepageSchema = {
     "@context": "https://schema.org",
@@ -110,6 +182,36 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
         params={params}
         listCar={listPopularCar}
       />
+      {/* Car Lists by Brand */}
+      {brandSections.map(
+        (section) =>
+          section.items.length > 0 && (
+            <CarTypeSection
+              key={section.brand.name}
+              title={section.brand.name}
+              viewAllHref={`/${params.lang}/category?brands=${encodeURIComponent(section.brand.name)}`}
+              total={section.brand.total}
+              cars={section.items}
+              dictionary={dictionary.common}
+              params={params}
+            />
+          ),
+      )}
+      {/* Fallback: Car Lists by Type (when brands list is empty) */}
+      {carTypeSections.map(
+        (section) =>
+          section.items.length > 0 && (
+            <CarTypeSection
+              key={section.type.id}
+              title={section.type.name}
+              typeId={section.type.id}
+              total={section.type.total}
+              cars={section.items}
+              dictionary={dictionary.common}
+              params={params}
+            />
+          ),
+      )}
       {/* Recommendation Car */}
       <RecommendationCar
         dictionary={dictionary.common}

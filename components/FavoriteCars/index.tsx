@@ -172,7 +172,7 @@ export default function FavoriteCars({
           <button
             type="button"
             onClick={() => router.push(`/${lang}/category`)}
-            className="mt-5 app-btn-primary px-6 py-2.5"
+            className="mt-5 app-btn-primary px-5"
           >
             {dictionary.common.exploreCars}
           </button>

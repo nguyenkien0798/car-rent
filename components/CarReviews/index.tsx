@@ -303,7 +303,7 @@ export default function CarReviews({
               <button
                 type="button"
                 onClick={handleRedirectLogin}
-                className="w-fit app-btn-primary px-4 py-2 text-[13px]"
+                className="w-fit app-btn-primary px-4"
               >
                 {dictionary.writeReview}
               </button>
@@ -367,7 +367,7 @@ export default function CarReviews({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="app-btn-primary px-5 py-2.5 text-[14px] disabled:opacity-50"
+                  className="app-btn-primary px-5 disabled:opacity-50"
                 >
                   {dictionary.submitReview}
                 </button>

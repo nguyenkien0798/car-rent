@@ -201,7 +201,7 @@ const CardCar = ({
           </div>
           <button
             onClick={redirectPayment}
-            className="text-[14px] text-white font-semibold bg-[var(--color-primary)] px-4 py-2 rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors normal-case whitespace-nowrap shrink-0"
+            className="h-[var(--btn-height-sm)] inline-flex items-center justify-center text-[length:var(--font-size-btn)] text-white font-semibold bg-[var(--color-primary)] px-3.5 rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors normal-case whitespace-nowrap shrink-0"
           >
             {dictionary.rentalNow}
           </button>

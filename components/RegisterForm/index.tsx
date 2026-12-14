@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useCallback, useState } from "react";
 import {
@@ -329,7 +329,7 @@ export default function RegisterForm({
         <button
           type="submit"
           disabled={!checkedPolicy}
-          className="w-full mt-[24px] px-[20px] h-[42px] text-[#FFFFFF] text-[16px] bg-[var(--color-primary)] font-bold hover:bg-[var(--color-primary-hover)] rounded-[var(--radius-card)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--color-primary)]"
+          className="w-full mt-[24px] px-4 h-[var(--btn-height-lg)] flex items-center justify-center text-[#FFFFFF] text-[length:var(--font-size-btn)] bg-[var(--color-primary)] font-semibold hover:bg-[var(--color-primary-hover)] rounded-[var(--radius-btn)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--color-primary)]"
         >
           {dictionary.signUp}
         </button>

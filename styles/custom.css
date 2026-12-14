@@ -4,16 +4,23 @@
    ========================================================================== */
 
 :root {
-  /* Theme Colors - Đen / Xám sang trọng (chỉ cần đổi ở đây để đổi màu toàn app) */
-  --color-primary: #18181b;
-  --color-primary-hover: #3f3f46;
-  --color-primary-dark: #09090b;
-  --color-primary-accent: #52525b;
-  --color-primary-soft: #18181b2e;
-  --color-secondary-soft: #52525b33;
-  --color-border-accent: #d4d4d8;
-  --color-border-accent-soft: #d4d4d899;
-  --color-bg-page: #f4f4f5;
+  /* Theme Colors - Xanh Ngọc Dịu / Soft Teal (chỉ cần đổi ở đây để đổi màu toàn app) */
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-primary-dark: #134e4a;
+  --color-primary-accent: #14b8a6;
+  --color-primary-soft: #0f766e22;
+  --color-secondary-soft: #14b8a629;
+  --color-border-accent: #99f6e4;
+  --color-border-accent-soft: #99f6e499;
+  --color-bg-page: #f5f7f7;
+  --bg-section-gradient: linear-gradient(
+    135deg,
+    #e2f3f0 0%,
+    #f0f8f7 52%,
+    #ffffff 100%
+  );
+  --color-border-section: #d2e8e4;
   --color-bg-card: #ffffff;
   --color-border-light: #00000026;
 
@@ -24,7 +31,12 @@
   --font-size-body: 13px;
   --font-size-sm: 13px;
   --font-size-total: 15px;
-  --font-size-btn: 14px;
+  --font-size-btn: 13px;
+
+  /* Button Heights (chỉ cần đổi ở đây để chỉnh chiều cao button toàn app) */
+  --btn-height-sm: 32px;
+  --btn-height: 36px;
+  --btn-height-lg: 38px;
 
   /* Border Radius - Mềm mại, hiện đại (chỉ cần đổi ở đây để chỉnh độ bo tròn toàn app) */
   --radius-banner: 24px;
@@ -60,6 +72,13 @@
   border-radius: var(--radius-card);
 }
 
+.app-section-box {
+  background: var(--bg-section-gradient);
+  border: 1px solid var(--color-border-section);
+  border-radius: var(--radius-banner);
+  box-shadow: 0 8px 24px -14px rgba(15, 118, 110, 0.16);
+}
+
 .app-divider {
   height: 1px;
   background-color: var(--color-border-light);
@@ -90,12 +109,16 @@
 }
 
 .app-btn-primary {
+  height: var(--btn-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: var(--font-size-btn);
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   background-color: var(--color-primary);
   border-radius: var(--radius-btn);
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
 .app-btn-primary:hover {

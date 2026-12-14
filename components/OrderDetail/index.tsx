@@ -331,7 +331,7 @@ export default function OrderDetail({
           </div>
 
           <div className="mt-8 mb-4 flex justify-center">
-            <button className="w-[140px] app-btn-primary px-[20px] py-[10px] uppercase">
+            <button className="min-w-[132px] app-btn-primary px-5 uppercase">
               {dictionary.orders.download}
             </button>
           </div>

@@ -26,7 +26,7 @@ function Header({
   const router = useRouter();
   const pathName = usePathname();
   const dispatch = useDispatch();
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user, isLoadingUser } = useSelector((state: RootState) => state.auth);
   const [listFilterTag, setListFilterTag] = useState<FilterTag>();
 
   const accessToken = getCookie("access_token");
@@ -35,10 +35,10 @@ function Header({
   }, []);
 
   useEffect(() => {
-    if (accessToken) {
+    if (accessToken && !user && !isLoadingUser) {
       dispatch(getCurrentUser());
     }
-  }, [accessToken]);
+  }, [accessToken, user, isLoadingUser, dispatch]);
 
   useEffect(() => {
     if (user) {

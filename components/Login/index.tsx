@@ -24,6 +24,7 @@ export default function Login({
   const router = useRouter();
   const dispatch = useDispatch();
   const [errorMessage, setErrorMessage] = React.useState<string>("");
+  const [isLoading, setIsLoading] = React.useState<boolean>(false);
 
   const accessToken = getCookie("access_token");
   useEffect(() => {
@@ -33,28 +34,37 @@ export default function Login({
   }, []);
 
   const handleLoginForm = async (login: Login) => {
-    const data = await customFetch<{
-      message: string;
-      data: { access_token: string; refresh_token: string };
-    }>("/v1/auth/login", {
-      method: "POST",
-      lang,
-      body: login,
-    });
+    if (isLoading) return;
+    setIsLoading(true);
+    setErrorMessage("");
 
-    if (data.message === "Success") {
-      setCookie("access_token", data.data.access_token, { path: "/" });
-      setCookie("refresh_token", data.data.refresh_token, { path: "/" });
-      Notify({ message: dictionary.signInSuccessfully, type: "success" });
-      dispatch(getCurrentUser());
-      if (callbackUrl) {
-        router.push(`${callbackUrl}`, { scroll: true });
+    try {
+      const data = await customFetch<{
+        message: string;
+        data: { access_token: string; refresh_token: string };
+      }>("/v1/auth/login", {
+        method: "POST",
+        lang,
+        body: login,
+      });
+
+      if (data.message === "Success") {
+        setCookie("access_token", data.data.access_token, { path: "/" });
+        setCookie("refresh_token", data.data.refresh_token, { path: "/" });
+        Notify({ message: dictionary.signInSuccessfully, type: "success" });
+        dispatch(getCurrentUser());
+        if (callbackUrl) {
+          router.push(`${callbackUrl}`, { scroll: true });
+        } else {
+          router.push(`/${lang}/`);
+        }
       } else {
-        router.push(`/${lang}/`);
+        setErrorMessage(data.message);
+        setIsLoading(false);
       }
-    } else {
-      // Notify({ message: data.message, type: "error" });
-      setErrorMessage(data.message);
+    } catch {
+      setErrorMessage(dictionary.signInError);
+      setIsLoading(false);
     }
   };
 
@@ -72,6 +82,7 @@ export default function Login({
         handleLoginForm={handleLoginForm}
         errorMessage={errorMessage}
         handleChangeErrorMessage={handleChangeErrorMessage}
+        isLoading={isLoading}
       />
     </div>
   );

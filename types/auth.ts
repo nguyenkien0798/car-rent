@@ -6,6 +6,7 @@ export interface RootAuth {
   isLogin: string;
   isLoadingVerifyEmail: boolean;
   isVerifyEmail: string;
+  isLoadingUser?: boolean;
   user?: User;
 }
 
