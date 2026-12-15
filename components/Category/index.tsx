@@ -74,6 +74,7 @@ export default function Category({
   const [listCarCategory, setListCarCategory] = useState<DataCardCar[]>(
     list?.items,
   );
+  const [isLoadingCars, setIsLoadingCars] = useState<boolean>(false);
   const [priceMax, setPriceMax] = useState<number>(
     filterTag?.price_range.max ?? 0,
   );
@@ -233,32 +234,43 @@ export default function Category({
     return listFilter;
   };
 
-  const getData = async () => {
-    const list = await getCars(
-      {
-        limit: 9,
-        offset: page,
-        type_ids,
-        capacities,
-        brands,
-        max_price,
-        search,
-        pickup_location_id,
-        pickup_date,
-        dropoff_location_id,
-        dropoff_date,
-      },
-      params.lang,
-    );
-    setListCarCategory(list.items);
-    setTotalListCar(list.pagination.total);
+  const getData = async (isLoadMore = false) => {
+    if (!isLoadMore) {
+      setIsLoadingCars(true);
+    }
+    try {
+      const list = await getCars(
+        {
+          limit: 9,
+          offset: page,
+          type_ids,
+          capacities,
+          brands,
+          max_price,
+          search,
+          pickup_location_id,
+          pickup_date,
+          dropoff_location_id,
+          dropoff_date,
+        },
+        params.lang,
+      );
+      setListCarCategory(list.items);
+      setTotalListCar(list.pagination.total);
 
-    return list;
+      return list;
+    } finally {
+      if (!isLoadMore) {
+        setIsLoadingCars(false);
+      }
+    }
   };
 
   const fetchData = async () => {
-    const res = await getData();
-    setListCarCategory([...listCarCategory, ...res.items]);
+    const res = await getData(true);
+    if (res) {
+      setListCarCategory([...listCarCategory, ...res.items]);
+    }
   };
 
   const handleShowMore = () => {
@@ -561,22 +573,53 @@ export default function Category({
           </div>
 
           {/* -------------- List Car -------------- */}
-          {listCarCategory && listCarCategory.length > 0 && (
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
-              {listCarCategory.map((car, index) => (
-                <CardCar
-                  list={car}
-                  key={`${car.id}-${index}`}
-                  dictionary={dictionary}
-                  params={params}
-                  isListCategory={true}
-                />
+          {isLoadingCars ? (
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 animate-pulse">
+              {[...Array(6)].map((_, index) => (
+                <div
+                  key={index}
+                  className="p-5 bg-white rounded-[var(--radius-card)] space-y-4 shadow-sm"
+                >
+                  <div className="flex justify-between">
+                    <div className="space-y-2 flex-1">
+                      <div className="h-5 w-2/3 rounded bg-slate-200" />
+                      <div className="h-4 w-1/3 rounded-full bg-indigo-100" />
+                    </div>
+                    <div className="w-7 h-7 rounded-full bg-slate-100" />
+                  </div>
+                  <div className="h-[135px] w-full rounded-[var(--radius-inner)] bg-slate-100" />
+                  <div className="flex justify-between gap-2">
+                    <div className="h-4 w-12 rounded bg-slate-200" />
+                    <div className="h-4 w-16 rounded bg-slate-200" />
+                    <div className="h-4 w-16 rounded bg-slate-200" />
+                  </div>
+                  <div className="flex justify-between items-center pt-2">
+                    <div className="h-6 w-20 rounded bg-slate-200" />
+                    <div className="h-8 w-24 rounded-[var(--radius-btn)] bg-indigo-200/70" />
+                  </div>
+                </div>
               ))}
             </div>
+          ) : (
+            listCarCategory &&
+            listCarCategory.length > 0 && (
+              <div className="w-full grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+                {listCarCategory.map((car, index) => (
+                  <CardCar
+                    list={car}
+                    key={`${car.id}-${index}`}
+                    dictionary={dictionary}
+                    params={params}
+                    isListCategory={true}
+                  />
+                ))}
+              </div>
+            )
           )}
 
           {/* -------------- Show more button -------------- */}
-          {listCarCategory?.length > 0 &&
+          {!isLoadingCars &&
+            listCarCategory?.length > 0 &&
             listCarCategory.length < totalListCar && (
               <div className="w-full mt-8 flex justify-center">
                 <button
@@ -589,7 +632,7 @@ export default function Category({
               </div>
             )}
 
-          {listCarCategory?.length === 0 && (
+          {!isLoadingCars && listCarCategory?.length === 0 && (
             <div className="my-12 flex flex-col items-center">
               <img src={NoData.src} alt="no-data" />
               <p className="mt-6 text-center text-[16px] font-semibold text-[#596780]">

@@ -4,25 +4,28 @@
    ========================================================================== */
 
 :root {
-  /* Theme Colors - Xanh Ngọc Dịu / Soft Teal (chỉ cần đổi ở đây để đổi màu toàn app) */
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
-  --color-primary-dark: #134e4a;
-  --color-primary-accent: #14b8a6;
-  --color-primary-soft: #0f766e22;
-  --color-secondary-soft: #14b8a629;
-  --color-border-accent: #99f6e4;
-  --color-border-accent-soft: #99f6e499;
-  --color-bg-page: #f5f7f7;
+  /* Theme Colors - Cam Ấm & Xanh Teal (chỉ cần đổi ở đây để đổi màu toàn app) */
+  --color-primary: #ea6a1f;
+  --color-primary-hover: #d45a14;
+  --color-primary-dark: #b84a0c;
+  --color-primary-accent: #139ba4;
+  --color-accent-hover: #0e7f87;
+  --color-primary-soft: #ea6a1f1c;
+  --color-secondary-soft: #139ba41f;
+  --color-border-accent: #f7d5be;
+  --color-border-accent-soft: #f7d5be99;
+  --color-bg-page: #faf8f5;
   --bg-section-gradient: linear-gradient(
     135deg,
-    #e2f3f0 0%,
-    #f0f8f7 52%,
+    #fff7f0 0%,
+    #fffcf9 55%,
     #ffffff 100%
   );
-  --color-border-section: #d2e8e4;
+  --bg-btn-gradient: linear-gradient(135deg, #ea6a1f 0%, #f58238 100%);
+  --bg-btn-gradient-hover: linear-gradient(135deg, #d45a14 0%, #ea6a1f 100%);
+  --color-border-section: #f3e2d4;
   --color-bg-card: #ffffff;
-  --color-border-light: #00000026;
+  --color-border-light: #0000001f;
 
   /* Font Sizes - Mobile (default) */
   --font-size-title: 20px;
@@ -76,7 +79,7 @@
   background: var(--bg-section-gradient);
   border: 1px solid var(--color-border-section);
   border-radius: var(--radius-banner);
-  box-shadow: 0 8px 24px -14px rgba(15, 118, 110, 0.16);
+  box-shadow: 0 8px 24px -14px rgba(234, 106, 31, 0.14);
 }
 
 .app-divider {
@@ -116,11 +119,13 @@
   font-size: var(--font-size-btn);
   color: #ffffff;
   font-weight: 600;
-  background-color: var(--color-primary);
+  background: var(--bg-btn-gradient);
   border-radius: var(--radius-btn);
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 4px 12px -4px rgba(234, 106, 31, 0.42);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 .app-btn-primary:hover {
-  background-color: var(--color-primary-hover);
+  background: var(--bg-btn-gradient-hover);
+  box-shadow: 0 6px 16px -4px rgba(212, 90, 20, 0.5);
 }

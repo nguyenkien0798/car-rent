@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/get-dictionary";
 import { DataCardCar } from "@/types/product";
@@ -24,7 +24,9 @@ export default function CarTypeSection({
   dictionary: Awaited<ReturnType<typeof getDictionary>>["common"];
   params: { lang: Locale };
 }) {
-  const router = useRouter();
+  const targetHref =
+    viewAllHref ||
+    `/${params.lang}/category${typeId ? `?type_ids=${typeId}` : ""}`;
 
   if (!cars || cars.length === 0) {
     return null;
@@ -35,27 +37,22 @@ export default function CarTypeSection({
       <div className="app-section-box p-4 sm:p-6">
         <div className="flex justify-between items-center h-[40px] mb-3">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-[#1A202C] text-[16px] sm:text-[18px] font-bold">
+            <span className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#EA6A1F] to-[#139BA4]" />
+            <h2 className="text-[#2B2D33] text-[16px] sm:text-[18px] font-bold">
               {title}
             </h2>
             {typeof total === "number" && total > 0 && (
-              <span className="px-2.5 py-0.5 text-[12px] font-semibold text-[var(--color-primary)] bg-[var(--color-primary-soft)] rounded-full">
+              <span className="px-2.5 py-0.5 text-[12px] font-semibold text-[#EA6A1F] bg-[#FFF3EB] rounded-full">
                 {total} {dictionary.car}
               </span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              router.push(
-                viewAllHref ||
-                  `/${params.lang}/category${typeId ? `?type_ids=${typeId}` : ""}`,
-              )
-            }
-            className="text-[14px] sm:text-[15px] text-[var(--color-primary)] hover:underline font-semibold cursor-pointer"
+          <Link
+            href={targetHref}
+            className="text-[14px] sm:text-[15px] text-[#139BA4] hover:text-[#0E7F87] hover:underline font-semibold cursor-pointer"
           >
             {dictionary.viewAll}
-          </button>
+          </Link>
         </div>
 
         <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">

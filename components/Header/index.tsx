@@ -14,7 +14,14 @@ import { RootState } from "@/redux/store";
 
 import { getCookie, setCookie } from "cookies-next";
 import { FilterTag } from "@/types/product";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import FacebookIcon from "@mui/icons-material/Facebook";
+import TwitterIcon from "@mui/icons-material/Twitter";
+import InstagramIcon from "@mui/icons-material/Instagram";
+import LinkedInIcon from "@mui/icons-material/LinkedIn";
 
 function Header({
   dictionary,
@@ -23,7 +30,6 @@ function Header({
   lang: Locale;
   dictionary: Awaited<ReturnType<typeof getDictionary>>;
 }) {
-  const router = useRouter();
   const pathName = usePathname();
   const dispatch = useDispatch();
   const { user, isLoadingUser } = useSelector((state: RootState) => state.auth);
@@ -71,17 +77,51 @@ function Header({
 
   return (
     <Suspense>
-      <div className="flex justify-between items-center 2xl:w-[1425px] xs:py-[24px] sm:py-[42px] xs:px-[24px] 2xl:pl-[60px] 2xl:pr-[60px] mx-auto">
-        <div
-          onClick={() => router.push(`/${lang}/`)}
-          className="cursor-pointer"
-        >
-          <BrandLogo />
+      <div className="bg-[#FBFAF5]">
+        {/* Top Utility Contact Bar */}
+        <div className="hidden sm:block border-b border-[#F3EAE2]/70">
+          <div className="max-w-[1312px] mx-auto px-4 sm:px-6 1xl:px-0 py-2 flex items-center justify-between text-[12px] text-[#52525B]">
+            <div className="flex items-center gap-6">
+              <span className="inline-flex items-center gap-1.5">
+                <PhoneOutlinedIcon sx={{ fontSize: "14px", color: "#EA6A1F" }} />
+                <span>+84 123 456 789</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <EmailOutlinedIcon sx={{ fontSize: "14px", color: "#EA6A1F" }} />
+                <span>support@drivex.com</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-3 text-[#2B2D33]">
+              <FacebookIcon sx={{ fontSize: "15px" }} />
+              <TwitterIcon sx={{ fontSize: "15px" }} />
+              <InstagramIcon sx={{ fontSize: "15px" }} />
+              <LinkedInIcon sx={{ fontSize: "15px" }} />
+            </div>
+          </div>
         </div>
 
-        {/* Search Bar */}
+        <div className="max-w-[1312px] mx-auto flex justify-between items-center py-4 px-4 sm:px-6 1xl:px-0">
+          <Link href={`/${lang}/`} className="cursor-pointer">
+            <BrandLogo />
+          </Link>
+
+          {/* Search Bar */}
+          {pathName !== `/${lang}/payment` && (
+            <div className="sm:block hd:hidden">
+              <SearchBar
+                dictionary={dictionary}
+                filter={listFilterTag}
+                params={lang}
+              />
+            </div>
+          )}
+
+          {/* List Icons Persional */}
+          <Persional dictionary={dictionary.header} lang={lang} user={user} />
+        </div>
+
         {pathName !== `/${lang}/payment` && (
-          <div className="sm:block hd:hidden">
+          <div className="sm:hidden xs:flex justify-center pb-4">
             <SearchBar
               dictionary={dictionary}
               filter={listFilterTag}
@@ -89,20 +129,7 @@ function Header({
             />
           </div>
         )}
-
-        {/* List Icons Persional */}
-        <Persional dictionary={dictionary.header} lang={lang} user={user} />
       </div>
-
-      {pathName !== `/${lang}/payment` && (
-        <div className="sm:hidden xs:flex justify-center mb-4">
-          <SearchBar
-            dictionary={dictionary}
-            filter={listFilterTag}
-            params={lang}
-          />
-        </div>
-      )}
     </Suspense>
   );
 }

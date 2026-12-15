@@ -54,9 +54,12 @@ export default function RecommendationCar({
     <div className="max-w-[1312px] mx-auto pt-6 sm:pt-8 px-4 sm:px-6 1xl:px-0">
       <div className="app-section-box p-4 sm:p-6">
         <div className="flex items-center justify-between h-[40px] mb-3">
-          <h2 className="text-[#1A202C] text-[16px] sm:text-[18px] font-bold">
-            {dictionary.titleRecommendationCar}
-          </h2>
+          <div className="flex items-center gap-2.5">
+            <span className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#EA6A1F] to-[#139BA4]" />
+            <h2 className="text-[#1A202C] text-[16px] sm:text-[18px] font-bold">
+              {dictionary.titleRecommendationCar}
+            </h2>
+          </div>
           <p className="text-[14px] text-[#596780] font-medium">
             {totalListCar} {dictionary.car}
           </p>

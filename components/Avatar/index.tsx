@@ -6,6 +6,7 @@ import DefaultAvatar from "../../public/images/avatar-default.png";
 import { Popover, Typography } from "@mui/material";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import { User } from "@/types/auth";
@@ -51,6 +52,12 @@ const Avatar = ({
     }
   };
 
+  const isAdmin = user?.role?.toLowerCase() === "admin";
+
+  const redirectAdminPage = () => {
+    router.push(`/${lang}/admin/cars`);
+  };
+
   const redirectFavoritesPage = () => {
     router.push(`/${lang}/favorites`);
   };
@@ -89,6 +96,20 @@ const Avatar = ({
             <AccountCircleIcon />
             <Typography className="px-[16px]">{user?.full_name}</Typography>
           </p>
+          {isAdmin && (
+            <p
+              onClick={() => {
+                redirectAdminPage();
+                handlePopoverClose();
+              }}
+              className="flex items-center px-[16px] pb-[12px] cursor-pointer text-[#EA6A1F]"
+            >
+              <AdminPanelSettingsOutlinedIcon />
+              <Typography className="px-[16px] font-semibold">
+                {lang === "vi" ? "Quản trị (Admin)" : "Admin Panel"}
+              </Typography>
+            </p>
+          )}
           <p
             onClick={() => {
               redirectFavoritesPage();

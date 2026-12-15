@@ -1,16 +1,17 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import AdvertisingBanner from "@/components/AdvertisingBanner";
-import FilterFindCar from "@/components/FilterFindCar";
+import HeroSection from "@/components/HeroSection";
 import PopularCar from "@/components/PopularCar";
-import CarTypeSection from "@/components/CarTypeSection";
+import HomeBrandSections, {
+  HomeBrandSectionsSkeleton,
+} from "@/components/HomeBrandSections";
 import RecommendationCar from "@/components/RecommendationCar";
+import TrustBadges from "@/components/TrustBadges";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { DataCardCar } from "@/types/product";
 import {
   CAR_REVALIDATE,
-  getCars,
   getCarTags,
   getFeaturedCars,
 } from "@/services/api/carService";
@@ -82,62 +83,6 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
     getCarTags(params.lang, CAR_REVALIDATE).catch(() => undefined),
   ]);
 
-  const availableBrands = (filterTag?.brands ?? [])
-    .filter((b) => b.total > 0)
-    .sort((a, b) => b.total - a.total);
-
-  const topBrands = availableBrands.slice(0, 4);
-
-  const brandSections = await Promise.all(
-    topBrands.map(async (brand) => {
-      try {
-        const res = await getCars(
-          { brand: brand.name, limit: 4, offset: 1 },
-          params.lang,
-          CAR_REVALIDATE,
-        );
-        return {
-          brand,
-          items: res?.items ?? [],
-        };
-      } catch {
-        return {
-          brand,
-          items: [] as DataCardCar[],
-        };
-      }
-    }),
-  );
-
-  const topCarTypes =
-    brandSections.some((s) => s.items.length > 0)
-      ? []
-      : (filterTag?.types ?? [])
-          .filter((t) => t.total > 0)
-          .sort((a, b) => b.total - a.total)
-          .slice(0, 4);
-
-  const carTypeSections = await Promise.all(
-    topCarTypes.map(async (carType) => {
-      try {
-        const res = await getCars(
-          { type_ids: String(carType.id), limit: 4, offset: 1 },
-          params.lang,
-          CAR_REVALIDATE,
-        );
-        return {
-          type: carType,
-          items: res?.items ?? [],
-        };
-      } catch {
-        return {
-          type: carType,
-          items: [] as DataCardCar[],
-        };
-      }
-    }),
-  );
-
   const homepageSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -163,7 +108,7 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
   };
 
   return (
-    <main className="py-[32px]">
+    <main className="pb-[40px]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageSchema) }}
@@ -173,51 +118,29 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
           ? "DriveX | Premium car rental in Vietnam"
           : "DriveX | Thuê xe cao cấp tại Việt Nam"}
       </h1>
-      <AdvertisingBanner dictionary={dictionary.banner} />
-      {/* Filter Pick up and Drop off */}
-      <FilterFindCar dictionary={dictionary.common} params={params.lang} />
+      <HeroSection
+        dictionary={dictionary}
+        lang={params.lang}
+        carTypes={filterTag?.types ?? []}
+      />
       {/* Popular */}
       <PopularCar
         dictionary={dictionary.common}
         params={params}
         listCar={listPopularCar}
       />
-      {/* Car Lists by Brand */}
-      {brandSections.map(
-        (section) =>
-          section.items.length > 0 && (
-            <CarTypeSection
-              key={section.brand.name}
-              title={section.brand.name}
-              viewAllHref={`/${params.lang}/category?brands=${encodeURIComponent(section.brand.name)}`}
-              total={section.brand.total}
-              cars={section.items}
-              dictionary={dictionary.common}
-              params={params}
-            />
-          ),
-      )}
-      {/* Fallback: Car Lists by Type (when brands list is empty) */}
-      {carTypeSections.map(
-        (section) =>
-          section.items.length > 0 && (
-            <CarTypeSection
-              key={section.type.id}
-              title={section.type.name}
-              typeId={section.type.id}
-              total={section.type.total}
-              cars={section.items}
-              dictionary={dictionary.common}
-              params={params}
-            />
-          ),
-      )}
+      {/* Streamed Car Lists by Brand / Type */}
+      <Suspense fallback={<HomeBrandSectionsSkeleton />}>
+        <HomeBrandSections dictionary={dictionary.common} params={params} />
+      </Suspense>
       {/* Recommendation Car */}
       <RecommendationCar
         dictionary={dictionary.common}
         params={params}
         listCar={listRecommendCar}
       />
+      {/* Trust Badges Strip */}
+      <TrustBadges lang={params.lang} />
     </main>
   );
 }

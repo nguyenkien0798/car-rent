@@ -3,6 +3,7 @@ import { Pagination } from "./common";
 export interface RootStatePayment {
   ordersSummary: OrdersSummary;
   listOrder: DataListOrders;
+  isLoadingListOrder: boolean;
   orderDetail?: DataOrderDetail;
   isLoadingOrderDetail: boolean;
   errorRentalSummary?: ErrorRentalSummary;

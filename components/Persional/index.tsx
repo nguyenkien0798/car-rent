@@ -12,7 +12,6 @@ import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import SwitchLanguage from "../SwitchLanguage";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import { User } from "@/types/auth";
@@ -26,7 +25,6 @@ const Persional = ({
   dictionary: Awaited<ReturnType<typeof getDictionary>>["header"];
   user?: User;
 }) => {
-  const router = useRouter();
   const { favoriteCarIds } = useSelector((state: RootState) => state.product);
 
   return (
@@ -34,7 +32,8 @@ const Persional = ({
       {user ? (
         <div className="flex justify-end items-center gap-3 sm:gap-4">
           <IconButton
-            onClick={() => router.push(`/${lang}/favorites`)}
+            component={Link}
+            href={`/${lang}/favorites`}
             sx={{
               color: "#596780",
               width: "44px",

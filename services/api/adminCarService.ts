@@ -15,6 +15,7 @@ export interface CarImagePayload {
 
 export interface CarPayload {
   name: string;
+  brand: string;
   description: string;
   thumbnail_url: string;
   steering: string;

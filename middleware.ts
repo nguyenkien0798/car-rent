@@ -68,6 +68,20 @@ export function middleware(request: NextRequest) {
 
       return NextResponse.redirect(new URL(`/${locale}/login?callbackUrl=${callbackPath}`, request.url));
     }
+
+    if (segments[0] === "admin") {
+      const userCookie = request.cookies.get("user")?.value;
+      if (userCookie) {
+        try {
+          const parsedUser = JSON.parse(decodeURIComponent(userCookie));
+          if (parsedUser?.role?.toLowerCase() !== "admin") {
+            return NextResponse.redirect(new URL(`/${locale}/`, request.url));
+          }
+        } catch {
+          // Fallback to client-side role guard if cookie cannot be parsed
+        }
+      }
+    }
   }
 }
 

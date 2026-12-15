@@ -11,13 +11,22 @@ import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import LocalGasStationOutlinedIcon from "@mui/icons-material/LocalGasStationOutlined";
+import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getCookie } from "cookies-next";
+import dayjs from "dayjs";
 import { appendQueryString } from "@/utils/helpers";
 import { addFavoriteCar, removeFavoriteCar } from "@/services/api/carService";
-import { setCarFavoriteStatus } from "@/redux/slice/product";
+import {
+  saveDataPickUpAndDropOff,
+  setCarFavoriteStatus,
+} from "@/redux/slice/product";
 import Notify from "../Notify";
 
 export default function ProductCarDetail({
@@ -33,6 +42,8 @@ export default function ProductCarDetail({
 }) {
   const router = useRouter();
   const dispatch = useDispatch();
+  const todayStr = dayjs().format("YYYY-MM-DD");
+
   const [imageActive, setImageActive] = useState<number>(0);
   const [imageSlider, setImageSlider] = useState<string>(
     productCarDetail?.images?.[0]?.image_url || "",
@@ -43,15 +54,39 @@ export default function ProductCarDetail({
   const [imageContent, setImageContent] = useState<string>(
     productCarDetail?.images?.[0]?.content || "",
   );
+  const [mounted, setMounted] = useState(false);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const { dataPickUpAndDropOff, favoriteCarIds, favoriteIdsLoaded } =
     useSelector((state: RootState) => state.product);
 
+  const [pickupDate, setPickupDate] = useState<string>(todayStr);
+  const [dropoffDate, setDropoffDate] = useState<string>(
+    dayjs().add(1, "day").format("YYYY-MM-DD"),
+  );
+
+  useEffect(() => {
+    if (dataPickUpAndDropOff?.pickup_date) {
+      const parsed = dayjs(dataPickUpAndDropOff.pickup_date);
+      if (parsed.isValid()) setPickupDate(parsed.format("YYYY-MM-DD"));
+    }
+    if (dataPickUpAndDropOff?.dropoff_date) {
+      const parsed = dayjs(dataPickUpAndDropOff.dropoff_date);
+      if (parsed.isValid()) setDropoffDate(parsed.format("YYYY-MM-DD"));
+    }
+  }, [dataPickUpAndDropOff]);
+
   const carIdNum = productCarDetail?.id ?? Number(car_id);
-  const isFavorite = favoriteIdsLoaded
-    ? favoriteCarIds.includes(carIdNum)
-    : Boolean(productCarDetail?.is_favorite) ||
-      favoriteCarIds.includes(carIdNum);
+  const isFavorite = mounted
+    ? favoriteIdsLoaded
+      ? favoriteCarIds.includes(carIdNum)
+      : Boolean(productCarDetail?.is_favorite) ||
+        favoriteCarIds.includes(carIdNum)
+    : Boolean(productCarDetail?.is_favorite);
 
   const handleToggleFavorite = async () => {
     if (isTogglingFavorite || !carIdNum) return;
@@ -104,15 +139,27 @@ export default function ProductCarDetail({
   }, [productCarDetail]);
 
   const redirectPayment = () => {
+    const parsedPickup = pickupDate ? dayjs(pickupDate) : dayjs();
+    const parsedDropoff = dropoffDate ? dayjs(dropoffDate) : parsedPickup;
+
+    dispatch(
+      saveDataPickUpAndDropOff({
+        pickup_location_id: dataPickUpAndDropOff?.pickup_location_id || "",
+        pickup_date: parsedPickup.toString(),
+        dropoff_location_id: dataPickUpAndDropOff?.dropoff_location_id || "",
+        dropoff_date: parsedDropoff.toString(),
+      }),
+    );
+
     router.push(
       appendQueryString(`/${lang}/payment`, {
         cars_id: car_id,
         pickup_location_id:
           dataPickUpAndDropOff?.pickup_location_id || undefined,
-        pickup_date: dataPickUpAndDropOff?.pickup_date || undefined,
+        pickup_date: parsedPickup.toString(),
         dropoff_location_id:
           dataPickUpAndDropOff?.dropoff_location_id || undefined,
-        dropoff_date: dataPickUpAndDropOff?.dropoff_date || undefined,
+        dropoff_date: parsedDropoff.toString(),
       }),
     );
   };
@@ -136,7 +183,7 @@ export default function ProductCarDetail({
       value: productCarDetail?.car_type || "-",
       icon: (
         <DirectionsCarOutlinedIcon
-          sx={{ fontSize: "20px", color: "var(--color-primary)" }}
+          sx={{ fontSize: "20px", color: "#EA6A1F" }}
         />
       ),
     },
@@ -144,18 +191,14 @@ export default function ProductCarDetail({
       label: dictionary.steering,
       value: productCarDetail?.steering || "-",
       icon: (
-        <SettingsOutlinedIcon
-          sx={{ fontSize: "20px", color: "var(--color-primary)" }}
-        />
+        <SettingsOutlinedIcon sx={{ fontSize: "20px", color: "#EA6A1F" }} />
       ),
     },
     {
       label: dictionary.capacity,
       value: `${productCarDetail?.capacity ?? 0} ${dictionary.person}`,
       icon: (
-        <PeopleAltOutlinedIcon
-          sx={{ fontSize: "20px", color: "var(--color-primary)" }}
-        />
+        <PeopleAltOutlinedIcon sx={{ fontSize: "20px", color: "#139BA4" }} />
       ),
     },
     {
@@ -163,96 +206,142 @@ export default function ProductCarDetail({
       value: `${productCarDetail?.gasoline ?? 0}L`,
       icon: (
         <LocalGasStationOutlinedIcon
-          sx={{ fontSize: "20px", color: "var(--color-primary)" }}
+          sx={{ fontSize: "20px", color: "#EA6A1F" }}
         />
       ),
     },
   ];
 
+  const isVi = lang === "vi";
+  const guarantees = isVi
+    ? ["Miễn phí hủy trước 24h", "Hỗ trợ 24/7", "Thanh toán an toàn"]
+    : [
+        "Free cancellation up to 24h",
+        "24/7 customer support",
+        "Secure payment",
+      ];
+
+  const thumbnails = (productCarDetail?.images || []).slice(0, 3);
+
   return (
     <div className="px-4 sm:px-6 1xl:px-0 pb-8">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-        {/* Left: Image Gallery */}
-        <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="relative w-full h-[240px] xm:h-[300px] sm:h-[360px] lg:h-[400px] bg-white rounded-[var(--radius-card)] overflow-hidden shadow-sm">
-            {imageSlider && (
-              <img
-                src={imageSlider}
-                alt={
-                  imageTitle
-                    ? `${productCarDetail?.name} - ${imageTitle}`
-                    : productCarDetail?.name || "Car image"
-                }
-                className="w-full h-full object-cover"
-              />
-            )}
+      {/* Breadcrumb */}
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-4 flex items-center flex-wrap gap-1 text-[13px] text-[#6B7280]"
+      >
+        <Link
+          href={`/${lang}`}
+          className="hover:text-[var(--color-primary)] transition-colors"
+        >
+          {isVi ? "Trang chủ" : "Home"}
+        </Link>
+        <ChevronRightIcon sx={{ fontSize: "16px", color: "#9CA3AF" }} />
+        <Link
+          href={`/${lang}/category`}
+          className="hover:text-[var(--color-primary)] transition-colors"
+        >
+          {isVi ? "Xe cho thuê" : "Cars"}
+        </Link>
+        <ChevronRightIcon sx={{ fontSize: "16px", color: "#9CA3AF" }} />
+        <span className="font-semibold text-[#2B2D33] truncate max-w-[260px]">
+          {productCarDetail?.name}
+        </span>
+      </nav>
 
-            {(imageTitle || imageContent) && (
-              <>
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                <div className="absolute left-5 right-5 bottom-5 text-white">
-                  {imageTitle && (
-                    <p className="text-[16px] sm:text-[22px] font-bold leading-snug drop-shadow-sm">
-                      {imageTitle}
-                    </p>
-                  )}
-                  {imageContent && (
-                    <p className="mt-1 text-[12px] sm:text-[14px] text-white/90 leading-relaxed max-w-[480px] line-clamp-2">
-                      {imageContent}
-                    </p>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
+      {/* Top Gallery: Large Image Left + 3 Vertical Thumbnails Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div
+          className={`${
+            thumbnails.length > 1 ? "lg:col-span-9" : "lg:col-span-12"
+          } relative w-full h-[240px] sm:h-[360px] lg:h-[430px] bg-white rounded-[var(--radius-card)] overflow-hidden shadow-sm border border-[#F3E5D8]/70`}
+        >
+          {imageSlider && (
+            <img
+              src={imageSlider}
+              alt={
+                imageTitle
+                  ? `${productCarDetail?.name} - ${imageTitle}`
+                  : productCarDetail?.name || "Car image"
+              }
+              className="w-full h-full object-cover"
+            />
+          )}
 
-          {productCarDetail?.images?.length > 1 && (
-            <div className="grid grid-cols-3 gap-3 sm:gap-4">
-              {productCarDetail.images.map((item, index) => {
-                const isActive = imageActive === index;
-                return (
-                  <button
-                    type="button"
-                    key={index}
-                    onClick={() => {
-                      setImageSlider(item.image_url);
-                      setImageTitle(item.title || "");
-                      setImageContent(item.content || "");
-                      setImageActive(index);
-                    }}
-                    className={`relative aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-inner)] bg-white transition-all cursor-pointer ${
-                      isActive
-                        ? "ring-2 ring-[var(--color-primary)] ring-offset-2 opacity-100 shadow-sm"
-                        : "opacity-75 hover:opacity-100"
-                    }`}
-                  >
-                    <img
-                      src={item.image_url}
-                      alt={
-                        item.title ||
-                        `${productCarDetail?.name} image ${index + 1}`
-                      }
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                );
-              })}
-            </div>
+          {(imageTitle || imageContent) && (
+            <>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+              <div className="absolute left-5 right-5 bottom-5 text-white">
+                {imageTitle && (
+                  <p className="text-[16px] sm:text-[22px] font-bold leading-snug drop-shadow-sm">
+                    {imageTitle}
+                  </p>
+                )}
+                {imageContent && (
+                  <p className="mt-1 text-[12px] sm:text-[14px] text-white/90 leading-relaxed max-w-[520px] line-clamp-2">
+                    {imageContent}
+                  </p>
+                )}
+              </div>
+            </>
           )}
         </div>
 
-        {/* Right: Car Info Card */}
-        <div className="lg:col-span-5 flex flex-col p-6 sm:p-7 bg-white rounded-[var(--radius-card)] shadow-sm">
-          {/* Header: Badge + Name + Rating + Favorite */}
+        {thumbnails.length > 1 && (
+          <div className="lg:col-span-3 grid grid-cols-3 lg:grid-cols-1 lg:grid-rows-3 gap-3 lg:h-[430px]">
+            {thumbnails.map((item, index) => {
+              const isActive = imageActive === index;
+              return (
+                <button
+                  type="button"
+                  key={index}
+                  onClick={() => {
+                    setImageSlider(item.image_url);
+                    setImageTitle(item.title || "");
+                    setImageContent(item.content || "");
+                    setImageActive(index);
+                  }}
+                  className={`relative w-full h-[80px] sm:h-[110px] lg:h-full overflow-hidden rounded-[var(--radius-inner)] bg-white transition-all cursor-pointer ${
+                    isActive
+                      ? "ring-2 ring-[#EA6A1F] ring-offset-2 opacity-100 shadow-sm"
+                      : "opacity-75 hover:opacity-100"
+                  }`}
+                >
+                  <img
+                    src={item.image_url}
+                    alt={
+                      item.title ||
+                      `${productCarDetail?.name} image ${index + 1}`
+                    }
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Bottom 2-Column Layout: Car Info Left + Sticky Booking Card Right */}
+      <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Left: Car Info */}
+        <div className="lg:col-span-8 bg-white rounded-[var(--radius-card)] p-6 sm:p-7 shadow-sm border border-[#F3E5D8]/80">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              {productCarDetail?.car_type && (
-                <span className="inline-block mb-2 px-3 py-1 text-[12px] font-semibold text-[var(--color-primary)] bg-[var(--color-primary-soft)] rounded-full">
-                  {productCarDetail.car_type}
-                </span>
-              )}
-              <h1 className="text-[22px] sm:text-[28px] text-[#1A202C] font-bold leading-tight">
+              <div className="flex items-center flex-wrap gap-2 mb-1.5">
+                {productCarDetail?.brand && (
+                  <span className="px-2.5 py-0.5 text-[12px] font-semibold text-[#139BA4] bg-[#E8F7F8] rounded-full">
+                    {productCarDetail.brand}
+                  </span>
+                )}
+                {productCarDetail?.car_type && (
+                  <span className="px-2.5 py-0.5 text-[12px] font-semibold text-[#EA6A1F] bg-[#FFF3EB] rounded-full">
+                    {productCarDetail.car_type}
+                  </span>
+                )}
+              </div>
+              <h1 className="text-[24px] sm:text-[32px] text-[#2B2D33] font-extrabold leading-tight">
                 {productCarDetail?.name}
               </h1>
               <div className="mt-2 flex items-center gap-2">
@@ -278,8 +367,8 @@ export default function ProductCarDetail({
               aria-label="Toggle favorite"
               sx={{
                 border: "1px solid var(--color-border-accent)",
-                width: "40px",
-                height: "40px",
+                width: "42px",
+                height: "42px",
                 flexShrink: 0,
               }}
             >
@@ -293,70 +382,152 @@ export default function ProductCarDetail({
             </IconButton>
           </div>
 
-          {/* Description */}
-          {productCarDetail?.description && (
-            <p className="mt-5 text-[14px] sm:text-[15px] text-[#596780] leading-relaxed">
-              {productCarDetail.description}
-            </p>
-          )}
+          {/* Highlight Price */}
+          <div className="mt-5 flex items-baseline flex-wrap gap-2.5">
+            <span className="text-[28px] sm:text-[32px] font-extrabold text-[#EA6A1F] leading-none">
+              $
+              {hasSale ? productCarDetail.sale_price : productCarDetail?.price}
+            </span>
+            <span className="text-[14px] text-[#6B7280] font-semibold">
+              / {dictionary.day}
+            </span>
+            {hasSale && (
+              <>
+                <span className="text-[15px] text-[#9CA3AF] line-through">
+                  ${productCarDetail.price}
+                </span>
+                <span className="px-2.5 py-0.5 text-[12px] font-bold text-white bg-[#EA6A1F] rounded-full">
+                  -{discountPercent}%
+                </span>
+              </>
+            )}
+          </div>
 
           {/* Specs Grid */}
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            {specs.map((spec) => (
-              <div
-                key={spec.label}
-                className="flex items-center gap-3 p-3.5 bg-[#F8F7F9] rounded-[var(--radius-inner)]"
-              >
-                <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0">
-                  {spec.icon}
+          <div className="mt-6 pt-6 border-t border-zinc-100">
+            <h2 className="text-[16px] font-bold text-[#2B2D33] mb-4">
+              {isVi ? "Thông tin xe" : "Car Specifications"}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {specs.map((spec) => (
+                <div
+                  key={spec.label}
+                  className="flex items-center gap-2.5 p-3 bg-[#FAF8F5] rounded-[var(--radius-inner)] border border-[#F3EAE2]"
+                >
+                  <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-xs shrink-0">
+                    {spec.icon}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-[#6B7280] font-medium truncate">
+                      {spec.label}
+                    </p>
+                    <p className="text-[13px] text-[#2B2D33] font-bold truncate">
+                      {spec.value}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-[12px] text-[#90A3BF] font-medium truncate">
-                    {spec.label}
-                  </p>
-                  <p className="text-[14px] text-[#1A202C] font-semibold truncate">
-                    {spec.value}
-                  </p>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          {/* Price & CTA */}
-          <div className="mt-auto pt-6 mt-6 border-t border-zinc-100 flex items-center justify-between gap-4">
+          {/* Description */}
+          {productCarDetail?.description && (
+            <div className="mt-6 pt-6 border-t border-zinc-100">
+              <h2 className="text-[16px] font-bold text-[#2B2D33] mb-2.5">
+                {isVi ? "Mô tả" : "Description"}
+              </h2>
+              <p className="text-[14px] sm:text-[15px] text-[#596780] leading-relaxed">
+                {productCarDetail.description}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Sticky Booking Card */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-6 bg-white rounded-[var(--radius-card)] p-6 shadow-md border border-[#F3E5D8]">
+          <h2 className="text-[18px] font-bold text-[#2B2D33]">
+            {isVi ? "Đặt xe ngay" : "Book this car"}
+          </h2>
+
+          <div className="mt-4 space-y-3.5">
             <div>
-              <div className="flex items-baseline gap-1.5">
-                <p className="text-[24px] sm:text-[28px] text-[#1A202C] font-bold leading-none">
-                  $
-                  {hasSale
-                    ? productCarDetail.sale_price
-                    : productCarDetail?.price}
-                </p>
-                <span className="text-[13px] text-[#90A3BF] font-semibold">
-                  / {dictionary.day}
-                </span>
+              <label className="block text-[12px] font-semibold text-[#596780] mb-1.5">
+                {dictionary.pickUp}
+              </label>
+              <div className="relative flex items-center">
+                <CalendarTodayOutlinedIcon
+                  sx={{
+                    fontSize: "15px",
+                    color: "#6B7280",
+                    position: "absolute",
+                    left: "12px",
+                    pointerEvents: "none",
+                  }}
+                />
+                <input
+                  type="date"
+                  min={todayStr}
+                  value={pickupDate}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setPickupDate(val);
+                    if (dropoffDate && val > dropoffDate) {
+                      setDropoffDate(val);
+                    }
+                  }}
+                  className="w-full h-[40px] pl-9 pr-3 text-[13px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
+                />
               </div>
-              {hasSale && (
-                <div className="mt-1.5 flex items-center gap-2">
-                  <span className="text-[13px] text-[#90A3BF] line-through">
-                    ${productCarDetail.price}
-                  </span>
-                  <span className="px-2 py-0.5 text-[11px] font-bold text-[var(--color-primary)] bg-[var(--color-primary-soft)] rounded-full">
-                    -{discountPercent}%
-                  </span>
-                </div>
-              )}
             </div>
 
-            <button
-              type="button"
-              onClick={redirectPayment}
-              className="h-[var(--btn-height-lg)] inline-flex items-center justify-center text-[length:var(--font-size-btn)] text-white font-semibold bg-[var(--color-primary)] px-6 rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors normal-case whitespace-nowrap"
-            >
-              {dictionary.rentalNow}
-            </button>
+            <div>
+              <label className="block text-[12px] font-semibold text-[#596780] mb-1.5">
+                {dictionary.dropOff}
+              </label>
+              <div className="relative flex items-center">
+                <CalendarTodayOutlinedIcon
+                  sx={{
+                    fontSize: "15px",
+                    color: "#6B7280",
+                    position: "absolute",
+                    left: "12px",
+                    pointerEvents: "none",
+                  }}
+                />
+                <input
+                  type="date"
+                  min={pickupDate || todayStr}
+                  value={dropoffDate}
+                  onChange={(e) => setDropoffDate(e.target.value)}
+                  className="w-full h-[40px] pl-9 pr-3 text-[13px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
+                />
+              </div>
+            </div>
           </div>
-        </div>
+
+          <button
+            type="button"
+            onClick={redirectPayment}
+            className="mt-5 w-full h-[42px] inline-flex items-center justify-center gap-2 text-[length:var(--font-size-btn)] text-white font-semibold bg-[#EA6A1F] hover:bg-[#D45A14] rounded-[var(--radius-btn)] shadow-sm transition-colors cursor-pointer"
+          >
+            <span>{isVi ? "Tiếp tục đặt xe" : dictionary.rentalNow}</span>
+            <ArrowForwardIcon sx={{ fontSize: "16px" }} />
+          </button>
+
+          <ul className="mt-5 pt-4 border-t border-zinc-100 space-y-2.5">
+            {guarantees.map((item) => (
+              <li
+                key={item}
+                className="flex items-center gap-2 text-[13px] text-[#596780]"
+              >
+                <CheckCircleOutlineIcon
+                  sx={{ fontSize: "17px", color: "#139BA4" }}
+                />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
       </div>
     </div>
   );

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import React from "react";
 import CarDetail from "@/components/CarDetail";
 import CarReviews from "@/components/CarReviews";
-import FilterFindCar from "@/components/FilterFindCar";
 import RecentCarDetail from "@/components/RecentCarDetail";
 import RecommendationCarDetail from "@/components/RecommendationCarDetail";
 import { getDictionary } from "@/get-dictionary";
@@ -92,14 +91,11 @@ export default async function CarDetailPage({
   };
 
   return (
-    <div className="max-w-[1312px] mx-auto">
+    <div className="max-w-[1312px] mx-auto pt-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <div className="pt-[10px] pb-[24px]">
-        <FilterFindCar dictionary={dictionary.common} params={params.lang} />
-      </div>
 
       {/* Car Detail */}
       <CarDetail

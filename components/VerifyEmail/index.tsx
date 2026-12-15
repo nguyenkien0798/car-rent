@@ -95,7 +95,12 @@ export default function VerifyEmail({
   return (
     <div>
       {isLoading ? (
-        <div className="animate-spin w-[100px] h-[100px] mx-auto my-[100px] border-x-2 border-[#13131399] rounded-[50%]" />
+        <div className="max-w-[600px] mx-auto my-8 p-8 bg-white rounded-[var(--radius-card)] shadow-cardCar animate-pulse flex flex-col items-center gap-5">
+          <div className="w-[140px] h-[140px] rounded-full bg-indigo-100/70" />
+          <div className="h-7 w-64 rounded bg-slate-200" />
+          <div className="h-4 w-72 rounded bg-slate-100" />
+          <div className="h-9 w-40 rounded-[var(--radius-btn)] bg-indigo-200/70 mt-2" />
+        </div>
       ) : (
         renderContent()
       )}

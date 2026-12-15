@@ -32,6 +32,7 @@ const initialState: RootStatePayment = {
       total: 0
     }
   },
+  isLoadingListOrder: false,
   isLoadingOrderDetail: false,
 };
 
@@ -49,9 +50,15 @@ const paymentSlice = createSlice({
     },
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    getListOrders(state, action: PayloadAction<Params>) {},
+    getListOrders(state, action: PayloadAction<Params>) {
+      state.isLoadingListOrder = true;
+    },
     getListOrdersSuccess: (state, action: PayloadAction<DataListOrders>) => {
-      state.listOrder = action.payload
+      state.listOrder = action.payload;
+      state.isLoadingListOrder = false;
+    },
+    getListOrdersFailure: (state) => {
+      state.isLoadingListOrder = false;
     },
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -80,6 +87,7 @@ export const {
   getOrderSummaryError,
   getListOrders,
   getListOrdersSuccess,
+  getListOrdersFailure,
   getOrderDetail,
   getOrderDetailSuccess,
   getOrderDetailFailure,

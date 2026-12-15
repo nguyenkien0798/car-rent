@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import ImageCar from "../../public/images/car.png";
 import ShadowCar from "../../public/images/shadow.png";
@@ -13,6 +13,7 @@ import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import { getDictionary } from "@/get-dictionary";
 import { DataCardCar } from "@/types/product";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Locale } from "@/i18n-config";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
@@ -36,13 +37,20 @@ const CardCar = ({
 }) => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const [mounted, setMounted] = useState(false);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
   const { dataPickUpAndDropOff, favoriteCarIds, favoriteIdsLoaded } =
     useSelector((state: RootState) => state.product);
 
-  const isFavorite = favoriteIdsLoaded
-    ? favoriteCarIds.includes(list.id)
-    : Boolean(list.is_favorite) || favoriteCarIds.includes(list.id);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isFavorite = mounted
+    ? favoriteIdsLoaded
+      ? favoriteCarIds.includes(list.id)
+      : Boolean(list.is_favorite) || favoriteCarIds.includes(list.id)
+    : Boolean(list.is_favorite);
 
   const handleToggleFavorite = async (
     e: React.MouseEvent<HTMLButtonElement>,
@@ -89,23 +97,20 @@ const CardCar = ({
     }
   };
 
-  const redirectPayment = () => {
-    router.push(
-      appendQueryString(`/${params.lang}/payment`, {
-        cars_id: list.id,
-        pickup_location_id:
-          dataPickUpAndDropOff?.pickup_location_id || undefined,
-        pickup_date: dataPickUpAndDropOff?.pickup_date || undefined,
-        dropoff_location_id:
-          dataPickUpAndDropOff?.dropoff_location_id || undefined,
-        dropoff_date: dataPickUpAndDropOff?.dropoff_date || undefined,
-      }),
-    );
-  };
+  const paymentHref = appendQueryString(`/${params.lang}/payment`, {
+    cars_id: list.id,
+    pickup_location_id:
+      dataPickUpAndDropOff?.pickup_location_id || undefined,
+    pickup_date: dataPickUpAndDropOff?.pickup_date || undefined,
+    dropoff_location_id:
+      dataPickUpAndDropOff?.dropoff_location_id || undefined,
+    dropoff_date: dataPickUpAndDropOff?.dropoff_date || undefined,
+  });
 
-  const recentCar = getCookie("recent_car");
+  const carDetailHref = `/${params.lang}/cars/${list.id}`;
 
-  const handleRedirectCarDetail = () => {
+  const saveRecentCar = () => {
+    const recentCar = getCookie("recent_car");
     if (recentCar) {
       const arr = [...JSON.parse(recentCar)];
       arr.unshift(list);
@@ -115,23 +120,28 @@ const CardCar = ({
       arrayTemp.push(list);
       setCookie("recent_car", JSON.stringify(arrayTemp));
     }
-    router.push(`/${params.lang}/cars/${list.id}`);
   };
+
+  const hasSale =
+    list.sale_price > 0 && list.price > 0 && list.sale_price < list.price;
+  const discountPercent = hasSale
+    ? Math.round(((list.price - list.sale_price) / list.price) * 100)
+    : 0;
 
   return (
     <div className="w-full h-full">
-      <div className="flex flex-col w-full h-full p-5 bg-white rounded-[var(--radius-card)] shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex flex-col w-full h-full p-5 bg-white rounded-[var(--radius-card)] border border-[#F5EAE0] hover:border-[#F5B991] shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
         <div className="flex justify-between items-start gap-2">
           <div className="min-w-0">
             <p
-              className="text-[16px] sm:text-[18px] font-bold truncate"
+              className="text-[16px] sm:text-[18px] font-bold text-[#2B2D33] truncate"
               title={list.name}
             >
               {list.name}
             </p>
-            <p className="mt-1 text-[13px] sm:text-[14px] text-[#90A3BF] font-semibold truncate">
+            <span className="inline-block mt-1 px-2.5 py-0.5 text-[11px] sm:text-[12px] text-[#EA6A1F] bg-[#FFF3EB] font-semibold rounded-full truncate max-w-full">
               {list.type}
-            </p>
+            </span>
           </div>
           <button
             type="button"
@@ -148,10 +158,16 @@ const CardCar = ({
           </button>
         </div>
 
-        <div
-          onClick={handleRedirectCarDetail}
-          className="relative my-5 w-full h-[135px] sm:h-[145px] flex items-center justify-center overflow-hidden rounded-[var(--radius-inner)] cursor-pointer"
+        <Link
+          href={carDetailHref}
+          onClick={saveRecentCar}
+          className="relative my-5 w-full h-[135px] sm:h-[145px] flex items-center justify-center overflow-hidden rounded-[var(--radius-inner)] bg-gradient-to-b from-slate-50/70 to-transparent cursor-pointer"
         >
+          {hasSale && (
+            <span className="absolute top-2 left-2 z-10 px-2.5 py-0.5 text-[11px] font-bold text-white bg-[#EA6A1F] rounded-full shadow-sm">
+              -{discountPercent}%
+            </span>
+          )}
           <Image
             src={list.thumbnail_url || ImageCar}
             alt={list.name}
@@ -166,11 +182,11 @@ const CardCar = ({
             height={40}
             className="absolute bottom-0 left-0 right-0 w-full pointer-events-none"
           />
-        </div>
+        </Link>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[#90A3BF]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[#596780]">
           <div className="flex items-center whitespace-nowrap">
-            <LocalGasStationIcon sx={{ color: "#90A3BF", fontSize: "18px" }} />
+            <LocalGasStationIcon sx={{ color: "#EA6A1F", fontSize: "18px" }} />
             <p className="ml-1.5 font-semibold text-[13px]">{list.gasoline}L</p>
           </div>
           <div className="flex items-center whitespace-nowrap">
@@ -178,7 +194,7 @@ const CardCar = ({
             <p className="ml-1.5 font-semibold text-[13px]">{list.steering}</p>
           </div>
           <div className="flex items-center whitespace-nowrap">
-            <PeopleAltIcon sx={{ color: "#90A3BF", fontSize: "18px" }} />
+            <PeopleAltIcon sx={{ color: "#139BA4", fontSize: "18px" }} />
             <p className="ml-1.5 font-semibold text-[13px]">
               {list.capacity} {dictionary.person}
             </p>
@@ -187,7 +203,7 @@ const CardCar = ({
 
         <div className="flex justify-between items-center gap-2 mt-auto pt-5">
           <div className="min-h-[40px] flex flex-col justify-center">
-            <p className="text-[16px] sm:text-[17px] font-bold whitespace-nowrap">
+            <p className="text-[16px] sm:text-[17px] font-bold text-[#2B2D33] whitespace-nowrap">
               ${list.sale_price > 0 ? list.sale_price : list.price} /{" "}
               <span className="font-semibold text-[13px] text-[#90A3BF]">
                 {dictionary.day}
@@ -199,12 +215,12 @@ const CardCar = ({
               </p>
             )}
           </div>
-          <button
-            onClick={redirectPayment}
-            className="h-[var(--btn-height-sm)] inline-flex items-center justify-center text-[length:var(--font-size-btn)] text-white font-semibold bg-[var(--color-primary)] px-3.5 rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors normal-case whitespace-nowrap shrink-0"
+          <Link
+            href={paymentHref}
+            className="h-[var(--btn-height-sm)] inline-flex items-center justify-center text-[length:var(--font-size-btn)] text-white font-semibold bg-[#EA6A1F] hover:bg-[#D45A14] shadow-sm px-3.5 rounded-[var(--radius-btn)] transition-colors normal-case whitespace-nowrap shrink-0"
           >
             {dictionary.rentalNow}
-          </button>
+          </Link>
         </div>
       </div>
     </div>

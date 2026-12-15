@@ -295,11 +295,71 @@ export default function Payment({
     await cancelPayment(data.orderID as string, paymentOptions);
   };
 
+  const isBillingDone = Boolean(
+    watch("customer_name") &&
+      watch("phone_number") &&
+      watch("address") &&
+      watch("city"),
+  );
+  const isRentalDone = Boolean(
+    watch("pickup_location_id") &&
+      watch("pickup_date") &&
+      watch("dropoff_location_id") &&
+      watch("dropoff_date"),
+  );
+  const steps = [
+    { label: dictionary.payment.billingInfo, done: isBillingDone },
+    { label: dictionary.payment.rentalInfo, done: isRentalDone },
+    { label: dictionary.payment.paymentMethod, done: Boolean(paymentMethod) },
+    { label: dictionary.payment.confirmation, done: false },
+  ];
+  const activeStepIndex = !isBillingDone
+    ? 0
+    : !isRentalDone
+      ? 1
+      : !paymentMethod
+        ? 2
+        : 3;
+
   return (
-    <div className="max-w-[1440px] mx-auto py-8 xs:px-6 sm:px-8">
+    <div className="max-w-[1312px] mx-auto py-8 px-4 sm:px-6 1xl:px-0">
+      {/* 4-Step Progress Stepper */}
+      <div className="mb-8 bg-white rounded-[var(--radius-card)] border border-[#F3E5D8] shadow-sm px-5 py-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {steps.map((step, index) => {
+            const isActive = index === activeStepIndex;
+            const isCompleted = step.done && index < activeStepIndex;
+            return (
+              <div key={step.label} className="flex items-center gap-3">
+                <span
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-bold shrink-0 transition-colors ${
+                    isActive || isCompleted
+                      ? "bg-[#EA6A1F] text-white"
+                      : "bg-zinc-100 text-[#6B7280]"
+                  }`}
+                >
+                  {index + 1}
+                </span>
+                <span
+                  className={`text-[13px] font-semibold truncate ${
+                    isActive
+                      ? "text-[#EA6A1F]"
+                      : isCompleted
+                        ? "text-[#2B2D33]"
+                        : "text-[#9CA3AF]"
+                  }`}
+                >
+                  {step.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="flex mh:flex-row xs:flex-col gap-8">
-          <div className="xs:order-2 mh:order-1 mh:max-w-[852px] 2xl:w-[852px] xs:w-full h-fit">
+        <div className="flex mh:flex-row xs:flex-col gap-6 lg:gap-8 items-start">
+          <div className="xs:order-2 mh:order-1 flex-1 min-w-0 xs:w-full h-fit">
             <BillingInfo
               dictionary={dictionary}
               control={control}
@@ -332,7 +392,7 @@ export default function Payment({
             />
           </div>
 
-          <div className="xs:order-1 mh:order-2 mh:max-w-[492px] w-full xs:w-full h-fit bg-white rounded-[var(--radius-card)]">
+          <div className="xs:order-1 mh:order-2 mh:w-[420px] xl:w-[460px] shrink-0 w-full h-fit mh:sticky mh:top-6 bg-white rounded-[var(--radius-card)] border border-[#F3E5D8] shadow-sm">
             <RentalSummary
               dictionary={dictionary}
               cars_id={cars_id}

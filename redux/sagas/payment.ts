@@ -2,6 +2,7 @@ import { call, put, takeLatest } from "redux-saga/effects";
 import {
   getListOrders,
   getListOrdersSuccess,
+  getListOrdersFailure,
   getOrdersSummary,
   getOrdersSummarySuccess,
   getOrderSummaryError,
@@ -25,14 +26,12 @@ function* getDataOrderSummarySaga(action: PayloadAction<BodyParamsSummary>) {
 }
 
 function* getListOrdersSaga(action: PayloadAction<Params>) {
-  // eslint-disable-next-line no-useless-catch
   try {
     const result: DataListOrders = yield call(fetchListOrders, action.payload);
     yield put(getListOrdersSuccess(result));
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) { 
-    throw error;
-   }
+  } catch {
+    yield put(getListOrdersFailure());
+  }
 }
 
 function* getOrderDetailsSaga(action: PayloadAction<string>) {

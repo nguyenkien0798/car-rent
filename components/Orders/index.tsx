@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import {
   Pagination,
   Paper,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -19,7 +20,7 @@ import { RootState } from "@/redux/store";
 import { getDictionary } from "@/get-dictionary";
 import { ListOrders } from "@/types/payment";
 import StatusOrder from "../StatusOrder";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Locale } from "@/i18n-config";
 import NoData from "../../public/images/no-data.png";
 
@@ -50,10 +51,12 @@ export default function Orders({
   dictionary: Awaited<ReturnType<typeof getDictionary>>;
 }) {
   const dispatch = useDispatch();
-  const router = useRouter();
-  const { listOrder } = useSelector((state: RootState) => state.payment);
+  const { listOrder, isLoadingListOrder } = useSelector(
+    (state: RootState) => state.payment,
+  );
   const [page, setPage] = useState<number>(1);
   const [listDataOrders, setListDataOrders] = useState<ListOrders[]>([]);
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
 
   useEffect(() => {
     setListDataOrders(listOrder.items);
@@ -62,7 +65,10 @@ export default function Orders({
   useEffect(() => {
     setListDataOrders([]);
     dispatch(getListOrders({ limit: 10, offset: page }));
-  }, [page]);
+    setIsInitialLoading(false);
+  }, [page, dispatch]);
+
+  const isLoading = isInitialLoading || isLoadingListOrder;
 
   const totalPage = listOrder.pagination.total
     ? Math.ceil(listOrder.pagination.total / 10)
@@ -70,14 +76,17 @@ export default function Orders({
 
   return (
     <div className="2xl:px-0 xs:px-6 py-8 max-w-[1312px] mx-auto">
-      {listDataOrders ? (
+      {isLoading || listDataOrders.length > 0 ? (
         <>
           <div className="mb-8 flex justify-center">
             <p className="xs:text-[24px] sm:text-[32px] font-bold">
               {dictionary.orders.ordersList}
             </p>
           </div>
-          <TableContainer component={Paper} sx={{ borderRadius: "var(--radius-card)", overflow: "hidden" }}>
+          <TableContainer
+            component={Paper}
+            sx={{ borderRadius: "var(--radius-card)", overflow: "hidden" }}
+          >
             <Table sx={{ minWidth: 700 }} aria-label="customized table">
               <TableHead>
                 <TableRow>
@@ -99,7 +108,47 @@ export default function Orders({
                 </TableRow>
               </TableHead>
               <TableBody>
-                {listDataOrders.map((row, index) => (
+                {isLoading
+                  ? [...Array(6)].map((_, index) => (
+                      <StyledTableRow key={index}>
+                        <StyledTableCell>
+                          <Skeleton variant="text" width={110} height={24} />
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          <Skeleton
+                            variant="text"
+                            width={100}
+                            height={24}
+                            sx={{ mx: "auto" }}
+                          />
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          <Skeleton
+                            variant="text"
+                            width={60}
+                            height={24}
+                            sx={{ mx: "auto" }}
+                          />
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          <Skeleton
+                            variant="rounded"
+                            width={110}
+                            height={28}
+                            sx={{ mx: "auto", borderRadius: "9999px" }}
+                          />
+                        </StyledTableCell>
+                        <StyledTableCell align="center">
+                          <Skeleton
+                            variant="text"
+                            width={60}
+                            height={24}
+                            sx={{ mx: "auto" }}
+                          />
+                        </StyledTableCell>
+                      </StyledTableRow>
+                    ))
+                  : listDataOrders.map((row, index) => (
                   <StyledTableRow key={`${row.id}-${index}`} hover>
                     <StyledTableCell component="th" scope="row">
                       {row.code}
@@ -117,14 +166,12 @@ export default function Orders({
                       />
                     </StyledTableCell>
                     <StyledTableCell align="center">
-                      <p
-                        onClick={() =>
-                          router.push(`/${params}/orders/${row.id}`)
-                        }
-                        className="text-[16px] underline cursor-pointer"
+                      <Link
+                        href={`/${params}/orders/${row.id}`}
+                        className="text-[16px] underline cursor-pointer text-[var(--color-primary)]"
                       >
                         {dictionary.orders.detail}
-                      </p>
+                      </Link>
                     </StyledTableCell>
                   </StyledTableRow>
                 ))}
