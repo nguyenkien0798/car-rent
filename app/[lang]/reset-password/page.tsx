@@ -2,7 +2,7 @@ import ResetPassword from "@/components/ResetPassword";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { Metadata } from "next";
-import React from "react";
+import React, { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Reset Password",
@@ -20,12 +20,14 @@ export default async function ResetPasswordPage({
 
   return (
     <div className="py-8">
-      <ResetPassword
-        dictionary={dictionary.forgotPassword}
-        profileDict={dictionary.profile}
-        lang={params.lang}
-        initialToken={searchParams?.token || ""}
-      />
+      <Suspense>
+        <ResetPassword
+          dictionary={dictionary.forgotPassword}
+          profileDict={dictionary.profile}
+          lang={params.lang}
+          initialToken={searchParams?.token || ""}
+        />
+      </Suspense>
     </div>
   );
 }

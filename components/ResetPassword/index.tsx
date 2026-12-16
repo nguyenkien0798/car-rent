@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CircularProgress } from "@mui/material";
 import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
-import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
@@ -24,7 +24,9 @@ export default function ResetPassword({
   initialToken?: string;
 }) {
   const router = useRouter();
-  const [token, setToken] = useState<string>(initialToken);
+  const searchParams = useSearchParams();
+  const token = (initialToken || searchParams.get("token") || "").trim();
+
   const [newPassword, setNewPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -34,8 +36,8 @@ export default function ResetPassword({
     e.preventDefault();
     setErrorMessage("");
 
-    if (!token.trim()) {
-      setErrorMessage(dictionary.tokenPlaceholder);
+    if (!token) {
+      setErrorMessage(dictionary.invalidTokenNotice);
       return;
     }
     if (newPassword.length < 8) {
@@ -50,7 +52,7 @@ export default function ResetPassword({
     setIsLoading(true);
     try {
       await resetPassword({
-        token: token.trim(),
+        token,
         new_password: newPassword,
       });
       Notify({ message: dictionary.resetSuccess, type: "success" });
@@ -58,12 +60,47 @@ export default function ResetPassword({
     } catch (error: unknown) {
       const apiMsg = (error as { response?: { data?: { message?: string } } })
         ?.response?.data?.message;
-      setErrorMessage(apiMsg || "Reset password failed");
-      Notify({ message: apiMsg || "Reset password failed", type: "error" });
+      setErrorMessage(apiMsg || dictionary.invalidTokenNotice);
+      Notify({
+        message: apiMsg || dictionary.invalidTokenNotice,
+        type: "error",
+      });
     } finally {
       setIsLoading(false);
     }
   };
+
+  if (!token) {
+    return (
+      <div className="max-w-[520px] mx-auto my-8 px-4">
+        <div className="bg-white rounded-[var(--radius-card)] border border-[#F3E5D8] shadow-sm p-6 sm:p-8 text-center">
+          <div className="w-14 h-14 mx-auto rounded-full bg-red-50 flex items-center justify-center text-red-500">
+            <ErrorOutlineIcon sx={{ fontSize: "30px" }} />
+          </div>
+          <h1 className="mt-4 text-[22px] font-extrabold text-[#2B2D33]">
+            {dictionary.resetTitle}
+          </h1>
+          <p className="mt-2 text-[14px] text-[#6B7280] leading-relaxed">
+            {dictionary.invalidTokenNotice}
+          </p>
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href={`/${lang}/forgot-password`}
+              className="w-full sm:w-auto app-btn-primary px-6"
+            >
+              {dictionary.requestNewLink}
+            </Link>
+            <Link
+              href={`/${lang}/login`}
+              className="text-[13px] font-semibold text-[#596780] hover:text-[var(--color-primary)]"
+            >
+              {dictionary.backToLogin}
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-[520px] mx-auto my-8 px-4">
@@ -84,34 +121,6 @@ export default function ResetPassword({
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label className="block text-[13px] font-semibold text-[#2B2D33] mb-1.5">
-              {dictionary.tokenLabel}
-            </label>
-            <div className="relative flex items-center">
-              <VpnKeyOutlinedIcon
-                sx={{
-                  fontSize: "18px",
-                  color: "#9CA3AF",
-                  position: "absolute",
-                  left: "12px",
-                  pointerEvents: "none",
-                }}
-              />
-              <input
-                type="text"
-                required
-                value={token}
-                onChange={(e) => {
-                  setToken(e.target.value);
-                  setErrorMessage("");
-                }}
-                placeholder={dictionary.tokenPlaceholder}
-                className="w-full h-[42px] pl-10 pr-3.5 text-[14px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
-              />
-            </div>
-          </div>
-
           <div>
             <label className="block text-[13px] font-semibold text-[#2B2D33] mb-1.5">
               {dictionary.newPasswordLabel}
