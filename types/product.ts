@@ -9,6 +9,7 @@ export interface RootProduct {
   dataPickUpAndDropOff?: LocalPickUpAndDropOff;
   favoriteCarIds: number[];
   favoriteIdsLoaded: boolean;
+  compareCars: DataCardCar[];
 }
 
 export interface LocalPickUpAndDropOff {

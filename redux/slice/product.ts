@@ -1,5 +1,12 @@
 import { Params } from "@/types/common";
-import { RootProduct, FilterTag, CarDetail, ListCar, LocalPickUpAndDropOff } from "@/types/product";
+import {
+  RootProduct,
+  FilterTag,
+  CarDetail,
+  ListCar,
+  LocalPickUpAndDropOff,
+  DataCardCar,
+} from "@/types/product";
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 
 const initialState: RootProduct = {
@@ -29,6 +36,7 @@ const initialState: RootProduct = {
   },
   favoriteCarIds: [],
   favoriteIdsLoaded: false,
+  compareCars: [],
 };
 
 const productSlice = createSlice({
@@ -97,6 +105,27 @@ const productSlice = createSlice({
       state.favoriteCarIds = [];
       state.favoriteIdsLoaded = false;
     },
+
+    toggleCompareCar(state, action: PayloadAction<DataCardCar>) {
+      const exists = state.compareCars.some((c) => c.id === action.payload.id);
+      if (exists) {
+        state.compareCars = state.compareCars.filter(
+          (c) => c.id !== action.payload.id,
+        );
+      } else if (state.compareCars.length < 3) {
+        state.compareCars.push(action.payload);
+      }
+    },
+
+    removeCompareCar(state, action: PayloadAction<number>) {
+      state.compareCars = state.compareCars.filter(
+        (c) => c.id !== action.payload,
+      );
+    },
+
+    clearCompareCars(state) {
+      state.compareCars = [];
+    },
   },
 });
 
@@ -115,6 +144,9 @@ export const {
   setFavoriteCarIds,
   setCarFavoriteStatus,
   clearFavoriteCarIds,
+  toggleCompareCar,
+  removeCompareCar,
+  clearCompareCars,
 } = productSlice.actions;
 
 export default productSlice.reducer;

@@ -24,13 +24,11 @@ import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import AttachMoneyOutlinedIcon from "@mui/icons-material/AttachMoneyOutlined";
-import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import { Locale } from "@/i18n-config";
+import AdminShell from "../AdminShell";
 import Notify from "@/components/Notify";
 import AppInput from "@/components/common/AppInput";
 import AppSelect from "@/components/common/AppSelect";
@@ -363,65 +361,8 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
     },
   ];
 
-  if (isLoadingUser || !isAdmin) {
-    return (
-      <div className="flex flex-col lg:flex-row gap-6 animate-pulse">
-        <div className="w-full lg:w-[240px] h-[220px] rounded-[var(--radius-card)] bg-[#1E2430]/80 shrink-0" />
-        <div className="flex-1 space-y-6">
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-            {[...Array(4)].map((_, i) => (
-              <div
-                key={i}
-                className="h-[88px] rounded-[var(--radius-card)] bg-white shadow-sm"
-              />
-            ))}
-          </div>
-          <div className="h-[360px] rounded-[var(--radius-card)] bg-white shadow-sm" />
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col lg:flex-row gap-6 items-start">
-      {/* Dark Admin Sidebar */}
-      <aside className="w-full lg:w-[240px] shrink-0 bg-[#1E2430] text-white rounded-[var(--radius-card)] p-5 shadow-md lg:sticky lg:top-6">
-        <div className="pb-4 mb-4 border-b border-white/10">
-          <p className="text-[11px] uppercase tracking-[1.5px] text-zinc-400 font-semibold">
-            Admin Panel
-          </p>
-          <p className="mt-1 text-[18px] font-extrabold">
-            Rent<span className="text-[#EA6A1F]">Go</span>
-          </p>
-        </div>
-
-        <nav className="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar">
-          <Link
-            href={`/${lang}/admin/cars`}
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-input)] bg-[#EA6A1F] text-white text-[14px] font-semibold shrink-0"
-          >
-            <DirectionsCarOutlinedIcon sx={{ fontSize: "19px" }} />
-            <span>{t.title}</span>
-          </Link>
-          <Link
-            href={`/${lang}/orders`}
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-input)] text-zinc-300 hover:bg-white/10 hover:text-white text-[14px] font-medium transition-colors shrink-0"
-          >
-            <ReceiptLongOutlinedIcon sx={{ fontSize: "19px" }} />
-            <span>{isVi ? "Đơn thuê" : "Orders"}</span>
-          </Link>
-          <Link
-            href={`/${lang}`}
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-input)] text-zinc-300 hover:bg-white/10 hover:text-white text-[14px] font-medium transition-colors shrink-0"
-          >
-            <HomeOutlinedIcon sx={{ fontSize: "19px" }} />
-            <span>{isVi ? "Về trang chủ" : "Back to Home"}</span>
-          </Link>
-        </nav>
-      </aside>
-
-      {/* Main Dashboard Area */}
-      <div className="flex-1 min-w-0 w-full space-y-6">
+    <AdminShell lang={lang} active="cars">
         {/* KPI Overview Cards */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
           {kpiCards.map((card) => (
@@ -795,8 +736,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
           </DialogActions>
         </form>
       </Dialog>
-        </div>
       </div>
-    </div>
+    </AdminShell>
   );
 }

@@ -15,6 +15,13 @@ import { useRouter } from "next/navigation";
 import { DataCardCar, FilterTag, ListCar } from "@/types/product";
 import { Drawer } from "@mui/material";
 import TuneIcon from "@mui/icons-material/Tune";
+import GridViewOutlinedIcon from "@mui/icons-material/GridViewOutlined";
+import ViewListOutlinedIcon from "@mui/icons-material/ViewListOutlined";
+import CloseIcon from "@mui/icons-material/Close";
+import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
+import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import Link from "next/link";
 import dayjs from "dayjs";
 import { useForm } from "react-hook-form";
 import NoData from "../../public/images/no-data.png";
@@ -75,6 +82,10 @@ export default function Category({
     list?.items,
   );
   const [isLoadingCars, setIsLoadingCars] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<"default" | "price_asc" | "price_desc">(
+    "default",
+  );
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [priceMax, setPriceMax] = useState<number>(
     filterTag?.price_range.max ?? 0,
   );
@@ -452,6 +463,84 @@ export default function Category({
     );
   };
 
+  const isVi = params.lang === "vi";
+
+  const displayedCars = React.useMemo(() => {
+    const items = [...(listCarCategory || [])];
+    if (sortBy === "price_asc") {
+      items.sort((a, b) => {
+        const pa = a.sale_price > 0 ? a.sale_price : a.price;
+        const pb = b.sale_price > 0 ? b.sale_price : b.price;
+        return pa - pb;
+      });
+    } else if (sortBy === "price_desc") {
+      items.sort((a, b) => {
+        const pa = a.sale_price > 0 ? a.sale_price : a.price;
+        const pb = b.sale_price > 0 ? b.sale_price : b.price;
+        return pb - pa;
+      });
+    }
+    return items;
+  }, [listCarCategory, sortBy]);
+
+  const activeChips: { key: string; label: string; onRemove: () => void }[] =
+    [];
+
+  valueCheckBoxType.forEach((id) => {
+    const found = listFilterTag?.types?.find((t) => String(t.id) === id);
+    activeChips.push({
+      key: `type-${id}`,
+      label: found ? found.name : `${dictionary.type}: ${id}`,
+      onRemove: () => handleChangeValueCheckBoxType(false, id),
+    });
+  });
+
+  valueCheckBoxBrand.forEach((brandName) => {
+    activeChips.push({
+      key: `brand-${brandName}`,
+      label: brandName,
+      onRemove: () => handleChangeValueCheckBoxBrand(false, brandName),
+    });
+  });
+
+  valueCheckBoxCapacity.forEach((cap) => {
+    activeChips.push({
+      key: `cap-${cap}`,
+      label: `${cap} ${dictionary.person}`,
+      onRemove: () => handleChangeValueCheckBoxCapacity(false, cap),
+    });
+  });
+
+  if (max_price) {
+    activeChips.push({
+      key: "max-price",
+      label: `${dictionary.max} $${max_price}`,
+      onRemove: () =>
+        router.push(buildCategoryRoute({ max_price: undefined }), {
+          scroll: false,
+        }),
+    });
+  }
+
+  if (search) {
+    activeChips.push({
+      key: "search",
+      label: `"${search}"`,
+      onRemove: () =>
+        router.push(buildCategoryRoute({ search: undefined }), {
+          scroll: false,
+        }),
+    });
+  }
+
+  const handleClearAllFilters = () => {
+    setPage(1);
+    setValueCheckBoxType([]);
+    setValueCheckBoxBrand([]);
+    setValueCheckBoxCapacity([]);
+    router.push(`/${params.lang}/category`, { scroll: false });
+  };
+
   return (
     <div className="max-w-[1312px] mx-auto px-4 sm:px-6 1xl:px-0 py-6 sm:py-8">
       {/* Mobile Filter Trigger & Count */}
@@ -565,12 +654,95 @@ export default function Category({
             </div>
           </div>
 
-          {/* Result summary bar (Desktop) */}
-          <div className="hidden mh:flex items-center justify-end mb-4">
-            <p className="text-[14px] text-[#90A3BF] font-medium">
+          {/* Result summary + Sort + View Mode Toolbar */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-white rounded-[var(--radius-input)] border border-[#F3E5D8] px-4 py-2.5 shadow-xs">
+            <p className="text-[13px] sm:text-[14px] text-[#596780] font-semibold">
               {totalListCar} {dictionary.car}
             </p>
+
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline text-[12px] text-[#6B7280] font-medium">
+                  {isVi ? "Sắp xếp:" : "Sort:"}
+                </span>
+                <select
+                  value={sortBy}
+                  onChange={(e) =>
+                    setSortBy(
+                      e.target.value as "default" | "price_asc" | "price_desc",
+                    )
+                  }
+                  className="h-[34px] px-2.5 text-[13px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[8px] focus:outline-none focus:border-[#EA6A1F]"
+                >
+                  <option value="default">
+                    {isVi ? "Mặc định" : "Default"}
+                  </option>
+                  <option value="price_asc">
+                    {isVi ? "Giá: Thấp → Cao" : "Price: Low → High"}
+                  </option>
+                  <option value="price_desc">
+                    {isVi ? "Giá: Cao → Thấp" : "Price: High → Low"}
+                  </option>
+                </select>
+              </div>
+
+              <div className="hidden sm:flex items-center border border-zinc-200 rounded-[8px] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  aria-label="Grid view"
+                  className={`p-1.5 transition-colors cursor-pointer ${
+                    viewMode === "grid"
+                      ? "bg-[#EA6A1F] text-white"
+                      : "bg-white text-[#6B7280] hover:bg-zinc-50"
+                  }`}
+                >
+                  <GridViewOutlinedIcon sx={{ fontSize: "18px" }} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  aria-label="List view"
+                  className={`p-1.5 transition-colors cursor-pointer ${
+                    viewMode === "list"
+                      ? "bg-[#EA6A1F] text-white"
+                      : "bg-white text-[#6B7280] hover:bg-zinc-50"
+                  }`}
+                >
+                  <ViewListOutlinedIcon sx={{ fontSize: "18px" }} />
+                </button>
+              </div>
+            </div>
           </div>
+
+          {/* Active Filter Chips */}
+          {activeChips.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              {activeChips.map((chip) => (
+                <span
+                  key={chip.key}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 text-[12px] font-semibold text-[#EA6A1F] bg-[#FFF3EB] border border-[#F5D3BC] rounded-full"
+                >
+                  <span>{chip.label}</span>
+                  <button
+                    type="button"
+                    onClick={chip.onRemove}
+                    aria-label={`Remove ${chip.label}`}
+                    className="hover:text-[#B84A0C] cursor-pointer flex items-center"
+                  >
+                    <CloseIcon sx={{ fontSize: "14px" }} />
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={handleClearAllFilters}
+                className="text-[12px] font-semibold text-[#139BA4] hover:text-[#0E7F87] underline ml-1 cursor-pointer"
+              >
+                {isVi ? "Xóa tất cả" : "Clear all"}
+              </button>
+            </div>
+          )}
 
           {/* -------------- List Car -------------- */}
           {isLoadingCars ? (
@@ -583,7 +755,7 @@ export default function Category({
                   <div className="flex justify-between">
                     <div className="space-y-2 flex-1">
                       <div className="h-5 w-2/3 rounded bg-slate-200" />
-                      <div className="h-4 w-1/3 rounded-full bg-indigo-100" />
+                      <div className="h-4 w-1/3 rounded-full bg-orange-100" />
                     </div>
                     <div className="w-7 h-7 rounded-full bg-slate-100" />
                   </div>
@@ -595,16 +767,16 @@ export default function Category({
                   </div>
                   <div className="flex justify-between items-center pt-2">
                     <div className="h-6 w-20 rounded bg-slate-200" />
-                    <div className="h-8 w-24 rounded-[var(--radius-btn)] bg-indigo-200/70" />
+                    <div className="h-8 w-24 rounded-[var(--radius-btn)] bg-orange-200/70" />
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            listCarCategory &&
-            listCarCategory.length > 0 && (
+            displayedCars.length > 0 &&
+            (viewMode === "grid" ? (
               <div className="w-full grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
-                {listCarCategory.map((car, index) => (
+                {displayedCars.map((car, index) => (
                   <CardCar
                     list={car}
                     key={`${car.id}-${index}`}
@@ -614,7 +786,104 @@ export default function Category({
                   />
                 ))}
               </div>
-            )
+            ) : (
+              <div className="w-full flex flex-col gap-4">
+                {displayedCars.map((car, index) => {
+                  const effectivePrice =
+                    car.sale_price > 0 ? car.sale_price : car.price;
+                  const paymentHref = appendQueryString(
+                    `/${params.lang}/payment`,
+                    {
+                      cars_id: car.id,
+                      pickup_location_id:
+                        dataPickUpAndDropOff?.pickup_location_id || undefined,
+                      pickup_date:
+                        dataPickUpAndDropOff?.pickup_date || undefined,
+                      dropoff_location_id:
+                        dataPickUpAndDropOff?.dropoff_location_id || undefined,
+                      dropoff_date:
+                        dataPickUpAndDropOff?.dropoff_date || undefined,
+                    },
+                  );
+                  return (
+                    <div
+                      key={`${car.id}-${index}`}
+                      className="flex flex-col sm:flex-row items-center gap-5 p-5 bg-white rounded-[var(--radius-card)] border border-[#F3E5D8] shadow-sm hover:shadow-md transition-shadow"
+                    >
+                      <Link
+                        href={`/${params.lang}/cars/${car.id}`}
+                        className="w-full sm:w-[220px] h-[130px] shrink-0 rounded-[var(--radius-inner)] bg-[#FAF8F5] flex items-center justify-center overflow-hidden p-3"
+                      >
+                        <img
+                          src={car.thumbnail_url}
+                          alt={car.name}
+                          className="w-full h-full object-contain hover:scale-105 transition-transform"
+                        />
+                      </Link>
+                      <div className="flex-1 min-w-0 w-full">
+                        <div className="flex items-center gap-2 mb-1">
+                          {car.brand && (
+                            <span className="px-2.5 py-0.5 text-[11px] font-semibold text-[#139BA4] bg-[#E8F7F8] rounded-full">
+                              {car.brand}
+                            </span>
+                          )}
+                          <span className="px-2.5 py-0.5 text-[11px] font-semibold text-[#EA6A1F] bg-[#FFF3EB] rounded-full">
+                            {car.type}
+                          </span>
+                        </div>
+                        <Link
+                          href={`/${params.lang}/cars/${car.id}`}
+                          className="text-[18px] font-bold text-[#2B2D33] hover:text-[#EA6A1F] transition-colors block truncate"
+                        >
+                          {car.name}
+                        </Link>
+                        <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-[#596780] font-semibold">
+                          <span className="inline-flex items-center gap-1">
+                            <LocalGasStationIcon
+                              sx={{ fontSize: "16px", color: "#EA6A1F" }}
+                            />
+                            {car.gasoline}L
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <SettingsOutlinedIcon
+                              sx={{ fontSize: "16px", color: "#6B7280" }}
+                            />
+                            {car.steering}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <PeopleAltIcon
+                              sx={{ fontSize: "16px", color: "#139BA4" }}
+                            />
+                            {car.capacity} {dictionary.person}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-zinc-100">
+                        <div className="sm:text-right">
+                          <p className="text-[20px] font-extrabold text-[#2B2D33]">
+                            ${effectivePrice}{" "}
+                            <span className="text-[12px] font-semibold text-[#90A3BF]">
+                              / {dictionary.day}
+                            </span>
+                          </p>
+                          {car.sale_price > 0 && car.sale_price < car.price && (
+                            <p className="text-[12px] text-[#90A3BF] line-through">
+                              ${car.price}
+                            </p>
+                          )}
+                        </div>
+                        <Link
+                          href={paymentHref}
+                          className="h-[var(--btn-height)] inline-flex items-center justify-center px-5 text-[length:var(--font-size-btn)] font-semibold text-white bg-[#EA6A1F] hover:bg-[#D45A14] rounded-[var(--radius-btn)] transition-colors whitespace-nowrap"
+                        >
+                          {dictionary.rentalNow}
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))
           )}
 
           {/* -------------- Show more button -------------- */}

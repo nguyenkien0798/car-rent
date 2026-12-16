@@ -12,6 +12,7 @@ import "react-toastify/dist/ReactToastify.css";
 import PaypalProvider from "@/components/PaypalProvider";
 import Favicon from "../../public/images/icon_car.png";
 import ScropToTop from "@/components/ScrollToTop";
+import CompareBar from "@/components/CompareBar";
 
 const inter = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap" });
 
@@ -81,6 +82,7 @@ export default async function RootLayout({
             <Header dictionary={dictionary} lang={params.lang} />
             <div className="bg-[var(--color-bg-page)]">{children}</div>
             <ScropToTop />
+            <CompareBar dictionary={dictionary.common} lang={params.lang} />
             <Footer dictionary={dictionary.footer} />
             <ToastContainer />
           </ReduxProvider>

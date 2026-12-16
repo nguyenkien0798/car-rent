@@ -134,3 +134,26 @@ export const getFavoriteCars = async (params?: {
   });
   return response.data.data;
 };
+
+export interface CarBookedRange {
+  pickup_date: string;
+  dropoff_date: string;
+}
+
+export interface CarAvailabilityResponse {
+  car_id: number;
+  booked_ranges: CarBookedRange[];
+}
+
+export const getCarAvailability = async (
+  carId: number | string,
+  params?: { from?: string; to?: string },
+): Promise<CarAvailabilityResponse> => {
+  const response = await instance.get(`/v1/cars/${carId}/availability`, {
+    params: {
+      from: params?.from,
+      to: params?.to,
+    },
+  });
+  return response.data.data;
+};

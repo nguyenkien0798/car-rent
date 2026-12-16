@@ -1,4 +1,4 @@
-﻿/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 "use client";
 
@@ -13,6 +13,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import * as Yup from "yup";
 import { getCookie } from "cookies-next";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
 import Notify from "../Notify";
 import { useRouter } from "next/navigation";
 import { Locale } from "@/i18n-config";
@@ -28,6 +30,7 @@ import {
   capturePayment,
   cancelPayment,
 } from "@/services/api/payment";
+import { CarBookedRange, getCarAvailability } from "@/services/api/carService";
 import { PaymentInfo } from "@/types/payment";
 import {
   CreateOrderData,
@@ -60,9 +63,26 @@ export default function Payment({
   const [coupons, setCoupons] = useState<string>("");
   const [isLoadingButtonSubmit, setIsLoadingButtonSubmit] =
     useState<boolean>(false);
+  const [bookedRanges, setBookedRanges] = useState<CarBookedRange[]>([]);
+
+  useEffect(() => {
+    if (!cars_id) return;
+    let cancelled = false;
+    getCarAvailability(cars_id)
+      .then((res) => {
+        if (!cancelled) setBookedRanges(res?.booked_ranges ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setBookedRanges([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [cars_id]);
 
   const accessToken = getCookie("access_token");
   const locale = getCookie("locale");
+  const { user } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
     if (!accessToken) {
@@ -140,6 +160,15 @@ export default function Payment({
   const todayNow = new Date();
 
   useEffect(() => {
+    if (user?.full_name && !watch("customer_name")) {
+      setValue("customer_name", user.full_name, { shouldValidate: true });
+    }
+    if (user?.phone && !watch("phone_number")) {
+      setValue("phone_number", user.phone, { shouldValidate: true });
+    }
+  }, [user, setValue, watch]);
+
+  useEffect(() => {
     if (pickup_location_id) {
       setValue("pickup_location_id", pickup_location_id);
     }
@@ -212,21 +241,42 @@ export default function Payment({
   });
 
   const onSubmit = async (data: PaymentInfo) => {
-    setIsLoadingButtonSubmit(true);
-    const response = await createOrder(buildOrderPayload(data));
-
-    if (response.error_id) {
-      setIsLoadingButtonSubmit(false);
-      Notify({ message: response.message, type: "error" });
+    if (conflictingRange) {
+      Notify({
+        message:
+          params === "vi"
+            ? "Xe đã được đặt trong khoảng thời gian này. Vui lòng chọn ngày khác."
+            : "This car is already booked for the selected dates. Please choose other dates.",
+        type: "error",
+      });
+      return;
     }
 
-    if (response.message === "Success") {
+    setIsLoadingButtonSubmit(true);
+    try {
+      const response = await createOrder(buildOrderPayload(data));
+
+      if (response.error_id) {
+        Notify({ message: response.message, type: "error" });
+        return;
+      }
+
+      if (response.message === "Success") {
+        Notify({
+          message: `${dictionary.payment.ordersSuccessfully}`,
+          type: "success",
+        });
+        router.push(`/${params}/orders`, { scroll: true });
+      }
+    } catch (error: any) {
+      const msg =
+        error?.response?.data?.message ||
+        (params === "vi"
+          ? "Không thể tạo đơn hàng. Vui lòng thử lại."
+          : "Failed to create order. Please try again.");
+      Notify({ message: msg, type: "error" });
+    } finally {
       setIsLoadingButtonSubmit(false);
-      Notify({
-        message: `${dictionary.payment.ordersSuccessfully}`,
-        type: "success",
-      });
-      router.push(`/${params}/orders`, { scroll: true });
     }
   };
 
@@ -258,7 +308,14 @@ export default function Payment({
         Notify({ message: order.message, type: "error" });
       }
     } catch (error: any) {
-      Notify({ message: error.response.data.message, type: "error" });
+      Notify({
+        message:
+          error?.response?.data?.message ||
+          (params === "vi"
+            ? "Không thể tạo đơn hàng. Vui lòng thử lại."
+            : "Failed to create order. Please try again."),
+        type: "error",
+      });
       setIsLoadingButtonSubmit(false);
       throw error;
     }
@@ -294,6 +351,27 @@ export default function Payment({
   const onCancel = async (data: Record<string, unknown>) => {
     await cancelPayment(data.orderID as string, paymentOptions);
   };
+
+  const watchedPickup = watch("pickup_date");
+  const watchedDropoff = watch("dropoff_date");
+  const conflictingRange = bookedRanges.find((range) => {
+    const startA = dayjs(watchedPickup);
+    const endA = dayjs(watchedDropoff || watchedPickup);
+    const startB = dayjs(range.pickup_date);
+    const endB = dayjs(range.dropoff_date);
+    if (
+      !startA.isValid() ||
+      !endA.isValid() ||
+      !startB.isValid() ||
+      !endB.isValid()
+    ) {
+      return false;
+    }
+    return (
+      startA.format("YYYY-MM-DD") <= endB.format("YYYY-MM-DD") &&
+      endA.format("YYYY-MM-DD") >= startB.format("YYYY-MM-DD")
+    );
+  });
 
   const isBillingDone = Boolean(
     watch("customer_name") &&
@@ -374,6 +452,14 @@ export default function Payment({
               pickup_location_id={pickup_location_id}
               dropoff_location_id={dropoff_location_id}
             />
+
+            {conflictingRange && (
+              <div className="mb-6 p-4 rounded-[var(--radius-card)] bg-[#FEF2F2] border border-[#FECACA] text-[13px] font-medium text-[#B91C1C]">
+                {params === "vi"
+                  ? `Xe đã được đặt từ ${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} đến ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}. Vui lòng chọn khoảng ngày khác để tránh trùng lịch.`
+                  : `This car is already booked from ${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} to ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}. Please pick different dates.`}
+              </div>
+            )}
 
             <PaymentMethod
               dictionary={dictionary}

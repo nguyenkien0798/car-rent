@@ -8,6 +8,7 @@ import Manual from "../../public/images/manual.png";
 
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
+import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
 import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import { getDictionary } from "@/get-dictionary";
@@ -20,7 +21,10 @@ import { RootState } from "@/redux/store";
 import { getCookie, setCookie } from "cookies-next";
 import { appendQueryString } from "@/utils/helpers";
 import { addFavoriteCar, removeFavoriteCar } from "@/services/api/carService";
-import { setCarFavoriteStatus } from "@/redux/slice/product";
+import {
+  setCarFavoriteStatus,
+  toggleCompareCar,
+} from "@/redux/slice/product";
 import Notify from "../Notify";
 
 const CardCar = ({
@@ -39,8 +43,29 @@ const CardCar = ({
   const dispatch = useDispatch();
   const [mounted, setMounted] = useState(false);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
-  const { dataPickUpAndDropOff, favoriteCarIds, favoriteIdsLoaded } =
-    useSelector((state: RootState) => state.product);
+  const {
+    dataPickUpAndDropOff,
+    favoriteCarIds,
+    favoriteIdsLoaded,
+    compareCars,
+  } = useSelector((state: RootState) => state.product);
+
+  const isInCompare = mounted && compareCars.some((c) => c.id === list.id);
+
+  const handleToggleCompare = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (!isInCompare && compareCars.length >= 3) {
+      Notify({
+        message:
+          params.lang === "vi"
+            ? "Chỉ có thể so sánh tối đa 3 xe cùng lúc!"
+            : "You can compare up to 3 cars at a time!",
+        type: "warning",
+      });
+      return;
+    }
+    dispatch(toggleCompareCar(list));
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -143,19 +168,36 @@ const CardCar = ({
               {list.type}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleToggleFavorite}
-            disabled={isTogglingFavorite}
-            aria-label="Toggle favorite"
-            className="shrink-0 p-1 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer disabled:opacity-50"
-          >
-            {isFavorite ? (
-              <FavoriteIcon sx={{ color: "#EF4444", fontSize: "22px" }} />
-            ) : (
-              <FavoriteBorderIcon sx={{ color: "#90A3BF", fontSize: "22px" }} />
-            )}
-          </button>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleCompare}
+              aria-label="Compare car"
+              title={params.lang === "vi" ? "So sánh xe" : "Compare car"}
+              className={`p-1 rounded-full transition-colors cursor-pointer ${
+                isInCompare
+                  ? "bg-[#E8F7F8] text-[#139BA4]"
+                  : "text-[#90A3BF] hover:bg-zinc-100 hover:text-[#139BA4]"
+              }`}
+            >
+              <CompareArrowsIcon sx={{ fontSize: "20px" }} />
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleFavorite}
+              disabled={isTogglingFavorite}
+              aria-label="Toggle favorite"
+              className="p-1 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {isFavorite ? (
+                <FavoriteIcon sx={{ color: "#EF4444", fontSize: "22px" }} />
+              ) : (
+                <FavoriteBorderIcon
+                  sx={{ color: "#90A3BF", fontSize: "22px" }}
+                />
+              )}
+            </button>
+          </div>
         </div>
 
         <Link

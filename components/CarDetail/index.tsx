@@ -22,7 +22,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { getCookie } from "cookies-next";
 import dayjs from "dayjs";
 import { appendQueryString } from "@/utils/helpers";
-import { addFavoriteCar, removeFavoriteCar } from "@/services/api/carService";
+import {
+  CarBookedRange,
+  addFavoriteCar,
+  getCarAvailability,
+  removeFavoriteCar,
+} from "@/services/api/carService";
 import {
   saveDataPickUpAndDropOff,
   setCarFavoriteStatus,
@@ -56,6 +61,7 @@ export default function ProductCarDetail({
   );
   const [mounted, setMounted] = useState(false);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
+  const [bookedRanges, setBookedRanges] = useState<CarBookedRange[]>([]);
 
   useEffect(() => {
     setMounted(true);
@@ -81,6 +87,40 @@ export default function ProductCarDetail({
   }, [dataPickUpAndDropOff]);
 
   const carIdNum = productCarDetail?.id ?? Number(car_id);
+
+  useEffect(() => {
+    if (!carIdNum) return;
+    let cancelled = false;
+    getCarAvailability(carIdNum)
+      .then((res) => {
+        if (!cancelled) setBookedRanges(res?.booked_ranges ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setBookedRanges([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [carIdNum]);
+
+  const conflictingRange = bookedRanges.find((range) => {
+    const startA = dayjs(pickupDate);
+    const endA = dayjs(dropoffDate || pickupDate);
+    const startB = dayjs(range.pickup_date);
+    const endB = dayjs(range.dropoff_date);
+    if (
+      !startA.isValid() ||
+      !endA.isValid() ||
+      !startB.isValid() ||
+      !endB.isValid()
+    ) {
+      return false;
+    }
+    return (
+      startA.format("YYYY-MM-DD") <= endB.format("YYYY-MM-DD") &&
+      endA.format("YYYY-MM-DD") >= startB.format("YYYY-MM-DD")
+    );
+  });
   const isFavorite = mounted
     ? favoriteIdsLoaded
       ? favoriteCarIds.includes(carIdNum)
@@ -139,6 +179,16 @@ export default function ProductCarDetail({
   }, [productCarDetail]);
 
   const redirectPayment = () => {
+    if (conflictingRange) {
+      Notify({
+        message: isVi
+          ? `Xe đã được đặt từ ${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} đến ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}. Vui lòng chọn ngày khác.`
+          : `This car is already booked from ${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} to ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}. Please choose other dates.`,
+        type: "error",
+      });
+      return;
+    }
+
     const parsedPickup = pickupDate ? dayjs(pickupDate) : dayjs();
     const parsedDropoff = dropoffDate ? dayjs(dropoffDate) : parsedPickup;
 
@@ -176,6 +226,20 @@ export default function ProductCarDetail({
           100,
       )
     : 0;
+
+  const dailyRate = hasSale
+    ? productCarDetail.sale_price
+    : (productCarDetail?.price ?? 0);
+
+  const rentalDays = (() => {
+    const start = dayjs(pickupDate);
+    const end = dayjs(dropoffDate);
+    if (!start.isValid() || !end.isValid()) return 1;
+    const diff = end.diff(start, "day");
+    return diff > 0 ? diff : 1;
+  })();
+
+  const estimatedTotal = dailyRate * rentalDays;
 
   const specs = [
     {
@@ -505,10 +569,59 @@ export default function ProductCarDetail({
             </div>
           </div>
 
+          {/* Booked Dates & Conflict Notice */}
+          {bookedRanges.length > 0 && (
+            <div className="mt-4 p-3 rounded-[var(--radius-inner)] bg-[#FFF8F3] border border-[#FADAC1]">
+              <p className="text-[12px] font-semibold text-[#C85312] mb-1.5">
+                {isVi ? "Lịch xe đã được đặt:" : "Unavailable dates:"}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {bookedRanges.slice(0, 6).map((r, idx) => (
+                  <span
+                    key={`${r.pickup_date}-${r.dropoff_date}-${idx}`}
+                    className="inline-block px-2 py-0.5 rounded-full bg-white border border-[#FADAC1] text-[11px] font-medium text-[#9A3412]"
+                  >
+                    {dayjs(r.pickup_date).format("DD/MM")} –{" "}
+                    {dayjs(r.dropoff_date).format("DD/MM/YYYY")}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {conflictingRange && (
+            <div className="mt-3 p-3 rounded-[var(--radius-inner)] bg-[#FEF2F2] border border-[#FECACA] text-[12px] font-medium text-[#B91C1C]">
+              {isVi
+                ? `Khoảng ngày bạn chọn bị trùng với lịch đã đặt (${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} – ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}). Vui lòng chọn ngày khác.`
+                : `Selected dates overlap with an existing booking (${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} – ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}). Please pick different dates.`}
+            </div>
+          )}
+
+          {/* Live Estimated Total */}
+          <div className="mt-4 p-3.5 rounded-[var(--radius-inner)] bg-[#FAF8F5] border border-[#F3EAE2] space-y-1.5">
+            <div className="flex items-center justify-between text-[13px] text-[#596780]">
+              <span>
+                ${dailyRate} &times; {rentalDays} {dictionary.day}
+              </span>
+              <span className="font-semibold text-[#2B2D33]">
+                ${estimatedTotal}
+              </span>
+            </div>
+            <div className="pt-1.5 border-t border-[#EFE3D7] flex items-center justify-between">
+              <span className="text-[13px] font-bold text-[#2B2D33]">
+                {isVi ? "Tạm tính" : "Estimated Total"}
+              </span>
+              <span className="text-[18px] font-extrabold text-[#EA6A1F]">
+                ${estimatedTotal}
+              </span>
+            </div>
+          </div>
+
           <button
             type="button"
+            disabled={Boolean(conflictingRange)}
             onClick={redirectPayment}
-            className="mt-5 w-full h-[42px] inline-flex items-center justify-center gap-2 text-[length:var(--font-size-btn)] text-white font-semibold bg-[#EA6A1F] hover:bg-[#D45A14] rounded-[var(--radius-btn)] shadow-sm transition-colors cursor-pointer"
+            className="mt-4 w-full h-[42px] inline-flex items-center justify-center gap-2 text-[length:var(--font-size-btn)] text-white font-semibold bg-[#EA6A1F] hover:bg-[#D45A14] disabled:opacity-50 disabled:cursor-not-allowed rounded-[var(--radius-btn)] shadow-sm transition-colors cursor-pointer"
           >
             <span>{isVi ? "Tiếp tục đặt xe" : dictionary.rentalNow}</span>
             <ArrowForwardIcon sx={{ fontSize: "16px" }} />
