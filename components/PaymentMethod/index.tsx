@@ -1,10 +1,11 @@
-﻿import React from "react";
+import React from "react";
 import Radio from "@mui/joy/Radio";
 import RadioGroup from "@mui/joy/RadioGroup";
 import { getDictionary } from "@/get-dictionary";
 import PaypalImage from "../../public/images/PayPal.png";
 import CODImage from "../../public/images/cod.png";
 import Image from "next/image";
+import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 
 const styleRadioButton = {
   "& .MuiRadio-label": {
@@ -91,6 +92,23 @@ export default function PaymentMethod({
                 />
               </div>
               <Image src={CODImage} alt="" className="w-[56px] h-[52px]" />
+            </div>
+
+            <div className="mt-[24px] px-[32px] py-[16px] flex items-center justify-between bg-[#F6F7F9] rounded-[var(--radius-inner)]">
+              <Radio
+                checkedIcon={
+                  <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
+                    <div className="w-2 h-2 bg-[var(--color-primary)] rounded-[50%]"></div>
+                  </div>
+                }
+                sx={styleRadioButton}
+                value={3}
+                label="VietQR (Chuyển khoản ngân hàng / Bank Transfer)"
+                variant="soft"
+              />
+              <div className="w-11 h-11 rounded-xl bg-[#FFF3EB] border border-[#FADAC1] flex items-center justify-center shrink-0">
+                <QrCode2OutlinedIcon sx={{ fontSize: "24px", color: "#EA6A1F" }} />
+              </div>
             </div>
           </RadioGroup>
         </div>

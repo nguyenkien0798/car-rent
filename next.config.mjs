@@ -16,6 +16,11 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'img.vietqr.io',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
         hostname: 'car-rent-api-bi34.onrender.com',
         pathname: '/**',
       },

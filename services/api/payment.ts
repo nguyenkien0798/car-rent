@@ -1,4 +1,5 @@
 import { Params, BodyParamsSummary } from "@/types/common";
+import { AddonItem, VietQrPaymentData } from "@/types/payment";
 import { get, post, instance } from "../axios";
 import { customFetch } from "../http";
 import { serialize } from "@/utils/helpers";
@@ -27,6 +28,19 @@ export const cancelOrderById = async (
   const response = await instance.patch(`/v1/orders/${orderId}/cancel`);
   return response.data.data;
 };
+export const getAddons = async (): Promise<AddonItem[]> => {
+  const response = await instance.get("/v1/addons");
+  const data = response.data?.data;
+  return Array.isArray(data) ? data : (data?.items ?? []);
+};
+
+export const getOrderVietQr = async (
+  orderId: string | number,
+): Promise<VietQrPaymentData> => {
+  const response = await instance.get(`/v1/orders/${orderId}/vietqr`);
+  return response.data.data;
+};
+
 export type CreateOrderPayload = {
   customer_name: string;
   phone_number: string;
@@ -34,6 +48,7 @@ export type CreateOrderPayload = {
   city: string;
   coupon_code?: string;
   payment_method_id: number;
+  addon_ids?: number[];
   items: {
     id: string;
     price: number;

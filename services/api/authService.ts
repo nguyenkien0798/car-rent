@@ -100,6 +100,9 @@ export const refreshToken = async (): Promise<string | null> => {
     if (newRefreshToken) {
       setCookie("refresh_token", newRefreshToken, { path: "/" });
     }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("auth:token-refreshed"));
+    }
     return newAccessToken;
   } catch {
     return null;
@@ -152,4 +155,15 @@ export const resetPassword = async (
 ): Promise<{ message: string }> => {
   const response = await httpRequest.post("/v1/auth/reset-password", payload);
   return response.data;
+};
+
+export const submitKyc = async (
+  licenseNumber: string,
+  file: File,
+): Promise<User> => {
+  const formData = new FormData();
+  formData.append("license_number", licenseNumber.trim());
+  formData.append("file", file);
+  const response = await instance.post("/v1/auth/kyc", formData);
+  return response.data.data;
 };

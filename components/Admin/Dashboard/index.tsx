@@ -6,6 +6,8 @@ import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
+import { downloadCsv } from "@/utils/csv";
 import { useSelector } from "react-redux";
 import { Locale } from "@/i18n-config";
 import { RootState } from "@/redux/store";
@@ -150,6 +152,21 @@ export default function AdminDashboard({ lang }: { lang: Locale }) {
     },
   ];
 
+  const handleExportRevenueCsv = () => {
+    if (!monthly.length) return;
+    downloadCsv(
+      `rentgo-revenue-${year}.csv`,
+      isVi
+        ? ["Tháng", "Số đơn thanh toán", "Doanh thu ($)"]
+        : ["Month", "Paid Orders", "Revenue ($)"],
+      monthly.map((m) => [
+        isVi ? `Tháng ${m.month}/${year}` : `Month ${m.month}/${year}`,
+        m.orders,
+        m.revenue,
+      ]),
+    );
+  };
+
   return (
     <AdminShell lang={lang} active="dashboard">
       {/* Header + Year Filter */}
@@ -166,6 +183,15 @@ export default function AdminDashboard({ lang }: { lang: Locale }) {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={loading || !monthly.length}
+            onClick={handleExportRevenueCsv}
+            className="h-[38px] px-3.5 inline-flex items-center gap-1.5 rounded-[var(--radius-input)] bg-[#E8F7F8] hover:bg-[#139BA4] text-[#0E7C84] hover:text-white disabled:opacity-50 text-[13px] font-semibold transition-colors cursor-pointer"
+          >
+            <DownloadOutlinedIcon sx={{ fontSize: "17px" }} />
+            <span>{isVi ? "Xuất CSV" : "Export CSV"}</span>
+          </button>
           <span className="text-[13px] font-medium text-[#596780]">
             {isVi ? "Năm:" : "Year:"}
           </span>

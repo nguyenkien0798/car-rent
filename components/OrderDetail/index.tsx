@@ -12,6 +12,8 @@ import { useDispatch, useSelector } from "react-redux";
 import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
+import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
+import Link from "next/link";
 import {
   Button,
   CircularProgress,
@@ -21,12 +23,14 @@ import {
   DialogTitle,
   Skeleton,
 } from "@mui/material";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import NoData from "../../public/images/no-data.png";
 import BrandLogo from "../common/BrandLogo";
 import StatusOrder from "../StatusOrder";
 import Notify from "../Notify";
-import { cancelOrderById } from "@/services/api/payment";
+import { cancelOrderById, getOrderVietQr } from "@/services/api/payment";
+import { VietQrPaymentData } from "@/types/payment";
+import VietQrCard from "../VietQrCard";
 
 function OrderDetailSkeleton() {
   return (
@@ -130,21 +134,55 @@ export default function OrderDetail({
 }) {
   const dispatch = useDispatch();
   const router = useRouter();
+  const routeParams = useParams<{ lang?: string }>();
+  const lang = routeParams?.lang === "en" ? "en" : "vi";
+  const isVi = lang === "vi";
   const { orderDetail, isLoadingOrderDetail } = useSelector(
     (state: RootState) => state.payment,
   );
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [vietQrData, setVietQrData] = useState<VietQrPaymentData | null>(null);
 
   useEffect(() => {
     dispatch(getOrderDetail(order_id));
     setIsInitialLoading(false);
 
+    const handleRealtimeRefresh = () => {
+      dispatch(getOrderDetail(order_id));
+    };
+    window.addEventListener("order:refresh", handleRealtimeRefresh);
+
     return () => {
+      window.removeEventListener("order:refresh", handleRealtimeRefresh);
       dispatch(resetOrderDetail());
     };
   }, [order_id, dispatch]);
+
+  const isVietQrPending =
+    Boolean(orderDetail) &&
+    orderDetail?.status === "pending" &&
+    (orderDetail?.payment_method_id === 3 ||
+      orderDetail?.payment_method_name?.toLowerCase().includes("vietqr"));
+
+  useEffect(() => {
+    if (!isVietQrPending || !orderDetail?.id) {
+      setVietQrData(null);
+      return;
+    }
+    let cancelled = false;
+    getOrderVietQr(orderDetail.id)
+      .then((res) => {
+        if (!cancelled) setVietQrData(res);
+      })
+      .catch(() => {
+        if (!cancelled) setVietQrData(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isVietQrPending, orderDetail?.id]);
 
   const isLoading = isInitialLoading || isLoadingOrderDetail;
   const canCancel =
@@ -275,6 +313,13 @@ export default function OrderDetail({
                     <p className="mt-1 app-text font-bold text-[#EA6A1F]">
                       ${item.sale_price ? item.sale_price : item.price}
                     </p>
+                    <Link
+                      href={`/${lang}/cars/${item.id}`}
+                      className="no-print mt-2 inline-flex items-center gap-1 w-fit px-3 py-1 rounded-full bg-[#E8F7F8] hover:bg-[#139BA4] text-[#0E7C84] hover:text-white text-[12px] font-semibold transition-colors"
+                    >
+                      <ReplayOutlinedIcon sx={{ fontSize: "14px" }} />
+                      <span>{isVi ? "Thuê lại xe này" : "Rent again"}</span>
+                    </Link>
                   </div>
                 </div>
 
@@ -402,6 +447,30 @@ export default function OrderDetail({
                   ${orderDetail?.subtotal}
                 </p>
               </div>
+              {((orderDetail?.addons?.length ?? 0) > 0 ||
+                (orderDetail?.addons_total ?? 0) > 0) && (
+                <div className="py-2 px-3 rounded-[var(--radius-inner)] bg-[#FAF8F5] border border-[#F3EAE2] space-y-1">
+                  <div className="flex justify-between gap-4">
+                    <p className="app-text-sm font-semibold text-[#2B2D33]">
+                      {isVi
+                        ? "Phụ kiện & Bảo hiểm đi kèm:"
+                        : "Add-ons & Insurance:"}
+                    </p>
+                    <p className="app-text-sm font-bold text-[#EA6A1F]">
+                      +${orderDetail?.addons_total ?? 0}
+                    </p>
+                  </div>
+                  {(orderDetail?.addons ?? []).map((addon) => (
+                    <div
+                      key={addon.id}
+                      className="flex justify-between gap-4 text-[12px] text-[#596780]"
+                    >
+                      <span>{addon.name}</span>
+                      <span>${addon.total ?? addon.price_per_day}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="flex justify-between gap-4">
                 <p className="app-text font-medium text-[#6B7280]">
                   {dictionary.orders.tax}:
@@ -428,6 +497,8 @@ export default function OrderDetail({
               </div>
             </div>
           </div>
+
+          {vietQrData && <VietQrCard data={vietQrData} isVi={isVi} />}
 
           {/* Bottom Actions (hidden when printing) */}
           <div className="no-print mt-8 mb-2 flex flex-wrap justify-center gap-3">

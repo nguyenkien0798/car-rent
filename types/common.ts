@@ -22,6 +22,7 @@ export interface ParamsOrderSummary {
 }
 
 export interface BodyParamsSummary {
-  items: ParamsOrderSummary[]
+  items: ParamsOrderSummary[];
   coupon_code?: string;
+  addon_ids?: number[];
 }

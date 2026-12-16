@@ -83,7 +83,7 @@ export default async function RootLayout({
             <div className="bg-[var(--color-bg-page)]">{children}</div>
             <ScropToTop />
             <CompareBar dictionary={dictionary.common} lang={params.lang} />
-            <Footer dictionary={dictionary.footer} />
+            <Footer dictionary={dictionary.footer} lang={params.lang} />
             <ToastContainer />
           </ReduxProvider>
         </PaypalProvider>

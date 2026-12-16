@@ -5,6 +5,8 @@ import Link from "next/link";
 import { CircularProgress, Pagination } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
+import { downloadCsv } from "@/utils/csv";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
 import { Locale } from "@/i18n-config";
@@ -124,6 +126,44 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
     { value: "cancelled", label: statusLabels.cancelled },
   ];
 
+  const handleExportOrdersCsv = () => {
+    if (!orders.length) return;
+    downloadCsv(
+      `rentgo-orders-page-${page}.csv`,
+      isVi
+        ? [
+            "Mã đơn",
+            "Ngày tạo",
+            "Khách hàng",
+            "SĐT",
+            "Xe thuê",
+            "Trạng thái",
+            "Giảm giá ($)",
+            "Tổng tiền ($)",
+          ]
+        : [
+            "Code",
+            "Created At",
+            "Customer",
+            "Phone",
+            "Cars",
+            "Status",
+            "Discount ($)",
+            "Total ($)",
+          ],
+      orders.map((o) => [
+        o.code,
+        dayjs(o.created_at).format("DD/MM/YYYY HH:mm"),
+        o.customer_name,
+        o.phone_number,
+        (o.items ?? []).map((i) => i.car_name).join(" | "),
+        statusLabels[o.status] || o.status,
+        o.coupon_discount ?? 0,
+        o.total ?? 0,
+      ]),
+    );
+  };
+
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -173,6 +213,15 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
               className="h-[38px] px-4 rounded-[var(--radius-input)] bg-[#EA6A1F] hover:bg-[#D45A14] text-white text-[13px] font-semibold transition-colors shrink-0"
             >
               {isVi ? "Tìm" : "Search"}
+            </button>
+            <button
+              type="button"
+              disabled={loading || !orders.length}
+              onClick={handleExportOrdersCsv}
+              className="h-[38px] px-3.5 inline-flex items-center gap-1.5 rounded-[var(--radius-input)] bg-[#E8F7F8] hover:bg-[#139BA4] text-[#0E7C84] hover:text-white disabled:opacity-50 text-[13px] font-semibold transition-colors shrink-0 cursor-pointer"
+            >
+              <DownloadOutlinedIcon sx={{ fontSize: "17px" }} />
+              <span>{isVi ? "Xuất CSV" : "Export CSV"}</span>
             </button>
           </form>
         </div>

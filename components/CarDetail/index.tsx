@@ -7,6 +7,7 @@ import { CarDetail } from "@/types/product";
 import { IconButton, Rating } from "@mui/material";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
@@ -127,6 +128,33 @@ export default function ProductCarDetail({
       : Boolean(productCarDetail?.is_favorite) ||
         favoriteCarIds.includes(carIdNum)
     : Boolean(productCarDetail?.is_favorite);
+
+  const handleShareCar = async () => {
+    if (typeof window === "undefined") return;
+    const shareUrl = window.location.href;
+    const shareTitle = `${productCarDetail?.name || "RentGo"} | RentGo`;
+    const shareText = isVi
+      ? `Xem xe ${productCarDetail?.name || ""} cho thuê trên RentGo`
+      : `Check out ${productCarDetail?.name || ""} for rent on RentGo`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      Notify({
+        message: isVi ? "Đã sao chép liên kết xe!" : "Car link copied!",
+        type: "success",
+      });
+    } catch {
+      // User cancelled native share sheet or clipboard unavailable
+    }
+  };
 
   const handleToggleFavorite = async () => {
     if (isTogglingFavorite || !carIdNum) return;
@@ -425,25 +453,39 @@ export default function ProductCarDetail({
               </div>
             </div>
 
-            <IconButton
-              onClick={handleToggleFavorite}
-              disabled={isTogglingFavorite}
-              aria-label="Toggle favorite"
-              sx={{
-                border: "1px solid var(--color-border-accent)",
-                width: "42px",
-                height: "42px",
-                flexShrink: 0,
-              }}
-            >
-              {isFavorite ? (
-                <FavoriteIcon sx={{ color: "#EF4444", fontSize: "20px" }} />
-              ) : (
-                <FavoriteBorderIcon
-                  sx={{ color: "#90A3BF", fontSize: "20px" }}
-                />
-              )}
-            </IconButton>
+            <div className="flex items-center gap-2 shrink-0">
+              <IconButton
+                onClick={handleShareCar}
+                aria-label={isVi ? "Chia sẻ xe" : "Share car"}
+                title={isVi ? "Chia sẻ xe" : "Share car"}
+                sx={{
+                  border: "1px solid var(--color-border-accent)",
+                  width: "42px",
+                  height: "42px",
+                }}
+              >
+                <ShareOutlinedIcon sx={{ color: "#139BA4", fontSize: "20px" }} />
+              </IconButton>
+
+              <IconButton
+                onClick={handleToggleFavorite}
+                disabled={isTogglingFavorite}
+                aria-label="Toggle favorite"
+                sx={{
+                  border: "1px solid var(--color-border-accent)",
+                  width: "42px",
+                  height: "42px",
+                }}
+              >
+                {isFavorite ? (
+                  <FavoriteIcon sx={{ color: "#EF4444", fontSize: "20px" }} />
+                ) : (
+                  <FavoriteBorderIcon
+                    sx={{ color: "#90A3BF", fontSize: "20px" }}
+                  />
+                )}
+              </IconButton>
+            </div>
           </div>
 
           {/* Highlight Price */}

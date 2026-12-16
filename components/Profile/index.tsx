@@ -6,12 +6,16 @@ import { CircularProgress, Skeleton } from "@mui/material";
 import CameraAltOutlinedIcon from "@mui/icons-material/CameraAltOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import { useParams } from "next/navigation";
 import { getDictionary } from "@/get-dictionary";
 import { RootState } from "@/redux/store";
 import { getCurrentUserSuccess } from "@/redux/slice/auth";
 import {
   changePassword,
   getMe,
+  submitKyc,
   updateProfile,
   uploadAvatar,
 } from "@/services/api/authService";
@@ -24,13 +28,21 @@ export default function Profile({
   dictionary: Awaited<ReturnType<typeof getDictionary>>["profile"];
 }) {
   const dispatch = useDispatch();
+  const routeParams = useParams<{ lang?: string }>();
+  const isVi = routeParams?.lang !== "en";
   const { user, isLoadingUser } = useSelector((state: RootState) => state.auth);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const kycFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [fullName, setFullName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
   const [isSavingProfile, setIsSavingProfile] = useState<boolean>(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
+
+  const [licenseNumber, setLicenseNumber] = useState<string>("");
+  const [kycFile, setKycFile] = useState<File | null>(null);
+  const [kycPreviewUrl, setKycPreviewUrl] = useState<string>("");
+  const [isSubmittingKyc, setIsSubmittingKyc] = useState<boolean>(false);
 
   const [currentPassword, setCurrentPassword] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
@@ -42,6 +54,7 @@ export default function Profile({
     if (user) {
       setFullName(user.full_name || "");
       setPhone(user.phone || "");
+      setLicenseNumber(user.license_number || "");
     } else if (!isLoadingUser) {
       getMe()
         .then((me) => {
@@ -98,6 +111,84 @@ export default function Profile({
       setIsSavingProfile(false);
     }
   };
+
+  const handleKycFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setKycFile(file);
+    setKycPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleSubmitKyc = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!licenseNumber.trim()) {
+      Notify({
+        message: isVi
+          ? "Vui lòng nhập số GPLX / CCCD"
+          : "Please enter your license number",
+        type: "warning",
+      });
+      return;
+    }
+    if (!kycFile) {
+      Notify({
+        message: isVi
+          ? "Vui lòng chọn ảnh chụp GPLX / CCCD"
+          : "Please select a photo of your license/ID",
+        type: "warning",
+      });
+      return;
+    }
+
+    setIsSubmittingKyc(true);
+    try {
+      const updatedUser = await submitKyc(licenseNumber, kycFile);
+      if (updatedUser) {
+        dispatch(getCurrentUserSuccess(updatedUser));
+      }
+      setKycFile(null);
+      setKycPreviewUrl("");
+      if (kycFileInputRef.current) kycFileInputRef.current.value = "";
+      Notify({
+        message: isVi
+          ? "Đã gửi hồ sơ xác minh GPLX thành công! Vui lòng chờ Admin duyệt."
+          : "KYC submitted successfully! Waiting for admin approval.",
+        type: "success",
+      });
+    } catch (error: unknown) {
+      const apiMsg = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      Notify({
+        message:
+          apiMsg ||
+          (isVi ? "Gửi hồ sơ KYC thất bại" : "Failed to submit KYC"),
+        type: "error",
+      });
+    } finally {
+      setIsSubmittingKyc(false);
+    }
+  };
+
+  const kycStatus = user?.kyc_status || "none";
+  const kycBadgeMap = {
+    none: {
+      label: isVi ? "Chưa xác minh" : "Not Verified",
+      cls: "bg-zinc-100 text-[#596780] border-zinc-200",
+    },
+    pending: {
+      label: isVi ? "Đang chờ duyệt" : "Pending Review",
+      cls: "bg-[#FFF3EB] text-[#C85312] border-[#FED7AA]",
+    },
+    approved: {
+      label: isVi ? "Đã xác minh" : "Verified",
+      cls: "bg-[#E8F7F8] text-[#0E7C84] border-[#A7F3D0]",
+    },
+    rejected: {
+      label: isVi ? "Bị từ chối" : "Rejected",
+      cls: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
+    },
+  } as const;
+  const currentKycBadge = kycBadgeMap[kycStatus] ?? kycBadgeMap.none;
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -348,6 +439,124 @@ export default function Profile({
             </button>
           </div>
         </form>
+      </div>
+
+      {/* KYC Verification Card */}
+      <div className="app-card p-6 sm:p-8 border border-[#F3E5D8] shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-2">
+            <BadgeOutlinedIcon sx={{ color: "#139BA4", fontSize: "22px" }} />
+            <h2 className="text-[18px] font-bold text-[#2B2D33]">
+              {isVi
+                ? "Xác minh GPLX / CCCD (KYC)"
+                : "Driver's License / ID Verification (KYC)"}
+            </h2>
+          </div>
+
+          <span
+            className={`px-3 py-1 rounded-full text-[12px] font-bold border ${currentKycBadge.cls}`}
+          >
+            {currentKycBadge.label}
+          </span>
+        </div>
+
+        {kycStatus === "rejected" && user?.kyc_note && (
+          <div className="mb-4 p-3.5 rounded-[var(--radius-inner)] bg-[#FEF2F2] border border-[#FECACA] text-[13px] text-[#B91C1C]">
+            <span className="font-bold">
+              {isVi ? "Lý do từ chối: " : "Rejection reason: "}
+            </span>
+            {user.kyc_note}
+          </div>
+        )}
+
+        {kycStatus === "approved" && (
+          <div className="mb-4 p-3.5 rounded-[var(--radius-inner)] bg-[#E8F7F8] border border-[#A7F3D0] text-[13px] text-[#0E7C84]">
+            {isVi
+              ? "Tài khoản của bạn đã được xác minh GPLX thành công. Bạn có thể thuê xe tự lái nhanh chóng."
+              : "Your driver's license has been verified. You're ready for seamless self-drive rentals."}
+          </div>
+        )}
+
+        {(kycPreviewUrl || user?.license_image_url) && (
+          <div className="mb-5">
+            <p className="text-[12px] font-semibold text-[#6B7280] mb-2">
+              {isVi ? "Ảnh GPLX / CCCD hiện tại:" : "Current License / ID Photo:"}
+            </p>
+            <img
+              src={kycPreviewUrl || user?.license_image_url || ""}
+              alt="License preview"
+              className="w-full max-w-[320px] h-[180px] object-cover rounded-[var(--radius-inner)] border border-[#F3E5D8] bg-[#FAF8F5]"
+            />
+          </div>
+        )}
+
+        {kycStatus !== "approved" && (
+          <form onSubmit={handleSubmitKyc} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[13px] font-semibold text-[#596780] mb-1.5">
+                  {isVi ? "Số GPLX / CCCD *" : "License / ID Number *"}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={licenseNumber}
+                  onChange={(e) => setLicenseNumber(e.target.value)}
+                  placeholder={isVi ? "VD: 790123456789" : "e.g. 790123456789"}
+                  className="w-full h-[42px] px-3.5 text-[14px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[13px] font-semibold text-[#596780] mb-1.5">
+                  {isVi ? "Ảnh chụp GPLX / CCCD *" : "Upload License Photo *"}
+                </label>
+                <input
+                  ref={kycFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleKycFileChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => kycFileInputRef.current?.click()}
+                  className="w-full h-[42px] px-4 inline-flex items-center justify-center gap-2 rounded-[var(--radius-input)] bg-[#FAF8F5] hover:bg-[#FFF3EB] border border-dashed border-[#EA6A1F] text-[13px] font-semibold text-[#EA6A1F] transition-colors cursor-pointer"
+                >
+                  <CloudUploadOutlinedIcon sx={{ fontSize: "18px" }} />
+                  <span className="truncate">
+                    {kycFile
+                      ? kycFile.name
+                      : isVi
+                        ? "Chọn ảnh GPLX / CCCD"
+                        : "Choose License Photo"}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={isSubmittingKyc}
+                className="app-btn-primary px-6 gap-2 cursor-pointer disabled:opacity-60"
+              >
+                {isSubmittingKyc && (
+                  <CircularProgress size={16} color="inherit" />
+                )}
+                <span>
+                  {kycStatus === "pending"
+                    ? isVi
+                      ? "Cập nhật hồ sơ KYC"
+                      : "Update KYC"
+                    : isVi
+                      ? "Gửi xác minh KYC"
+                      : "Submit KYC"}
+                </span>
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

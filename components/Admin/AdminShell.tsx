@@ -8,11 +8,21 @@ import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
+import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
+import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import { Locale } from "@/i18n-config";
 import { RootState } from "@/redux/store";
 
-export type AdminSection = "dashboard" | "cars" | "orders" | "coupons";
+export type AdminSection =
+  | "dashboard"
+  | "cars"
+  | "orders"
+  | "coupons"
+  | "users"
+  | "reviews"
+  | "kyc";
 
 interface AdminShellProps {
   lang: Locale;
@@ -85,6 +95,24 @@ export default function AdminShell({
       href: `/${lang}/admin/coupons`,
       label: isVi ? "Mã giảm giá" : "Coupons",
       icon: <LocalOfferOutlinedIcon sx={{ fontSize: "19px" }} />,
+    },
+    {
+      key: "users",
+      href: `/${lang}/admin/users`,
+      label: isVi ? "Người dùng" : "Users",
+      icon: <PeopleAltOutlinedIcon sx={{ fontSize: "19px" }} />,
+    },
+    {
+      key: "reviews",
+      href: `/${lang}/admin/reviews`,
+      label: isVi ? "Đánh giá" : "Reviews",
+      icon: <RateReviewOutlinedIcon sx={{ fontSize: "19px" }} />,
+    },
+    {
+      key: "kyc",
+      href: `/${lang}/admin/kyc`,
+      label: isVi ? "Duyệt KYC" : "KYC Review",
+      icon: <VerifiedUserOutlinedIcon sx={{ fontSize: "19px" }} />,
     },
   ];
 

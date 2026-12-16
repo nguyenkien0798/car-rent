@@ -1,4 +1,4 @@
-﻿/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -39,6 +39,7 @@ export default function RentalSummary({
   dictionary,
   cars_id,
   watch,
+  addonIds = [],
   handleChangeCarPrice,
   handleChangeTotalPrice,
   handleChangeSubtotal,
@@ -48,6 +49,7 @@ export default function RentalSummary({
   dictionary: Awaited<ReturnType<typeof getDictionary>>;
   cars_id: string;
   watch: any;
+  addonIds?: number[];
   handleChangeCarPrice: (value: number) => void;
   handleChangeSubtotal: (value: number) => void;
   handleChangeTotalPrice: (value: number) => void;
@@ -84,6 +86,8 @@ export default function RentalSummary({
     }
   }, [promoCode]);
 
+  const addonIdsKey = addonIds.join(",");
+
   useEffect(() => {
     if (accessToken) {
       dispatch(
@@ -99,10 +103,12 @@ export default function RentalSummary({
                 : dayjs(today).format("MM/DD/YYYY"),
             },
           ],
+          ...(promoCode ? { coupon_code: promoCode } : {}),
+          ...(addonIds.length > 0 ? { addon_ids: addonIds } : {}),
         }),
       );
     }
-  }, [watch("pickup_date"), watch("dropoff_date")]);
+  }, [watch("pickup_date"), watch("dropoff_date"), addonIdsKey]);
 
   const handleSubmitCoupons = async () => {
     const dataSummary = await customFetch<{ message: string }>(
@@ -120,6 +126,7 @@ export default function RentalSummary({
             },
           ],
           coupon_code: valueCoupons,
+          ...(addonIds.length > 0 ? { addon_ids: addonIds } : {}),
         },
       },
     );
@@ -136,6 +143,7 @@ export default function RentalSummary({
             },
           ],
           coupon_code: valueCoupons,
+          ...(addonIds.length > 0 ? { addon_ids: addonIds } : {}),
         }),
       );
       Notify({ message: dictionary.payment.messageCoupon, type: "success" });
@@ -200,6 +208,31 @@ export default function RentalSummary({
             ${ordersSummary?.subtotal}
           </p>
         </div>
+
+        {(ordersSummary?.addons_total ?? 0) > 0 && (
+          <div className="mt-4 p-3 rounded-[var(--radius-inner)] bg-[#FAF8F5] border border-[#F3EAE2] space-y-1.5">
+            <div className="flex justify-between text-[13px] font-semibold text-[#2B2D33]">
+              <span>
+                {locale === "en" ? "Add-ons & Insurance" : "Phụ kiện & Bảo hiểm"}
+              </span>
+              <span className="text-[#EA6A1F]">
+                +${ordersSummary?.addons_total}
+              </span>
+            </div>
+            {(ordersSummary?.addons ?? []).map((addon) => (
+              <div
+                key={addon.id}
+                className="flex justify-between text-[12px] text-[#596780]"
+              >
+                <span>{addon.name}</span>
+                <span>
+                  ${addon.total ?? addon.price_per_day}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="mt-[24px] flex justify-between">
           <p className="xs:text-[12px] sm:text-[16px] text-[#90A3BF] font-medium xs:leading-[15px] sm:leading-[24px]">
             {dictionary.payment.tax}

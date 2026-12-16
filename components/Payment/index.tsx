@@ -29,9 +29,10 @@ import {
   createOrder,
   capturePayment,
   cancelPayment,
+  getAddons,
 } from "@/services/api/payment";
 import { CarBookedRange, getCarAvailability } from "@/services/api/carService";
-import { PaymentInfo } from "@/types/payment";
+import { AddonItem, PaymentInfo } from "@/types/payment";
 import {
   CreateOrderData,
   OnApproveData,
@@ -64,6 +65,28 @@ export default function Payment({
   const [isLoadingButtonSubmit, setIsLoadingButtonSubmit] =
     useState<boolean>(false);
   const [bookedRanges, setBookedRanges] = useState<CarBookedRange[]>([]);
+  const [addons, setAddons] = useState<AddonItem[]>([]);
+  const [selectedAddonIds, setSelectedAddonIds] = useState<number[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getAddons()
+      .then((list) => {
+        if (!cancelled) setAddons(list ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setAddons([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const toggleAddon = (id: number) => {
+    setSelectedAddonIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
 
   useEffect(() => {
     if (!cars_id) return;
@@ -227,6 +250,7 @@ export default function Payment({
     city: form.city,
     coupon_code: coupons ? coupons : "",
     payment_method_id: paymentMethod,
+    ...(selectedAddonIds.length > 0 ? { addon_ids: selectedAddonIds } : {}),
     items: [
       {
         id: cars_id,
@@ -266,7 +290,12 @@ export default function Payment({
           message: `${dictionary.payment.ordersSuccessfully}`,
           type: "success",
         });
-        router.push(`/${params}/orders`, { scroll: true });
+        const createdOrderId = response.data?.id ?? response.data?.order_id;
+        if (paymentMethod === 3 && createdOrderId) {
+          router.push(`/${params}/orders/${createdOrderId}`, { scroll: true });
+        } else {
+          router.push(`/${params}/orders`, { scroll: true });
+        }
       }
     } catch (error: any) {
       const msg =
@@ -461,6 +490,62 @@ export default function Payment({
               </div>
             )}
 
+            {addons.length > 0 && (
+              <div className="mt-[32px] w-full h-fit bg-white rounded-[var(--radius-card)] border border-[#F3E5D8]/60">
+                <div className="xs:p-4 sm:p-6">
+                  <p className="xs:text-[16px] sm:text-[20px] text-[#1A202C] font-bold">
+                    {params === "vi"
+                      ? "Phụ kiện & Bảo hiểm thuê kèm"
+                      : "Add-ons & Protection"}
+                  </p>
+                  <p className="mt-1 xs:text-[12px] sm:text-[14px] text-[#90A3BF] font-medium">
+                    {params === "vi"
+                      ? "Chọn thêm tiện ích cho chuyến đi an toàn và thoải mái hơn"
+                      : "Optional extras calculated per rental day"}
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {addons.map((addon) => {
+                      const checked = selectedAddonIds.includes(addon.id);
+                      return (
+                        <label
+                          key={addon.id}
+                          className={`flex items-start gap-3 p-3.5 rounded-[var(--radius-inner)] border cursor-pointer transition-colors ${
+                            checked
+                              ? "bg-[#FFF7F0] border-[#EA6A1F]"
+                              : "bg-[#FAF8F5] border-[#F3EAE2] hover:border-[#EA6A1F]/60"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleAddon(addon.id)}
+                            className="mt-1 accent-[#EA6A1F] w-4 h-4 shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[14px] font-bold text-[#2B2D33]">
+                                {addon.name}
+                              </span>
+                              <span className="text-[13px] font-extrabold text-[#EA6A1F] shrink-0">
+                                +${addon.price_per_day}/
+                                {params === "vi" ? "ngày" : "day"}
+                              </span>
+                            </div>
+                            {addon.description && (
+                              <p className="mt-0.5 text-[12px] text-[#6B7280] leading-snug">
+                                {addon.description}
+                              </p>
+                            )}
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
             <PaymentMethod
               dictionary={dictionary}
               paymentMethod={paymentMethod}
@@ -483,6 +568,7 @@ export default function Payment({
               dictionary={dictionary}
               cars_id={cars_id}
               watch={watch}
+              addonIds={selectedAddonIds}
               handleChangeCarPrice={handleChangeCarPrice}
               handleChangeSubtotal={handleChangeSubtotal}
               handleChangeTotalPrice={handleChangeTotalPrice}

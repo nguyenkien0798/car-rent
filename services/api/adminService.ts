@@ -181,3 +181,140 @@ export const updateAdminCoupon = async (
 export const deleteAdminCoupon = async (id: number): Promise<void> => {
   await instance.delete(`/v1/admin/coupons/${id}`);
 };
+
+/* ---------------- Admin Users ---------------- */
+
+export interface AdminUserItem {
+  id: number;
+  email: string;
+  full_name: string;
+  phone?: string | null;
+  avatar_url?: string | null;
+  role: "user" | "admin";
+  is_active: boolean;
+  kyc_status?: "none" | "pending" | "approved" | "rejected";
+  license_number?: string | null;
+  license_image_url?: string | null;
+  kyc_note?: string | null;
+  created_at?: string;
+}
+
+export interface AdminUsersResponse {
+  items: AdminUserItem[];
+  pagination: {
+    total: number;
+    limit: number;
+    offset: number;
+  };
+}
+
+export interface AdminUsersQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  role?: "user" | "admin" | "";
+  is_active?: "true" | "false" | "";
+}
+
+export const getAdminUsers = async (
+  params: AdminUsersQuery = {},
+): Promise<AdminUsersResponse> => {
+  const response = await instance.get("/v1/admin/users", {
+    params: {
+      page: params.page ?? 1,
+      limit: params.limit ?? 20,
+      search: params.search?.trim() || undefined,
+      role: params.role || undefined,
+      is_active: params.is_active || undefined,
+    },
+  });
+  return response.data.data;
+};
+
+export const updateAdminUser = async (
+  userId: number,
+  payload: { role?: "user" | "admin"; is_active?: boolean },
+): Promise<AdminUserItem> => {
+  const response = await instance.patch(`/v1/admin/users/${userId}`, payload);
+  return response.data.data;
+};
+
+/* ---------------- Admin Reviews ---------------- */
+
+export interface AdminReviewItem {
+  id: number;
+  car_id: number;
+  car_name: string;
+  user_id?: number;
+  user_name: string;
+  user_email?: string;
+  user_job?: string;
+  rating: number;
+  content: string;
+  created_at: string;
+}
+
+export interface AdminReviewsResponse {
+  items: AdminReviewItem[];
+  pagination: {
+    total: number;
+    limit: number;
+    offset: number;
+  };
+}
+
+export interface AdminReviewsQuery {
+  page?: number;
+  limit?: number;
+  car_id?: number | string;
+  rating?: number | string;
+  search?: string;
+}
+
+export const getAdminReviews = async (
+  params: AdminReviewsQuery = {},
+): Promise<AdminReviewsResponse> => {
+  const response = await instance.get("/v1/admin/reviews", {
+    params: {
+      page: params.page ?? 1,
+      limit: params.limit ?? 20,
+      car_id: params.car_id || undefined,
+      rating: params.rating || undefined,
+      search: params.search?.trim() || undefined,
+    },
+  });
+  return response.data.data;
+};
+
+export const deleteAdminReview = async (reviewId: number): Promise<void> => {
+  await instance.delete(`/v1/admin/reviews/${reviewId}`);
+};
+
+/* ---------------- Admin KYC ---------------- */
+
+export interface AdminKycQuery {
+  page?: number;
+  limit?: number;
+  kyc_status?: "pending" | "approved" | "rejected" | "";
+}
+
+export const getAdminKycList = async (
+  params: AdminKycQuery = {},
+): Promise<AdminUsersResponse> => {
+  const response = await instance.get("/v1/admin/kyc", {
+    params: {
+      page: params.page ?? 1,
+      limit: params.limit ?? 20,
+      kyc_status: params.kyc_status || undefined,
+    },
+  });
+  return response.data.data;
+};
+
+export const reviewAdminKyc = async (
+  userId: number,
+  payload: { status: "approved" | "rejected"; note?: string },
+): Promise<AdminUserItem> => {
+  const response = await instance.patch(`/v1/admin/kyc/${userId}`, payload);
+  return response.data.data;
+};

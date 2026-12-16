@@ -9,9 +9,36 @@ export interface RootStatePayment {
   errorRentalSummary?: ErrorRentalSummary;
 }
 
+export interface AddonItem {
+  id: number;
+  code: string;
+  name: string;
+  description?: string;
+  price_per_day: number;
+  is_active?: boolean;
+  days?: number;
+  total?: number;
+}
+
+export interface VietQrPaymentData {
+  order_id: number;
+  order_code: string;
+  status: string;
+  bank_code: string;
+  account_number: string;
+  account_name: string;
+  amount: number;
+  amount_usd: number;
+  currency: string;
+  transfer_content: string;
+  qr_image_url: string;
+}
+
 export interface OrdersSummary {
-  items: DataOrderSummary[]
-  coupons: Coupone
+  items: DataOrderSummary[];
+  coupons: Coupone;
+  addons?: AddonItem[];
+  addons_total?: number;
   tax: number;
   subtotal: number;
   total: number;
@@ -56,8 +83,11 @@ export interface DataOrderDetail {
   address: string;
   city: string;
   payment_method_name: string;
+  payment_method_id?: number;
   status: string;
   subtotal: number;
+  addons?: AddonItem[];
+  addons_total?: number;
   coupon_discount: number;
   tax: number;
   total: number;

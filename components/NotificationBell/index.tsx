@@ -5,9 +5,15 @@ import { Badge, IconButton, Popover, Skeleton } from "@mui/material";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 import { useRouter } from "next/navigation";
+import { useDispatch } from "react-redux";
+import { getCookie } from "cookies-next";
+import { toast } from "react-toastify";
 import { Locale } from "@/i18n-config";
 import { getDictionary } from "@/get-dictionary";
 import { NotificationItem } from "@/types/notification";
+import { API_BASE_URL } from "@/services/config";
+import { getMe } from "@/services/api/authService";
+import { getCurrentUserSuccess } from "@/redux/slice/auth";
 import {
   getNotifications,
   markAllNotificationsRead,
@@ -22,13 +28,30 @@ export default function NotificationBell({
   lang: Locale;
 }) {
   const router = useRouter();
+  const dispatch = useDispatch();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isMarkingAll, setIsMarkingAll] = useState<boolean>(false);
+  const [streamVersion, setStreamVersion] = useState<number>(0);
 
   const open = Boolean(anchorEl);
+
+  const buildLocalizedLink = useCallback(
+    (rawLink?: string | null): string | null => {
+      if (!rawLink) return null;
+      if (
+        rawLink.startsWith(`/${lang}/`) ||
+        rawLink === `/${lang}` ||
+        rawLink.startsWith("http")
+      ) {
+        return rawLink;
+      }
+      return `/${lang}${rawLink.startsWith("/") ? "" : "/"}${rawLink}`;
+    },
+    [lang],
+  );
 
   const fetchList = useCallback(async (showLoader = false) => {
     if (showLoader) setIsLoading(true);
@@ -49,11 +72,97 @@ export default function NotificationBell({
     const handleRefresh = () => {
       fetchList(false);
     };
+    const handleTokenRefreshed = () => {
+      setStreamVersion((v) => v + 1);
+    };
+
     window.addEventListener("notifications:refresh", handleRefresh);
+    window.addEventListener("auth:token-refreshed", handleTokenRefreshed);
     return () => {
       window.removeEventListener("notifications:refresh", handleRefresh);
+      window.removeEventListener("auth:token-refreshed", handleTokenRefreshed);
     };
   }, [fetchList]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof EventSource === "undefined") {
+      return;
+    }
+    const token = getCookie("access_token");
+    if (!token || typeof token !== "string") return;
+
+    const streamUrl = `${API_BASE_URL}/v1/notifications/stream?token=${encodeURIComponent(token)}`;
+    const eventSource = new EventSource(streamUrl);
+
+    const handleIncoming = (event: MessageEvent) => {
+      try {
+        const payload = JSON.parse(event.data) as {
+          notification?: NotificationItem;
+          unread_count?: number;
+        };
+        const incoming = payload?.notification;
+
+        if (typeof payload?.unread_count === "number") {
+          setUnreadCount(payload.unread_count);
+        } else if (incoming) {
+          setUnreadCount((prev) => prev + 1);
+        }
+
+        if (incoming) {
+          setItems((prev) => [
+            incoming,
+            ...prev.filter((n) => n.id !== incoming.id),
+          ]);
+
+          const targetLink = buildLocalizedLink(incoming.link);
+          toast.info(
+            <div className="cursor-pointer">
+              <p className="font-bold text-[13px]">{incoming.title}</p>
+              {incoming.message && (
+                <p className="text-[12px] opacity-90 line-clamp-2">
+                  {incoming.message}
+                </p>
+              )}
+            </div>,
+            {
+              onClick: () => {
+                if (targetLink) router.push(targetLink);
+              },
+            },
+          );
+
+          if (
+            incoming.type === "kyc_approved" ||
+            incoming.type === "kyc_rejected"
+          ) {
+            getMe()
+              .then((me) => {
+                if (me) dispatch(getCurrentUserSuccess(me));
+              })
+              .catch(() => {
+                // Ignore silent refresh failure
+              });
+          }
+
+          if (
+            incoming.type === "order_status_updated" ||
+            incoming.type === "payment_succeeded"
+          ) {
+            window.dispatchEvent(new Event("order:refresh"));
+          }
+        }
+      } catch {
+        // Ignore malformed SSE event payload
+      }
+    };
+
+    eventSource.addEventListener("notification", handleIncoming);
+
+    return () => {
+      eventSource.removeEventListener("notification", handleIncoming);
+      eventSource.close();
+    };
+  }, [streamVersion, buildLocalizedLink, router, dispatch]);
 
   const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -79,12 +188,8 @@ export default function NotificationBell({
 
     handleClose();
 
-    if (item.link) {
-      const normalizedLink = item.link.startsWith(`/${lang}/`) ||
-        item.link === `/${lang}` ||
-        item.link.startsWith("http")
-        ? item.link
-        : `/${lang}${item.link.startsWith("/") ? "" : "/"}${item.link}`;
+    const normalizedLink = buildLocalizedLink(item.link);
+    if (normalizedLink) {
       router.push(normalizedLink);
     }
   };

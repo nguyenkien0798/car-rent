@@ -26,6 +26,8 @@ export interface Login {
   password: string;
 }
 
+export type KycStatus = "none" | "pending" | "approved" | "rejected";
+
 export interface User {
   id: string;
   email: string;
@@ -33,6 +35,10 @@ export interface User {
   role: string;
   phone?: string;
   avatar_url?: string;
+  license_number?: string | null;
+  license_image_url?: string | null;
+  kyc_status?: KycStatus;
+  kyc_note?: string | null;
 }
 
 export interface UpdateProfilePayload {
