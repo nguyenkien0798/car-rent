@@ -14,7 +14,7 @@ export default function FloatingSupport({ lang }: { lang: Locale }) {
   const isVi = lang === "vi";
 
   return (
-    <div className="no-print fixed right-5 bottom-20 z-40 flex flex-col items-end gap-2.5">
+    <div className="no-print fixed right-5 bottom-[88px] z-40 flex flex-col items-end gap-2.5">
       {open && (
         <div className="w-[260px] bg-white rounded-2xl border border-[#F3E5D8] shadow-xl overflow-hidden">
           <div className="px-4 py-3 bg-gradient-to-r from-[#EA6A1F] to-[#F59E0B] text-white flex items-center justify-between">

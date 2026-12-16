@@ -659,14 +659,12 @@ export default function ProductCarDetail({
               <label className="block text-[12px] font-semibold text-[#596780] mb-1.5">
                 {dictionary.pickUp}
               </label>
-              <div className="relative flex items-center">
+              <div className="flex items-center gap-2.5 h-[40px] px-3 bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus-within:border-[#EA6A1F]">
                 <CalendarTodayOutlinedIcon
                   sx={{
                     fontSize: "15px",
                     color: "#6B7280",
-                    position: "absolute",
-                    left: "12px",
-                    pointerEvents: "none",
+                    flexShrink: 0,
                   }}
                 />
                 <input
@@ -680,7 +678,7 @@ export default function ProductCarDetail({
                       setDropoffDate(val);
                     }
                   }}
-                  className="w-full h-[40px] pl-9 pr-3 text-[13px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
+                  className="flex-1 min-w-0 h-full text-[13px] text-[#2B2D33] bg-transparent focus:outline-none"
                 />
               </div>
             </div>
@@ -689,14 +687,12 @@ export default function ProductCarDetail({
               <label className="block text-[12px] font-semibold text-[#596780] mb-1.5">
                 {dictionary.dropOff}
               </label>
-              <div className="relative flex items-center">
+              <div className="flex items-center gap-2.5 h-[40px] px-3 bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus-within:border-[#EA6A1F]">
                 <CalendarTodayOutlinedIcon
                   sx={{
                     fontSize: "15px",
                     color: "#6B7280",
-                    position: "absolute",
-                    left: "12px",
-                    pointerEvents: "none",
+                    flexShrink: 0,
                   }}
                 />
                 <input
@@ -704,7 +700,7 @@ export default function ProductCarDetail({
                   min={pickupDate || todayStr}
                   value={dropoffDate}
                   onChange={(e) => setDropoffDate(e.target.value)}
-                  className="w-full h-[40px] pl-9 pr-3 text-[13px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
+                  className="flex-1 min-w-0 h-full text-[13px] text-[#2B2D33] bg-transparent focus:outline-none"
                 />
               </div>
             </div>

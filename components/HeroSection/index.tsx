@@ -139,20 +139,18 @@ export default function HeroSection({
                 <label className="block text-[13px] font-bold text-[#2B2D33] mb-2">
                   {dictionary.common.pickUp} &bull; {dictionary.common.location}
                 </label>
-                <div className="relative flex items-center">
+                <div className="flex items-center gap-2 h-[40px] px-3 bg-white border border-zinc-300 rounded-[6px] focus-within:border-[#EA6A1F] transition-colors">
                   <LocationOnOutlinedIcon
                     sx={{
                       fontSize: "17px",
                       color: "#6B7280",
-                      position: "absolute",
-                      left: "12px",
-                      pointerEvents: "none",
+                      flexShrink: 0,
                     }}
                   />
                   <select
                     value={pickupLocationId}
                     onChange={(e) => setPickupLocationId(e.target.value)}
-                    className="w-full h-[40px] pl-9 pr-3 text-[13px] text-[#4B5563] bg-white border border-zinc-300 rounded-[6px] focus:outline-none focus:border-[#EA6A1F] transition-colors"
+                    className="flex-1 min-w-0 h-full text-[13px] text-[#4B5563] bg-transparent focus:outline-none cursor-pointer"
                   >
                     <option value="">{dictionary.common.selectYourCity}</option>
                     <option value="1">{dictionary.common.danang}</option>
@@ -165,32 +163,28 @@ export default function HeroSection({
                 <label className="block text-[13px] font-bold text-[#2B2D33] mb-2">
                   {dictionary.common.pickUp} &bull; {dictionary.common.date}
                 </label>
-                <div className="grid grid-cols-2 border border-zinc-300 rounded-[6px] overflow-hidden focus-within:border-[#EA6A1F] transition-colors">
-                  <div className="relative flex items-center border-r border-zinc-300">
+                <div className="grid grid-cols-2 border border-zinc-300 rounded-[6px] overflow-hidden bg-white focus-within:border-[#EA6A1F] transition-colors">
+                  <div className="flex items-center gap-1.5 h-[40px] px-2.5 border-r border-zinc-300">
                     <AccessTimeOutlinedIcon
                       sx={{
                         fontSize: "15px",
                         color: "#6B7280",
-                        position: "absolute",
-                        left: "10px",
-                        pointerEvents: "none",
+                        flexShrink: 0,
                       }}
                     />
                     <input
                       type="time"
                       value={pickupTime}
                       onChange={(e) => setPickupTime(e.target.value)}
-                      className="w-full h-[40px] pl-8 pr-2 text-[12px] text-[#4B5563] bg-white focus:outline-none"
+                      className="flex-1 min-w-0 h-full text-[12px] text-[#4B5563] bg-transparent focus:outline-none"
                     />
                   </div>
-                  <div className="relative flex items-center">
+                  <div className="flex items-center gap-1.5 h-[40px] px-2.5">
                     <CalendarTodayOutlinedIcon
                       sx={{
                         fontSize: "14px",
                         color: "#6B7280",
-                        position: "absolute",
-                        left: "10px",
-                        pointerEvents: "none",
+                        flexShrink: 0,
                       }}
                     />
                     <input
@@ -204,7 +198,7 @@ export default function HeroSection({
                           setDropoffDate(val);
                         }
                       }}
-                      className="w-full h-[40px] pl-8 pr-2 text-[12px] text-[#4B5563] bg-white focus:outline-none"
+                      className="flex-1 min-w-0 h-full text-[12px] text-[#4B5563] bg-transparent focus:outline-none"
                     />
                   </div>
                 </div>
@@ -218,20 +212,18 @@ export default function HeroSection({
                   {dictionary.common.dropOff} &bull;{" "}
                   {dictionary.common.location}
                 </label>
-                <div className="relative flex items-center">
+                <div className="flex items-center gap-2 h-[40px] px-3 bg-white border border-zinc-300 rounded-[6px] focus-within:border-[#EA6A1F] transition-colors">
                   <LocationOnOutlinedIcon
                     sx={{
                       fontSize: "17px",
                       color: "#6B7280",
-                      position: "absolute",
-                      left: "12px",
-                      pointerEvents: "none",
+                      flexShrink: 0,
                     }}
                   />
                   <select
                     value={dropoffLocationId}
                     onChange={(e) => setDropoffLocationId(e.target.value)}
-                    className="w-full h-[40px] pl-9 pr-3 text-[13px] text-[#4B5563] bg-white border border-zinc-300 rounded-[6px] focus:outline-none focus:border-[#EA6A1F] transition-colors"
+                    className="flex-1 min-w-0 h-full text-[13px] text-[#4B5563] bg-transparent focus:outline-none cursor-pointer"
                   >
                     <option value="">{dictionary.common.selectYourCity}</option>
                     <option value="1">{dictionary.common.danang}</option>
@@ -244,32 +236,28 @@ export default function HeroSection({
                 <label className="block text-[13px] font-bold text-[#2B2D33] mb-2">
                   {dictionary.common.dropOff} &bull; {dictionary.common.date}
                 </label>
-                <div className="grid grid-cols-2 border border-zinc-300 rounded-[6px] overflow-hidden focus-within:border-[#EA6A1F] transition-colors">
-                  <div className="relative flex items-center border-r border-zinc-300">
+                <div className="grid grid-cols-2 border border-zinc-300 rounded-[6px] overflow-hidden bg-white focus-within:border-[#EA6A1F] transition-colors">
+                  <div className="flex items-center gap-1.5 h-[40px] px-2.5 border-r border-zinc-300">
                     <AccessTimeOutlinedIcon
                       sx={{
                         fontSize: "15px",
                         color: "#6B7280",
-                        position: "absolute",
-                        left: "10px",
-                        pointerEvents: "none",
+                        flexShrink: 0,
                       }}
                     />
                     <input
                       type="time"
                       value={dropoffTime}
                       onChange={(e) => setDropoffTime(e.target.value)}
-                      className="w-full h-[40px] pl-8 pr-2 text-[12px] text-[#4B5563] bg-white focus:outline-none"
+                      className="flex-1 min-w-0 h-full text-[12px] text-[#4B5563] bg-transparent focus:outline-none"
                     />
                   </div>
-                  <div className="relative flex items-center">
+                  <div className="flex items-center gap-1.5 h-[40px] px-2.5">
                     <CalendarTodayOutlinedIcon
                       sx={{
                         fontSize: "14px",
                         color: "#6B7280",
-                        position: "absolute",
-                        left: "10px",
-                        pointerEvents: "none",
+                        flexShrink: 0,
                       }}
                     />
                     <input
@@ -277,7 +265,7 @@ export default function HeroSection({
                       min={pickupDate || todayStr}
                       value={dropoffDate}
                       onChange={(e) => setDropoffDate(e.target.value)}
-                      className="w-full h-[40px] pl-8 pr-2 text-[12px] text-[#4B5563] bg-white focus:outline-none"
+                      className="flex-1 min-w-0 h-full text-[12px] text-[#4B5563] bg-transparent focus:outline-none"
                     />
                   </div>
                 </div>
