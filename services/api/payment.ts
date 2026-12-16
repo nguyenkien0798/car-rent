@@ -1,5 +1,5 @@
 import { Params, BodyParamsSummary } from "@/types/common";
-import { get, post } from "../axios";
+import { get, post, instance } from "../axios";
 import { customFetch } from "../http";
 import { serialize } from "@/utils/helpers";
 
@@ -18,6 +18,13 @@ export const fetchListOrders = async (params: Params) => {
 export const fetchOrderDetail = async (params: string) => {
   const response = await get(`/v1/orders/${params}`);
 
+  return response.data.data;
+};
+
+export const cancelOrderById = async (
+  orderId: string | number,
+): Promise<{ id: number; code: string; status: string }> => {
+  const response = await instance.patch(`/v1/orders/${orderId}/cancel`);
   return response.data.data;
 };
 export type CreateOrderPayload = {

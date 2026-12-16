@@ -77,7 +77,7 @@ function Header({
 
   return (
     <Suspense>
-      <div className="bg-[#FBFAF5]">
+      <div className="bg-[#FBFAF5] no-print">
         {/* Top Utility Contact Bar */}
         <div className="hidden sm:block border-b border-[#F3EAE2]/70">
           <div className="max-w-[1312px] mx-auto px-4 sm:px-6 1xl:px-0 py-2 flex items-center justify-between text-[12px] text-[#52525B]">
@@ -88,7 +88,7 @@ function Header({
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <EmailOutlinedIcon sx={{ fontSize: "14px", color: "#EA6A1F" }} />
-                <span>support@drivex.com</span>
+                <span>support@rentgo.vn</span>
               </span>
             </div>
             <div className="flex items-center gap-3 text-[#2B2D33]">

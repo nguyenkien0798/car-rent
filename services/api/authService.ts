@@ -1,5 +1,13 @@
-import { Register, Login } from "@/types/auth";
-import { post, get } from "../axios";
+import {
+  Register,
+  Login,
+  User,
+  UpdateProfilePayload,
+  ChangePasswordPayload,
+  ForgotPasswordResponse,
+  ResetPasswordPayload,
+} from "@/types/auth";
+import { post, get, instance } from "../axios";
 import { API_BASE_URL } from "../config";
 import { customFetch } from "../http";
 import axios from "axios";
@@ -102,3 +110,40 @@ export const logoutUser = async (token?: string) => {
 
 export const registerAccount = (params: Register, lang?: string) =>
   customFetch("/v1/auth/register", { method: "POST", lang, body: params });
+
+export const updateProfile = async (
+  payload: UpdateProfilePayload,
+): Promise<User> => {
+  const response = await instance.patch("/v1/auth/profile", payload);
+  return response.data.data;
+};
+
+export const uploadAvatar = async (file: File): Promise<User> => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await instance.post("/v1/auth/avatar", formData);
+  return response.data.data;
+};
+
+export const changePassword = async (
+  payload: ChangePasswordPayload,
+): Promise<{ message: string }> => {
+  const response = await instance.patch("/v1/auth/change-password", payload);
+  return response.data;
+};
+
+export const forgotPassword = async (
+  email: string,
+): Promise<{ message: string; data: ForgotPasswordResponse }> => {
+  const response = await httpRequest.post("/v1/auth/forgot-password", {
+    email,
+  });
+  return response.data;
+};
+
+export const resetPassword = async (
+  payload: ResetPasswordPayload,
+): Promise<{ message: string }> => {
+  const response = await httpRequest.post("/v1/auth/reset-password", payload);
+  return response.data;
+};

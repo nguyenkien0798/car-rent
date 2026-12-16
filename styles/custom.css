@@ -129,3 +129,30 @@
   background: var(--bg-btn-gradient-hover);
   box-shadow: 0 6px 16px -4px rgba(212, 90, 20, 0.5);
 }
+
+/* ==========================================================================
+   Print Invoice Styles
+   ========================================================================== */
+
+@media print {
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print,
+  header,
+  footer,
+  .Toastify {
+    display: none !important;
+  }
+
+  .invoice-print-area {
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+  }
+}

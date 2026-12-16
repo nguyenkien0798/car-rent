@@ -31,4 +31,27 @@ export interface User {
   email: string;
   full_name: string;
   role: string;
+  phone?: string;
+  avatar_url?: string;
+}
+
+export interface UpdateProfilePayload {
+  full_name: string;
+  phone?: string;
+}
+
+export interface ChangePasswordPayload {
+  current_password: string;
+  new_password: string;
+}
+
+export interface ForgotPasswordResponse {
+  email_sent: boolean;
+  reset_token?: string;
+  expires_in_minutes: number;
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  new_password: string;
 }

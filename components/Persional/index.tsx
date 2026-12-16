@@ -5,9 +5,9 @@ import React from "react";
 import Badge from "@mui/material/Badge";
 import IconButton from "@mui/material/IconButton";
 import FavoriteIcon from "@mui/icons-material/Favorite";
-import NotificationsIcon from "@mui/icons-material/Notifications";
 import SettingsIcon from "@mui/icons-material/Settings";
 import Avatar from "../Avatar";
+import NotificationBell from "../NotificationBell";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import SwitchLanguage from "../SwitchLanguage";
@@ -55,19 +55,11 @@ const Persional = ({
               />
             </Badge>
           </IconButton>
-          <div className="ml:flex justify-end xs:hidden gap-4">
+          <NotificationBell dictionary={dictionary} lang={lang} />
+          <div className="ml:flex justify-end xs:hidden gap-3">
             <IconButton
-              sx={{
-                color: "#596780",
-                width: "44px",
-                height: "44px",
-                border: "1px solid var(--color-border-accent)",
-              }}
-              aria-label="notifications"
-            >
-              <NotificationsIcon />
-            </IconButton>
-            <IconButton
+              component={Link}
+              href={`/${lang}/profile`}
               sx={{
                 color: "#596780",
                 width: "44px",
@@ -75,6 +67,7 @@ const Persional = ({
                 border: "1px solid var(--color-border-accent)",
               }}
               aria-label="settings"
+              title={dictionary.profile}
             >
               <SettingsIcon />
             </IconButton>

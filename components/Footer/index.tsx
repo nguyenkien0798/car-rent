@@ -9,7 +9,7 @@ function Footer({
   dictionary: Awaited<ReturnType<typeof getDictionary>>["footer"];
 }) {
   return (
-    <footer className="bg-gradient-to-br from-[#FFF7F0] via-[#FFFFFF] to-[#F2FAFA] border-t border-[#F3E5D8]">
+    <footer className="bg-gradient-to-br from-[#FFF7F0] via-[#FFFFFF] to-[#F2FAFA] border-t border-[#F3E5D8] no-print">
       <div className="2xl:max-w-[1440px] m-auto">
       {/* Content top */}
       <div className="flex justify-between xs:flex-col lg:flex-row gap-12  py-[42px] xs:px-[24px] 2xl:px-0 2xl:mx-[64px] sm:border-b-[1px] sm:border-solid sm:border-[#13131329]">

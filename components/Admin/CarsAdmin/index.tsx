@@ -391,7 +391,7 @@ export default function CarsAdmin({ lang }: { lang: Locale }) {
             Admin Panel
           </p>
           <p className="mt-1 text-[18px] font-extrabold">
-            DRIVE<span className="text-[#EA6A1F]">X</span>
+            Rent<span className="text-[#EA6A1F]">Go</span>
           </p>
         </div>
 

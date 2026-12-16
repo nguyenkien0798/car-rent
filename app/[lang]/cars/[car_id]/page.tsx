@@ -24,7 +24,7 @@ export async function generateMetadata({
     (item: ImageCarDetail) => item.image_url,
   );
   const description =
-    car.description || `Explore ${car.name} at DriveX.`;
+    car.description || `Explore ${car.name} at RentGo.`;
 
   return {
     title: car.name,
@@ -32,7 +32,7 @@ export async function generateMetadata({
     keywords: [
       car.name,
       car.car_type,
-      "DriveX",
+      "RentGo",
       "car rental",
     ],
     category: car.car_type,
@@ -49,7 +49,7 @@ export async function generateMetadata({
       title: car.name,
       description,
       images: [...imageUrl],
-      siteName: "DriveX",
+      siteName: "RentGo",
       locale: params.lang === "en" ? "en_US" : "vi_VN",
     },
   };
@@ -76,7 +76,7 @@ export default async function CarDetailPage({
     image: car.images.map((item: ImageCarDetail) => item.image_url),
     brand: {
       "@type": "Brand",
-      name: "DriveX",
+      name: "RentGo",
     },
     vehicleType: car.car_type,
     seatingCapacity: car.capacity,
@@ -86,7 +86,7 @@ export default async function CarDetailPage({
       price: car.sale_price || car.price,
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/${params.lang}/cars/${params.car_id}`,
+      url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://rentgo.vn"}/${params.lang}/cars/${params.car_id}`,
     },
   };
 

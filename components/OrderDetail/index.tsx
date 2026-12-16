@@ -1,14 +1,32 @@
 "use client";
 
 import { getDictionary } from "@/get-dictionary";
-import { getOrderDetail, resetOrderDetail } from "@/redux/slice/payment";
+import {
+  getOrderDetail,
+  resetOrderDetail,
+  updateOrderStatus,
+} from "@/redux/slice/payment";
 import { RootState } from "@/redux/store";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
-import { Skeleton } from "@mui/material";
+import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
+import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
+import {
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Skeleton,
+} from "@mui/material";
 import { useRouter } from "next/navigation";
 import NoData from "../../public/images/no-data.png";
+import BrandLogo from "../common/BrandLogo";
+import StatusOrder from "../StatusOrder";
+import Notify from "../Notify";
+import { cancelOrderById } from "@/services/api/payment";
 
 function OrderDetailSkeleton() {
   return (
@@ -41,7 +59,6 @@ function OrderDetailSkeleton() {
           </div>
         </div>
 
-        {/* Pick-up and Drop-off */}
         <div className="flex xs:flex-col md:flex-row xs:justify-start md:justify-between lx:justify-start md:items-center xs:gap-8 md:gap-20">
           <div className="flex flex-col">
             <Skeleton variant="text" width={100} height={28} />
@@ -77,7 +94,6 @@ function OrderDetailSkeleton() {
 
       <div className="my-8 h-[1px] bg-[#00000026]" />
 
-      {/* Billing Info */}
       <div>
         {[...Array(4)].map((_, index) => (
           <div key={index} className="mt-4 flex justify-between gap-4">
@@ -89,7 +105,6 @@ function OrderDetailSkeleton() {
 
       <div className="my-8 h-[1px] bg-[#00000026]" />
 
-      {/* Price */}
       <div>
         {[...Array(5)].map((_, index) => (
           <div key={index} className="mt-4 flex justify-between gap-4">
@@ -119,6 +134,8 @@ export default function OrderDetail({
     (state: RootState) => state.payment,
   );
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   useEffect(() => {
     dispatch(getOrderDetail(order_id));
@@ -130,210 +147,308 @@ export default function OrderDetail({
   }, [order_id, dispatch]);
 
   const isLoading = isInitialLoading || isLoadingOrderDetail;
+  const canCancel =
+    orderDetail?.status === "open" || orderDetail?.status === "pending";
+
+  const handlePrintInvoice = () => {
+    window.print();
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!orderDetail || isCancelling) return;
+    setIsCancelling(true);
+    try {
+      const result = await cancelOrderById(orderDetail.id);
+      dispatch(
+        updateOrderStatus({
+          id: orderDetail.id,
+          status: result?.status || "cancelled",
+        }),
+      );
+      Notify({ message: dictionary.orders.cancelOrderSuccess, type: "success" });
+      setConfirmCancelOpen(false);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("notifications:refresh"));
+      }
+    } catch (error: unknown) {
+      const apiMsg = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      Notify({
+        message: apiMsg || dictionary.orders.cancelOrderFailed,
+        type: "error",
+      });
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   return (
     <div className="max-w-[1312px] mx-auto py-[32px]">
       {isLoading ? (
         <OrderDetailSkeleton />
       ) : orderDetail ? (
-        <div className="xs:m-6 1xl:m-0 p-6 app-card">
-          {/* Back */}
-          <div
-            className="w-fit flex items-center cursor-pointer"
-            onClick={() => router.back()}
-          >
-            <ArrowBackIosIcon sx={{ fontSize: "15px" }} />
-            <p className="app-text">{dictionary.orders.back}</p>
+        <div className="invoice-print-area xs:m-6 1xl:m-0 p-6 sm:p-8 app-card border border-[#F3E5D8] shadow-sm">
+          {/* Top Bar: Back button (hidden when printing) */}
+          <div className="no-print flex items-center justify-between mb-6">
+            <button
+              type="button"
+              className="w-fit flex items-center text-[#596780] hover:text-[var(--color-primary)] transition-colors cursor-pointer"
+              onClick={() => router.back()}
+            >
+              <ArrowBackIosIcon sx={{ fontSize: "15px" }} />
+              <span className="app-text font-medium">
+                {dictionary.orders.back}
+              </span>
+            </button>
+
+            <div className="flex items-center gap-3">
+              {canCancel && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmCancelOpen(true)}
+                  className="h-[var(--btn-height)] inline-flex items-center gap-1.5 px-4 text-[length:var(--font-size-btn)] font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-[var(--radius-btn)] transition-colors cursor-pointer"
+                >
+                  <CancelOutlinedIcon sx={{ fontSize: "17px" }} />
+                  <span>{dictionary.orders.cancelOrder}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handlePrintInvoice}
+                className="app-btn-primary px-4 gap-1.5 cursor-pointer"
+              >
+                <PrintOutlinedIcon sx={{ fontSize: "17px" }} />
+                <span>{dictionary.orders.download}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Title Order */}
-          <div className="mb-8 flex justify-center">
-            <div className="flex flex-col items-center">
-              <p className="app-title font-semibold uppercase">
+          {/* Printable Invoice Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-zinc-200">
+            <div>
+              <BrandLogo />
+              <p className="mt-2 text-[13px] text-[#6B7280]">
+                support@rentgo.vn &bull; +84 123 456 789
+              </p>
+            </div>
+
+            <div className="sm:text-right">
+              <p className="app-title font-extrabold uppercase text-[#2B2D33]">
                 {dictionary.orders.orderDetail}
               </p>
-              <p className="mt-1 app-subtitle">
-                ID: #{orderDetail?.id}
+              <p className="mt-1 app-subtitle text-[#596780] font-semibold">
+                {dictionary.orders.code}: #{orderDetail.code || orderDetail.id}
               </p>
+              {orderDetail.created_at && (
+                <p className="mt-0.5 text-[13px] text-[#6B7280]">
+                  {dictionary.orders.createdAt}: {orderDetail.created_at}
+                </p>
+              )}
+              {orderDetail.status && (
+                <div className="mt-2 flex sm:justify-end">
+                  <StatusOrder
+                    status={orderDetail.status}
+                    dictionary={dictionary}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Info Order */}
-          {orderDetail?.items.map((item, index) => (
-            <div
-              key={`${item.id}-${index}`}
-              className="mt-4 flex lx:flex-row xs:flex-col lx:justify-between"
+          {/* Info Order (Car Items) */}
+          <div className="mt-6 space-y-6">
+            {orderDetail?.items.map((item, index) => (
+              <div
+                key={`${item.id}-${index}`}
+                className="p-4 bg-[#FAF8F5] rounded-[var(--radius-inner)] border border-[#F3EAE2] flex lx:flex-row xs:flex-col lx:justify-between gap-6"
+              >
+                <div className="flex xs:justify-between sm:justify-start items-center gap-6">
+                  <img
+                    className="xs:w-[100px] sm:w-[140px] xs:h-[84px] sm:h-[100px] object-contain bg-white rounded-[10px] p-2"
+                    src={item.thumbnail}
+                    alt={item.name}
+                  />
+                  <div className="flex flex-col">
+                    <p className="app-heading font-bold text-[#2B2D33]">
+                      {item.name}
+                    </p>
+                    <p className="mt-1 app-text font-bold text-[#EA6A1F]">
+                      ${item.sale_price ? item.sale_price : item.price}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Pick-up and Drop-off */}
+                <div className="flex xs:flex-col md:flex-row xs:justify-start md:justify-between lx:justify-start md:items-center xs:gap-6 md:gap-12">
+                  <div className="flex flex-col">
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-primary-soft)] rounded-full">
+                        <div className="w-2 h-2 bg-[var(--color-primary)] rounded-full" />
+                      </div>
+                      <p className="app-text font-semibold text-[#2B2D33]">
+                        {dictionary.orders.pickUp}
+                      </p>
+                    </div>
+                    <div className="flex xs:justify-between sm:justify-start xs:gap-10 sm:gap-12">
+                      <div className="mt-2.5">
+                        <p className="app-text-sm font-semibold text-[#6B7280]">
+                          {dictionary.orders.location}
+                        </p>
+                        <p className="mt-0.5 app-text-sm text-[#2B2D33]">
+                          {item.pickup_location}
+                        </p>
+                      </div>
+                      <div className="mt-2.5">
+                        <p className="app-text-sm font-semibold text-[#6B7280]">
+                          {dictionary.orders.date}
+                        </p>
+                        <p className="mt-0.5 app-text-sm text-[#2B2D33]">
+                          {item.pickup_date}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="hidden md:block w-[1px] h-14 bg-[#0000001a]" />
+
+                  <div className="flex flex-col">
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-full">
+                        <div className="w-2 h-2 bg-[#139BA4] rounded-full" />
+                      </div>
+                      <p className="app-text font-semibold text-[#2B2D33]">
+                        {dictionary.orders.dropOff}
+                      </p>
+                    </div>
+
+                    <div className="flex xs:justify-between sm:justify-start xs:gap-10 sm:gap-12">
+                      <div className="mt-2.5">
+                        <p className="app-text-sm font-semibold text-[#6B7280]">
+                          {dictionary.orders.location}
+                        </p>
+                        <p className="mt-0.5 app-text-sm text-[#2B2D33]">
+                          {item.dropoff_location}
+                        </p>
+                      </div>
+                      <div className="mt-2.5">
+                        <p className="app-text-sm font-semibold text-[#6B7280]">
+                          {dictionary.orders.date}
+                        </p>
+                        <p className="mt-0.5 app-text-sm text-[#2B2D33]">
+                          {item.dropoff_date}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="my-7 app-divider" />
+
+          {/* Customer Billing Info */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <div className="flex justify-between gap-4">
+                <p className="app-text font-medium text-[#6B7280]">
+                  {dictionary.orders.customerName}:
+                </p>
+                <p className="app-text font-semibold text-[#2B2D33] text-right">
+                  {orderDetail?.customer_name}
+                </p>
+              </div>
+              <div className="flex justify-between gap-4">
+                <p className="app-text font-medium text-[#6B7280]">
+                  {dictionary.orders.phoneNumber}:
+                </p>
+                <p className="app-text font-semibold text-[#2B2D33] text-right">
+                  {orderDetail?.phone_number}
+                </p>
+              </div>
+              <div className="flex justify-between gap-4">
+                <p className="app-text font-medium text-[#6B7280]">
+                  {dictionary.orders.address}:
+                </p>
+                <p className="app-text font-semibold text-[#2B2D33] text-right">
+                  {orderDetail?.address}
+                </p>
+              </div>
+              <div className="flex justify-between gap-4">
+                <p className="app-text font-medium text-[#6B7280]">
+                  {dictionary.orders.townCity}:
+                </p>
+                <p className="app-text font-semibold text-[#2B2D33] text-right">
+                  {orderDetail?.city}
+                </p>
+              </div>
+            </div>
+
+            {/* Price Breakdown */}
+            <div className="space-y-3 md:pl-6 md:border-l md:border-zinc-200">
+              <div className="flex justify-between gap-4">
+                <p className="app-text font-medium text-[#6B7280]">
+                  {dictionary.orders.paymentMethod}:
+                </p>
+                <p className="app-text font-semibold text-[#2B2D33]">
+                  {orderDetail?.payment_method_name}
+                </p>
+              </div>
+              <div className="flex justify-between gap-4">
+                <p className="app-text font-medium text-[#6B7280]">
+                  {dictionary.orders.subtotal}:
+                </p>
+                <p className="app-text font-semibold text-[#2B2D33]">
+                  ${orderDetail?.subtotal}
+                </p>
+              </div>
+              <div className="flex justify-between gap-4">
+                <p className="app-text font-medium text-[#6B7280]">
+                  {dictionary.orders.tax}:
+                </p>
+                <p className="app-text font-semibold text-[#2B2D33]">
+                  ${orderDetail?.tax}
+                </p>
+              </div>
+              <div className="flex justify-between gap-4">
+                <p className="app-text font-medium text-[#6B7280]">
+                  {dictionary.orders.coupon}:
+                </p>
+                <p className="app-text font-semibold text-[#139BA4]">
+                  -${orderDetail?.coupon_discount}
+                </p>
+              </div>
+              <div className="pt-3 border-t border-zinc-200 flex justify-between gap-4">
+                <p className="app-total font-bold text-[#2B2D33]">
+                  {dictionary.orders.totalPrice}:
+                </p>
+                <p className="app-total font-extrabold text-[#EA6A1F]">
+                  ${orderDetail?.total}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Actions (hidden when printing) */}
+          <div className="no-print mt-8 mb-2 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={handlePrintInvoice}
+              className="min-w-[160px] app-btn-primary px-5 gap-2 cursor-pointer"
             >
-              <div className="flex xs:justify-between sm:justify-start items-center gap-8">
-                <img
-                  className="xs:w-[100px] sm:w-[140px] xs:h-[90px] sm:h-[135px] object-contain"
-                  src={item.thumbnail}
-                  alt=""
-                />
-                <div className="flex flex-col">
-                  <p className="app-heading font-bold">
-                    {item.name}
-                  </p>
-                  <p className="app-text font-semibold">
-                    ${item.sale_price ? item.sale_price : item.price}
-                  </p>
-                </div>
-              </div>
-
-              {/* Pick-up and Drop-off */}
-              <div className="flex xs:flex-col md:flex-row xs:justify-start md:justify-between lx:justify-start md:items-center xs:gap-8 md:gap-20">
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-primary-soft)] rounded-[50%]">
-                      <div className="w-2 h-2 bg-[var(--color-primary)] rounded-[50%]"></div>
-                    </div>
-                    <p className="app-text font-semibold">
-                      {dictionary.orders.pickUp}
-                    </p>
-                  </div>
-                  <div className="flex xs:justify-between sm:justify-start xs:gap-14 sm:gap-16">
-                    <div className="mt-3">
-                      <p className="app-text-sm font-semibold">
-                        {dictionary.orders.location}
-                      </p>
-                      <p className="mt-1 app-text-sm">
-                        {item.pickup_location}
-                      </p>
-                    </div>
-                    <div className="mt-3">
-                      <p className="app-text-sm font-semibold">
-                        {dictionary.orders.date}
-                      </p>
-                      <p className="mt-1 app-text-sm">
-                        {item.pickup_date}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="w-[1px] h-full bg-[#00000026]"></div>
-
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
-                      <div className="w-2 h-2 bg-[var(--color-primary-hover)] rounded-[50%]"></div>
-                    </div>
-                    <p className="app-text font-semibold">
-                      {dictionary.orders.dropOff}
-                    </p>
-                  </div>
-
-                  <div className="flex xs:justify-between sm:justify-start xs:gap-14 sm:gap-16">
-                    <div className="mt-3">
-                      <p className="app-text-sm font-semibold">
-                        {dictionary.orders.location}
-                      </p>
-                      <p className="mt-1 app-text-sm">
-                        {item.dropoff_location}
-                      </p>
-                    </div>
-                    <div className="mt-3">
-                      <p className="app-text-sm font-semibold">
-                        {dictionary.orders.date}
-                      </p>
-                      <p className="mt-1 app-text-sm">
-                        {item.dropoff_date}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          <div className="my-8 app-divider"></div>
-
-          {/* Billing Info */}
-          <div>
-            <div className="mt-3 flex justify-between gap-4">
-              <p className="app-text font-medium">
-                {dictionary.orders.customerName}:
-              </p>
-              <p className="app-text">
-                {orderDetail?.customer_name}
-              </p>
-            </div>
-            <div className="mt-3 flex justify-between gap-4">
-              <p className="app-text font-medium">
-                {dictionary.orders.phoneNumber}:
-              </p>
-              <p className="app-text">
-                {orderDetail?.phone_number}
-              </p>
-            </div>
-            <div className="mt-3 flex justify-between gap-4">
-              <p className="app-text font-medium">
-                {dictionary.orders.address}:
-              </p>
-              <p className="app-text">
-                {orderDetail?.address}
-              </p>
-            </div>
-            <div className="mt-3 flex justify-between gap-4">
-              <p className="app-text font-medium">
-                {dictionary.orders.townCity}:
-              </p>
-              <p className="app-text">
-                {orderDetail?.city}
-              </p>
-            </div>
-          </div>
-
-          <div className="my-8 app-divider"></div>
-
-          {/* Price */}
-          <div>
-            <div className="mt-3 flex justify-between gap-4">
-              <p className="app-text font-medium">
-                {dictionary.orders.paymentMethod}:
-              </p>
-              <p className="app-text">
-                {orderDetail?.payment_method_name}
-              </p>
-            </div>
-            <div className="mt-3 flex justify-between gap-4">
-              <p className="app-text font-medium">
-                {dictionary.orders.subtotal}:
-              </p>
-              <p className="app-text">
-                ${orderDetail?.subtotal}
-              </p>
-            </div>
-            <div className="mt-3 flex justify-between gap-4">
-              <p className="app-text font-medium">
-                {dictionary.orders.tax}:
-              </p>
-              <p className="app-text">
-                ${orderDetail?.tax}
-              </p>
-            </div>
-            <div className="mt-3 flex justify-between gap-4">
-              <p className="app-text font-medium">
-                {dictionary.orders.coupon}:
-              </p>
-              <p className="app-text">
-                ${orderDetail?.coupon_discount}
-              </p>
-            </div>
-            <div className="mt-4 flex justify-between gap-4">
-              <p className="app-total font-bold">
-                {dictionary.orders.totalPrice}:
-              </p>
-              <p className="app-total font-bold">
-                ${orderDetail?.total}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-8 mb-4 flex justify-center">
-            <button className="min-w-[132px] app-btn-primary px-5 uppercase">
-              {dictionary.orders.download}
+              <PrintOutlinedIcon sx={{ fontSize: "18px" }} />
+              <span>{dictionary.orders.download}</span>
             </button>
+            {canCancel && (
+              <button
+                type="button"
+                onClick={() => setConfirmCancelOpen(true)}
+                className="min-w-[140px] h-[var(--btn-height)] inline-flex items-center justify-center gap-1.5 px-5 text-[length:var(--font-size-btn)] font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-[var(--radius-btn)] transition-colors cursor-pointer"
+              >
+                <CancelOutlinedIcon sx={{ fontSize: "18px" }} />
+                <span>{dictionary.orders.cancelOrder}</span>
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -346,6 +461,49 @@ export default function OrderDetail({
           </p>
         </div>
       )}
+
+      {/* Cancel Order Confirmation Dialog */}
+      <Dialog
+        open={confirmCancelOpen}
+        onClose={() => !isCancelling && setConfirmCancelOpen(false)}
+        PaperProps={{ sx: { borderRadius: "16px", p: 0.5 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 700, color: "#2B2D33" }}>
+          {dictionary.orders.confirmCancelTitle}
+        </DialogTitle>
+        <DialogContent>
+          <p className="text-[14px] text-[#596780]">
+            {dictionary.orders.confirmCancelDesc}
+          </p>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setConfirmCancelOpen(false)}
+            disabled={isCancelling}
+            sx={{ textTransform: "none", color: "#6B7280", fontWeight: 600 }}
+          >
+            {dictionary.common.cancel}
+          </Button>
+          <Button
+            onClick={handleConfirmCancel}
+            disabled={isCancelling}
+            variant="contained"
+            color="error"
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: "10px",
+              boxShadow: "none",
+            }}
+          >
+            {isCancelling ? (
+              <CircularProgress size={18} color="inherit" />
+            ) : (
+              dictionary.orders.cancelOrder
+            )}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 }

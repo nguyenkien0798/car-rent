@@ -17,42 +17,42 @@ const inter = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com",
+    process.env.NEXT_PUBLIC_SITE_URL || "https://rentgo.vn",
   ),
   title: {
-    default: "DriveX | Premium Car Rental",
-    template: "%s | DriveX",
+    default: "RentGo | Premium Car Rental",
+    template: "%s | RentGo",
   },
   description:
-    "DriveX is a modern car rental platform in Vietnam, offering daily and long-term vehicle rental with easy booking and trusted service.",
+    "RentGo is a modern car rental platform in Vietnam, offering daily and long-term vehicle rental with easy booking and trusted service.",
   keywords: [
     "car rental Vietnam",
     "rent car",
     "daily car rental",
-    "DriveX",
+    "RentGo",
     "vehicle rental",
     "car booking",
   ],
   openGraph: {
     type: "website",
     locale: "vi_VN",
-    siteName: "DriveX",
-    title: "DriveX | Premium Car Rental",
+    siteName: "RentGo",
+    title: "RentGo | Premium Car Rental",
     description:
-      "Book the right car for your trip with DriveX. Flexible rental packages, trusted vehicles, and fast booking in Vietnam.",
+      "Book the right car for your trip with RentGo. Flexible rental packages, trusted vehicles, and fast booking in Vietnam.",
     images: [
       {
         url: "/images/icon_car.png",
         width: 1200,
         height: 630,
-        alt: "DriveX car rental",
+        alt: "RentGo car rental",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "DriveX | Premium Car Rental",
-    description: "Book a reliable car rental in Vietnam with DriveX.",
+    title: "RentGo | Premium Car Rental",
+    description: "Book a reliable car rental in Vietnam with RentGo.",
     images: ["/images/icon_car.png"],
   },
   icons: {

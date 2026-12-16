@@ -2,6 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import {
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Pagination,
   Paper,
   Skeleton,
@@ -15,7 +21,9 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useDispatch, useSelector } from "react-redux";
-import { getListOrders } from "@/redux/slice/payment";
+import { getListOrders, updateOrderStatus } from "@/redux/slice/payment";
+import { cancelOrderById } from "@/services/api/payment";
+import Notify from "../Notify";
 import { RootState } from "@/redux/store";
 import { getDictionary } from "@/get-dictionary";
 import { ListOrders } from "@/types/payment";
@@ -57,6 +65,39 @@ export default function Orders({
   const [page, setPage] = useState<number>(1);
   const [listDataOrders, setListDataOrders] = useState<ListOrders[]>([]);
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
+  const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
+  const [isCancelling, setIsCancelling] = useState<boolean>(false);
+
+  const handleConfirmCancelOrder = async () => {
+    if (!cancelTargetId || isCancelling) return;
+    setIsCancelling(true);
+    try {
+      const result = await cancelOrderById(cancelTargetId);
+      const nextStatus = result?.status || "cancelled";
+      setListDataOrders((prev) =>
+        prev.map((item) =>
+          String(item.id) === String(cancelTargetId)
+            ? { ...item, status: nextStatus }
+            : item,
+        ),
+      );
+      dispatch(updateOrderStatus({ id: cancelTargetId, status: nextStatus }));
+      Notify({ message: dictionary.orders.cancelOrderSuccess, type: "success" });
+      setCancelTargetId(null);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("notifications:refresh"));
+      }
+    } catch (error: unknown) {
+      const apiMsg = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      Notify({
+        message: apiMsg || dictionary.orders.cancelOrderFailed,
+        type: "error",
+      });
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   useEffect(() => {
     setListDataOrders(listOrder.items);
@@ -166,12 +207,24 @@ export default function Orders({
                       />
                     </StyledTableCell>
                     <StyledTableCell align="center">
-                      <Link
-                        href={`/${params}/orders/${row.id}`}
-                        className="text-[16px] underline cursor-pointer text-[var(--color-primary)]"
-                      >
-                        {dictionary.orders.detail}
-                      </Link>
+                      <div className="flex items-center justify-center gap-3">
+                        <Link
+                          href={`/${params}/orders/${row.id}`}
+                          className="text-[14px] font-semibold underline cursor-pointer text-[var(--color-primary)]"
+                        >
+                          {dictionary.orders.detail}
+                        </Link>
+                        {(row.status === "open" ||
+                          row.status === "pending") && (
+                          <button
+                            type="button"
+                            onClick={() => setCancelTargetId(String(row.id))}
+                            className="px-2.5 py-1 text-[12px] font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-[8px] transition-colors cursor-pointer"
+                          >
+                            {dictionary.orders.cancelOrder}
+                          </button>
+                        )}
+                      </div>
                     </StyledTableCell>
                   </StyledTableRow>
                 ))}
@@ -195,6 +248,49 @@ export default function Orders({
           </p>
         </div>
       )}
+
+      {/* Cancel Order Confirmation Dialog */}
+      <Dialog
+        open={Boolean(cancelTargetId)}
+        onClose={() => !isCancelling && setCancelTargetId(null)}
+        PaperProps={{ sx: { borderRadius: "16px", p: 0.5 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 700, color: "#2B2D33" }}>
+          {dictionary.orders.confirmCancelTitle}
+        </DialogTitle>
+        <DialogContent>
+          <p className="text-[14px] text-[#596780]">
+            {dictionary.orders.confirmCancelDesc}
+          </p>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setCancelTargetId(null)}
+            disabled={isCancelling}
+            sx={{ textTransform: "none", color: "#6B7280", fontWeight: 600 }}
+          >
+            {dictionary.common.cancel}
+          </Button>
+          <Button
+            onClick={handleConfirmCancelOrder}
+            disabled={isCancelling}
+            variant="contained"
+            color="error"
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: "10px",
+              boxShadow: "none",
+            }}
+          >
+            {isCancelling ? (
+              <CircularProgress size={18} color="inherit" />
+            ) : (
+              dictionary.orders.cancelOrder
+            )}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 }

@@ -78,6 +78,18 @@ const paymentSlice = createSlice({
       state.orderDetail = undefined;
       state.isLoadingOrderDetail = false;
     },
+    updateOrderStatus: (
+      state,
+      action: PayloadAction<{ id: string | number; status: string }>,
+    ) => {
+      const { id, status } = action.payload;
+      if (state.orderDetail && String(state.orderDetail.id) === String(id)) {
+        state.orderDetail.status = status;
+      }
+      state.listOrder.items = state.listOrder.items.map((item) =>
+        String(item.id) === String(id) ? { ...item, status } : item,
+      );
+    },
   },
 });
 
@@ -92,6 +104,7 @@ export const {
   getOrderDetailSuccess,
   getOrderDetailFailure,
   resetOrderDetail,
+  updateOrderStatus,
 } = paymentSlice.actions;
 
 export default paymentSlice.reducer;

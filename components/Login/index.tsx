@@ -79,6 +79,7 @@ export default function Login({
       </p>
       <LoginForm
         dictionary={dictionary}
+        lang={lang}
         handleLoginForm={handleLoginForm}
         errorMessage={errorMessage}
         handleChangeErrorMessage={handleChangeErrorMessage}

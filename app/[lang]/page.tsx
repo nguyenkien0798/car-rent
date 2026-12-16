@@ -26,11 +26,10 @@ export async function generateMetadata({
 }: {
   params: { lang: Locale };
 }): Promise<Metadata> {
-  const listRecommendCar = await getFeaturedCars(
-    "recommended",
-    8,
-    params.lang,
-  ).catch(() => EMPTY_LIST_CAR);
+  const [dictionary, listRecommendCar] = await Promise.all([
+    getDictionary(params.lang),
+    getFeaturedCars("recommended", 8, params.lang).catch(() => EMPTY_LIST_CAR),
+  ]);
 
   const imageUrl = listRecommendCar.items.map(
     (item: DataCardCar) => item.thumbnail_url,
@@ -42,16 +41,10 @@ export async function generateMetadata({
     (item: DataCardCar) => item.name,
   );
 
-  const description =
-    params.lang === "en"
-      ? "Find the best car rental deals in Vietnam with DriveX. Easy booking, flexible daily rentals, and trusted vehicles for every trip."
-      : "Tìm xe thuê tốt nhất tại Việt Nam cùng DriveX. Đặt xe dễ dàng, linh hoạt theo ngày và dịch vụ tin cậy cho mọi chuyến đi.";
-
   return {
-    title:
-      params.lang === "en" ? "Car Rental in Vietnam" : "Thuê xe tại Việt Nam",
-    description,
-    keywords: [...carName, "DriveX", "car rental", ...carType],
+    title: dictionary.seo.homeTitle,
+    description: dictionary.seo.homeDescription,
+    keywords: [...carName, "RentGo", "car rental", ...carType],
     alternates: {
       canonical: `/${params.lang}`,
       languages: {
@@ -62,13 +55,10 @@ export async function generateMetadata({
     },
     openGraph: {
       type: "website",
-      title:
-        params.lang === "en"
-          ? "DriveX | Car Rental in Vietnam"
-          : "DriveX | Thuê xe tại Việt Nam",
-      description,
+      title: dictionary.seo.homeSiteName,
+      description: dictionary.seo.homeDescription,
       images: [...imageUrl],
-      siteName: "DriveX",
+      siteName: "RentGo",
       locale: params.lang === "en" ? "en_US" : "vi_VN",
     },
   };
@@ -86,23 +76,17 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
   const homepageSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name:
-      params.lang === "en"
-        ? "DriveX | Car Rental in Vietnam"
-        : "DriveX | Thuê xe tại Việt Nam",
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/${params.lang}`,
-    description:
-      params.lang === "en"
-        ? "Find the best car rental deals in Vietnam with DriveX. Easy booking, flexible daily rentals, and trusted vehicles for every trip."
-        : "Tìm xe thuê tốt nhất tại Việt Nam cùng DriveX. Đặt xe dễ dàng, linh hoạt theo ngày và dịch vụ tin cậy cho mọi chuyến đi.",
+    name: dictionary.seo.homeSiteName,
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://rentgo.vn"}/${params.lang}`,
+    description: dictionary.seo.homeDescription,
     publisher: {
       "@type": "Organization",
-      name: "DriveX",
-      logo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/images/icon_car.png`,
+      name: "RentGo",
+      logo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://rentgo.vn"}/images/icon_car.png`,
     },
     potentialAction: {
       "@type": "SearchAction",
-      target: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/${params.lang}/category?search={search_term_string}`,
+      target: `${process.env.NEXT_PUBLIC_SITE_URL || "https://rentgo.vn"}/${params.lang}/category?search={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   };
@@ -113,11 +97,7 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageSchema) }}
       />
-      <h1 className="sr-only">
-        {params.lang === "en"
-          ? "DriveX | Premium car rental in Vietnam"
-          : "DriveX | Thuê xe cao cấp tại Việt Nam"}
-      </h1>
+      <h1 className="sr-only">{dictionary.seo.homeH1}</h1>
       <HeroSection
         dictionary={dictionary}
         lang={params.lang}

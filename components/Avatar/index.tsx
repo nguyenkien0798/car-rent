@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import DefaultAvatar from "../../public/images/avatar-default.png";
 import { Popover, Typography } from "@mui/material";
 import ListAltIcon from "@mui/icons-material/ListAlt";
@@ -17,7 +16,13 @@ import { clearFavoriteCarIds } from "@/redux/slice/product";
 import { usePathname, useRouter } from "next/navigation";
 import { Locale } from "@/i18n-config";
 
-const PROTECTED_SEGMENTS = ["admin", "payment", "orders", "favorites"];
+const PROTECTED_SEGMENTS = [
+  "admin",
+  "payment",
+  "orders",
+  "favorites",
+  "profile",
+];
 
 const Avatar = ({
   user,
@@ -68,9 +73,9 @@ const Avatar = ({
 
   return (
     <div className="cursor-pointer">
-      <Image
-        className="w-[44px] h-[44px] rounded-[50%]"
-        src={DefaultAvatar}
+      <img
+        className="w-[44px] h-[44px] rounded-full object-cover border border-[#F3E5D8]"
+        src={user?.avatar_url || DefaultAvatar.src}
         alt="Avatar"
         onClick={handlePopoverOpen}
       />
@@ -92,9 +97,17 @@ const Avatar = ({
         disableRestoreFocus
       >
         <div className="py-[16px]">
-          <p className="flex items-center px-[16px] pb-[12px] cursor-pointer">
+          <p
+            onClick={() => {
+              router.push(`/${lang}/profile`);
+              handlePopoverClose();
+            }}
+            className="flex items-center px-[16px] pb-[12px] cursor-pointer"
+          >
             <AccountCircleIcon />
-            <Typography className="px-[16px]">{user?.full_name}</Typography>
+            <Typography className="px-[16px]">
+              {user?.full_name || dictionary.profile}
+            </Typography>
           </p>
           {isAdmin && (
             <p

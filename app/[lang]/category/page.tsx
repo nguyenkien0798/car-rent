@@ -54,21 +54,24 @@ export async function generateMetadata({
     dropoff_date: string;
   };
 }): Promise<Metadata> {
-  const listCar = await fetchCarsByCategory(
-    {
-      type_ids,
-      capacities,
-      brand,
-      brands,
-      max_price,
-      search,
-      pickup_location_id,
-      pickup_date,
-      dropoff_location_id,
-      dropoff_date,
-    },
-    params.lang,
-  );
+  const [dictionary, listCar] = await Promise.all([
+    getDictionary(params.lang),
+    fetchCarsByCategory(
+      {
+        type_ids,
+        capacities,
+        brand,
+        brands,
+        max_price,
+        search,
+        pickup_location_id,
+        pickup_date,
+        dropoff_location_id,
+        dropoff_date,
+      },
+      params.lang,
+    ),
+  ]);
 
   const imageUrl = listCar.items.map(
     (item: DataCardCar) => item.thumbnail_url,
@@ -79,24 +82,15 @@ export async function generateMetadata({
     .map((value) => decodeURIComponent(value))
     .join(" ");
 
-  const title =
-    params.lang === "en"
-      ? filters
-        ? `Car rental results for ${filters}`
-        : "Find the best car rental"
-      : filters
-        ? `Kết quả thuê xe cho ${filters}`
-        : "Tìm xe thuê phù hợp";
-
-  const description =
-    params.lang === "en"
-      ? "Browse a wide range of rental cars with filters for type, capacity, price, and pickup location."
-      : "Duyệt danh sách xe thuê đa dạng theo loại, sức chứa, giá và địa điểm nhận xe.";
+  const title = filters
+    ? `${dictionary.seo.categoryTitleWithFilter} ${filters}`
+    : dictionary.seo.categoryTitle;
+  const description = dictionary.seo.categoryDescription;
 
   return {
     title,
     description,
-    keywords: ["car rental", "DriveX", ...carType, filters || "vehicle rental"],
+    keywords: ["car rental", "RentGo", ...carType, filters || "vehicle rental"],
     alternates: {
       canonical: `/${params.lang}/category`,
       languages: {
@@ -110,7 +104,7 @@ export async function generateMetadata({
       title,
       description,
       images: [...imageUrl],
-      siteName: "DriveX",
+      siteName: "RentGo",
       locale: params.lang === "en" ? "en_US" : "vi_VN",
     },
   };
@@ -168,14 +162,10 @@ export default async function CategoryPage({
   const categorySchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name:
-      params.lang === "en"
-        ? `Car rental results${search ? ` for ${search}` : ""}`
-        : `Kết quả thuê xe${search ? ` cho ${search}` : ""}`,
-    description:
-      params.lang === "en"
-        ? "Browse available rental cars by type, seating capacity, price, and pickup details."
-        : "Duyệt danh sách xe thuê theo loại, sức chứa, giá và thông tin nhận xe.",
+    name: search
+      ? `${dictionary.seo.categorySchemaName} ${dictionary.seo.categorySchemaFor} ${search}`
+      : dictionary.seo.categorySchemaName,
+    description: dictionary.seo.categorySchemaDescription,
     numberOfItems: listCar?.pagination?.total ?? 0,
     itemListElement: (listCar?.items ?? []).map((car, index) => ({
       "@type": "ListItem",
@@ -183,7 +173,7 @@ export default async function CategoryPage({
       item: {
         "@type": "Car",
         name: car.name,
-        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://drivex.com"}/${params.lang}/cars/${car.id}`,
+        url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://rentgo.vn"}/${params.lang}/cars/${car.id}`,
         image: car.thumbnail_url,
         offers: {
           "@type": "Offer",
@@ -201,11 +191,7 @@ export default async function CategoryPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(categorySchema) }}
         />
-        <h1 className="sr-only">
-          {params.lang === "en"
-            ? "Find a rental car by type, capacity and price"
-            : "Tìm xe thuê theo loại, sức chứa và giá"}
-        </h1>
+        <h1 className="sr-only">{dictionary.seo.categoryH1}</h1>
         <div className="max-w-[1440px] mx-auto">
           <Category
             dictionary={dictionary.common}

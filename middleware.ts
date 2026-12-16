@@ -43,7 +43,7 @@ export function middleware(request: NextRequest) {
     
     return NextResponse.redirect(
       new URL(
-        `/${locale}${pathname.startsWith("/") ? "" : "/"}${pathname}`,
+        `/${locale}${pathname.startsWith("/") ? "" : "/"}${pathname}${request.nextUrl.search}`,
         request.url,
       ),
     );
@@ -59,7 +59,7 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (segments[0] === "admin" || segments[0] === "favorites" || segments.join("/") === "payment" || segments.join("/") === "orders" || (segments[0] === "orders" && segments.length > 1)) {
+  if (segments[0] === "admin" || segments[0] === "favorites" || segments[0] === "profile" || segments.join("/") === "payment" || segments.join("/") === "orders" || (segments[0] === "orders" && segments.length > 1)) {
     const accessToken = request.cookies.get("access_token")?.value;
 
     if (!accessToken) {

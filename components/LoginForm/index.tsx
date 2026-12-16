@@ -18,6 +18,7 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import Link from "next/link";
 import { getDictionary } from "@/get-dictionary";
+import { Locale } from "@/i18n-config";
 import { Login } from "@/types/auth";
 
 const styleInput = {
@@ -41,12 +42,14 @@ const styleInput = {
 
 export default function LoginForm({
   dictionary,
+  lang = "vi",
   handleLoginForm,
   errorMessage,
   handleChangeErrorMessage,
   isLoading = false,
 }: {
   dictionary: Awaited<ReturnType<typeof getDictionary>>["login"];
+  lang?: Locale;
   handleLoginForm: (data: Login) => void;
   errorMessage: string;
   handleChangeErrorMessage: () => void;
@@ -173,7 +176,15 @@ export default function LoginForm({
             }}
           />
         </Stack>
-        {errorMessage && <p className="mt-8 text-center text-[12px] text-[#D32F2F] font-medium">{errorMessage}</p>}
+        <div className="mt-3 flex justify-end">
+          <Link
+            href={`/${lang}/forgot-password`}
+            className="text-[13px] font-semibold text-[#139BA4] hover:text-[#0E7F87] hover:underline"
+          >
+            {lang === "en" ? "Forgot password?" : "Quên mật khẩu?"}
+          </Link>
+        </div>
+        {errorMessage && <p className="mt-6 text-center text-[12px] text-[#D32F2F] font-medium">{errorMessage}</p>}
         <button
           type="submit"
           disabled={isLoading}

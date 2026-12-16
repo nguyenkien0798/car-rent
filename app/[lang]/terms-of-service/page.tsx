@@ -130,7 +130,7 @@ export default async function TermsOfServicePage({
         <p className="mb-[12px] text-[24px] font-semibold">
           {dictionary.termsOfService.contactInfo}
         </p>
-        <p>{dictionary.termsOfService.companyName}: DriveX</p>
+        <p>{dictionary.termsOfService.companyName}: RentGo</p>
         <p>
           {dictionary.termsOfService.address}: 31 Nguyễn Hữu An, Sơn Trà, Đà
           Nẵng
