@@ -40,6 +40,7 @@ export default function RentalSummary({
   cars_id,
   watch,
   addonIds = [],
+  usePoints = 0,
   handleChangeCarPrice,
   handleChangeTotalPrice,
   handleChangeSubtotal,
@@ -50,6 +51,7 @@ export default function RentalSummary({
   cars_id: string;
   watch: any;
   addonIds?: number[];
+  usePoints?: number;
   handleChangeCarPrice: (value: number) => void;
   handleChangeSubtotal: (value: number) => void;
   handleChangeTotalPrice: (value: number) => void;
@@ -105,10 +107,11 @@ export default function RentalSummary({
           ],
           ...(promoCode ? { coupon_code: promoCode } : {}),
           ...(addonIds.length > 0 ? { addon_ids: addonIds } : {}),
+          ...(usePoints > 0 ? { use_points: usePoints } : {}),
         }),
       );
     }
-  }, [watch("pickup_date"), watch("dropoff_date"), addonIdsKey]);
+  }, [watch("pickup_date"), watch("dropoff_date"), addonIdsKey, usePoints]);
 
   const handleSubmitCoupons = async () => {
     const dataSummary = await customFetch<{ message: string }>(
@@ -127,6 +130,7 @@ export default function RentalSummary({
           ],
           coupon_code: valueCoupons,
           ...(addonIds.length > 0 ? { addon_ids: addonIds } : {}),
+          ...(usePoints > 0 ? { use_points: usePoints } : {}),
         },
       },
     );
@@ -144,6 +148,7 @@ export default function RentalSummary({
           ],
           coupon_code: valueCoupons,
           ...(addonIds.length > 0 ? { addon_ids: addonIds } : {}),
+          ...(usePoints > 0 ? { use_points: usePoints } : {}),
         }),
       );
       Notify({ message: dictionary.payment.messageCoupon, type: "success" });
@@ -241,6 +246,17 @@ export default function RentalSummary({
             ${ordersSummary?.tax}
           </p>
         </div>
+
+        {(ordersSummary?.points_discount ?? 0) > 0 && (
+          <div className="mt-4 flex justify-between">
+            <p className="xs:text-[12px] sm:text-[15px] text-[#139BA4] font-semibold">
+              {locale === "en" ? "Loyalty Points Discount" : "Giảm từ điểm thưởng"}
+            </p>
+            <p className="text-[15px] text-[#139BA4] font-bold">
+              -${ordersSummary?.points_discount}
+            </p>
+          </div>
+        )}
 
         {/* Promo code */}
         <div className="mt-[32px]">

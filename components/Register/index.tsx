@@ -3,6 +3,7 @@
 import React from "react";
 import { getDictionary } from "@/get-dictionary";
 import RegisterForm from "../RegisterForm";
+import GoogleSignInButton from "../GoogleSignInButton";
 import { Register } from "@/types/auth";
 import Notify from "../Notify";
 import { useRouter } from "next/navigation";
@@ -43,6 +44,7 @@ export default function Register({
         handleChangeErrorMessage={handleChangeErrorMessage}
         errorMessage={errorMessage}
       />
+      <GoogleSignInButton lang={lang} />
     </div>
   );
 }

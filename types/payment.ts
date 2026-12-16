@@ -34,11 +34,32 @@ export interface VietQrPaymentData {
   qr_image_url: string;
 }
 
+export interface ExtendOrderResponse {
+  order_id: number;
+  old_dropoff_date: string;
+  new_dropoff_date: string;
+  extra_days: number;
+  extra_amount: number;
+  new_total: number;
+}
+
+export interface OrderChatMessage {
+  id: number;
+  order_id: number;
+  sender_id: number;
+  sender_role: "user" | "admin";
+  sender_name: string;
+  sender_avatar?: string | null;
+  content: string;
+  created_at: string;
+}
+
 export interface OrdersSummary {
   items: DataOrderSummary[];
   coupons: Coupone;
   addons?: AddonItem[];
   addons_total?: number;
+  points_discount?: number;
   tax: number;
   subtotal: number;
   total: number;
@@ -89,6 +110,7 @@ export interface DataOrderDetail {
   addons?: AddonItem[];
   addons_total?: number;
   coupon_discount: number;
+  points_discount?: number;
   tax: number;
   total: number;
   created_at: string;

@@ -8,13 +8,18 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
+import Link from "next/link";
 import { useParams } from "next/navigation";
+import dayjs from "dayjs";
 import { getDictionary } from "@/get-dictionary";
 import { RootState } from "@/redux/store";
 import { getCurrentUserSuccess } from "@/redux/slice/auth";
+import { LoyaltySummary } from "@/types/auth";
 import {
   changePassword,
   getMe,
+  getMyLoyalty,
   submitKyc,
   updateProfile,
   uploadAvatar,
@@ -29,7 +34,8 @@ export default function Profile({
 }) {
   const dispatch = useDispatch();
   const routeParams = useParams<{ lang?: string }>();
-  const isVi = routeParams?.lang !== "en";
+  const lang = routeParams?.lang === "en" ? "en" : "vi";
+  const isVi = lang !== "en";
   const { user, isLoadingUser } = useSelector((state: RootState) => state.auth);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const kycFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -42,7 +48,24 @@ export default function Profile({
   const [licenseNumber, setLicenseNumber] = useState<string>("");
   const [kycFile, setKycFile] = useState<File | null>(null);
   const [kycPreviewUrl, setKycPreviewUrl] = useState<string>("");
+  const [kycConsent, setKycConsent] = useState<boolean>(false);
   const [isSubmittingKyc, setIsSubmittingKyc] = useState<boolean>(false);
+  const [loyalty, setLoyalty] = useState<LoyaltySummary | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    getMyLoyalty()
+      .then((res) => {
+        if (!cancelled) setLoyalty(res);
+      })
+      .catch(() => {
+        if (!cancelled) setLoyalty(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const [currentPassword, setCurrentPassword] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
@@ -139,6 +162,15 @@ export default function Profile({
       });
       return;
     }
+    if (!kycConsent) {
+      Notify({
+        message: isVi
+          ? "Vui lòng đồng ý với Chính sách bảo vệ dữ liệu cá nhân trước khi gửi hồ sơ"
+          : "Please agree to the Personal Data Protection Policy before submitting",
+        type: "warning",
+      });
+      return;
+    }
 
     setIsSubmittingKyc(true);
     try {
@@ -148,11 +180,12 @@ export default function Profile({
       }
       setKycFile(null);
       setKycPreviewUrl("");
+      setKycConsent(false);
       if (kycFileInputRef.current) kycFileInputRef.current.value = "";
       Notify({
         message: isVi
           ? "Đã gửi hồ sơ xác minh GPLX thành công! Vui lòng chờ Admin duyệt."
-          : "KYC submitted successfully! Waiting for admin approval.",
+          : "Verification submitted successfully! Waiting for admin approval.",
         type: "success",
       });
     } catch (error: unknown) {
@@ -441,15 +474,18 @@ export default function Profile({
         </form>
       </div>
 
-      {/* KYC Verification Card */}
-      <div className="app-card p-6 sm:p-8 border border-[#F3E5D8] shadow-sm">
+      {/* Driver License & Identity Verification Card */}
+      <div
+        id="verify-license"
+        className="app-card p-6 sm:p-8 border border-[#F3E5D8] shadow-sm"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2">
             <BadgeOutlinedIcon sx={{ color: "#139BA4", fontSize: "22px" }} />
             <h2 className="text-[18px] font-bold text-[#2B2D33]">
               {isVi
-                ? "Xác minh GPLX / CCCD (KYC)"
-                : "Driver's License / ID Verification (KYC)"}
+                ? "Xác minh GPLX & Danh tính"
+                : "Driver's License & Identity Verification"}
             </h2>
           </div>
 
@@ -459,6 +495,12 @@ export default function Profile({
             {currentKycBadge.label}
           </span>
         </div>
+
+        <p className="mb-4 text-[13px] text-[#596780] leading-relaxed">
+          {isVi
+            ? "Thông tin GPLX/CCCD của bạn được mã hóa, chỉ sử dụng để xác minh đủ điều kiện lái xe tự lái và không chia sẻ cho bên thứ ba trái phép."
+            : "Your license/ID information is encrypted, used solely to verify self-drive rental eligibility, and never shared with unauthorized third parties."}
+        </p>
 
         {kycStatus === "rejected" && user?.kyc_note && (
           <div className="mb-4 p-3.5 rounded-[var(--radius-inner)] bg-[#FEF2F2] border border-[#FECACA] text-[13px] text-[#B91C1C]">
@@ -535,10 +577,50 @@ export default function Profile({
               </div>
             </div>
 
+            <label className="flex items-start gap-2.5 p-3.5 rounded-[var(--radius-inner)] bg-[#FAF8F5] border border-[#F3EAE2] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={kycConsent}
+                onChange={(e) => setKycConsent(e.target.checked)}
+                className="mt-0.5 accent-[#EA6A1F] w-4 h-4 shrink-0"
+              />
+              <span className="text-[12.5px] text-[#4B5563] leading-relaxed">
+                {isVi ? (
+                  <>
+                    Tôi xác nhận giấy tờ cung cấp là chính chủ và đồng ý cho
+                    RentGo thu thập, lưu trữ, xử lý thông tin GPLX/CCCD phục vụ
+                    mục đích xác minh thuê xe tự lái theo{" "}
+                    <Link
+                      href={`/${lang}/policy#personal-data`}
+                      className="font-semibold text-[#EA6A1F] hover:underline"
+                    >
+                      Chính sách bảo vệ dữ liệu cá nhân
+                    </Link>{" "}
+                    (Nghị định 13/2023/NĐ-CP). Tôi có quyền yêu cầu chỉnh sửa
+                    hoặc xóa dữ liệu bất cứ lúc nào.
+                  </>
+                ) : (
+                  <>
+                    I confirm these documents belong to me and consent to RentGo
+                    collecting and processing my driver&apos;s license/ID solely
+                    for rental verification under the{" "}
+                    <Link
+                      href={`/${lang}/policy#personal-data`}
+                      className="font-semibold text-[#EA6A1F] hover:underline"
+                    >
+                      Personal Data Protection Policy
+                    </Link>
+                    . I may request modification or deletion of my data at any
+                    time.
+                  </>
+                )}
+              </span>
+            </label>
+
             <div className="flex justify-end">
               <button
                 type="submit"
-                disabled={isSubmittingKyc}
+                disabled={isSubmittingKyc || !kycConsent}
                 className="app-btn-primary px-6 gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isSubmittingKyc && (
@@ -547,16 +629,166 @@ export default function Profile({
                 <span>
                   {kycStatus === "pending"
                     ? isVi
-                      ? "Cập nhật hồ sơ KYC"
-                      : "Update KYC"
+                      ? "Cập nhật hồ sơ xác minh"
+                      : "Update Verification"
                     : isVi
-                      ? "Gửi xác minh KYC"
-                      : "Submit KYC"}
+                      ? "Gửi xác minh GPLX"
+                      : "Submit Verification"}
                 </span>
               </button>
             </div>
           </form>
         )}
+      </div>
+
+      {/* Loyalty Points Card */}
+      <div className="app-card p-6 sm:p-8 border border-[#F3E5D8] shadow-sm">
+        {(() => {
+          const pts = loyalty?.points ?? user?.loyalty_points ?? 0;
+          const tier =
+            loyalty?.tier ??
+            (pts >= 5000 ? "gold" : pts >= 1000 ? "silver" : "bronze");
+          const tierMeta = {
+            bronze: {
+              label: isVi ? "Hạng Đồng" : "Bronze Tier",
+              cls: "bg-[#FFF3EB] text-[#B45309] border-[#FDE68A]",
+              nextTarget: 1000,
+              nextLabel: isVi ? "Bạc" : "Silver",
+            },
+            silver: {
+              label: isVi ? "Hạng Bạc" : "Silver Tier",
+              cls: "bg-zinc-100 text-[#374151] border-zinc-300",
+              nextTarget: 5000,
+              nextLabel: isVi ? "Vàng" : "Gold",
+            },
+            gold: {
+              label: isVi ? "Hạng Vàng" : "Gold Tier",
+              cls: "bg-[#FEF9C3] text-[#A16207] border-[#FDE047]",
+              nextTarget: 5000,
+              nextLabel: isVi ? "Tối đa" : "Max",
+            },
+          }[tier];
+          const progressPct =
+            tier === "gold"
+              ? 100
+              : Math.min(100, Math.round((pts / tierMeta.nextTarget) * 100));
+
+          return (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div className="flex items-center gap-2">
+                  <WorkspacePremiumOutlinedIcon
+                    sx={{ color: "#EA6A1F", fontSize: "24px" }}
+                  />
+                  <h2 className="text-[18px] font-bold text-[#2B2D33]">
+                    {isVi ? "Điểm thưởng thành viên" : "Loyalty Points"}
+                  </h2>
+                </div>
+                <span
+                  className={`px-3 py-1 rounded-full text-[12px] font-bold border ${tierMeta.cls}`}
+                >
+                  {tierMeta.label}
+                </span>
+              </div>
+
+              <div className="p-4 sm:p-5 rounded-[var(--radius-inner)] bg-gradient-to-r from-[#FFF7F0] to-[#F2FAFA] border border-[#F3EAE2]">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <div>
+                    <p className="text-[12px] font-semibold text-[#6B7280]">
+                      {isVi ? "Điểm khả dụng" : "Available Points"}
+                    </p>
+                    <p className="text-[28px] font-extrabold text-[#EA6A1F]">
+                      {pts.toLocaleString()}{" "}
+                      <span className="text-[13px] font-semibold text-[#596780]">
+                        {isVi ? "điểm" : "pts"} (&asymp; $
+                        {(pts / 100).toFixed(2)})
+                      </span>
+                    </p>
+                  </div>
+                  <p className="text-[12px] text-[#596780]">
+                    {isVi
+                      ? "100 điểm = $1 giảm giá khi đặt xe"
+                      : "100 pts = $1 checkout discount"}
+                  </p>
+                </div>
+
+                <div className="mt-4">
+                  <div className="flex justify-between text-[12px] font-medium text-[#596780] mb-1.5">
+                    <span>
+                      {tier === "gold"
+                        ? isVi
+                          ? "Bạn đã đạt hạng cao nhất!"
+                          : "You reached the highest tier!"
+                        : isVi
+                          ? `Tiến trình lên hạng ${tierMeta.nextLabel}`
+                          : `Progress to ${tierMeta.nextLabel}`}
+                    </span>
+                    <span className="font-bold text-[#2B2D33]">
+                      {pts.toLocaleString()} /{" "}
+                      {tierMeta.nextTarget.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full rounded-full bg-white overflow-hidden border border-[#F3EAE2]">
+                    <div
+                      style={{ width: `${progressPct}%` }}
+                      className="h-full rounded-full bg-gradient-to-r from-[#EA6A1F] to-[#139BA4] transition-all"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {(loyalty?.history?.length ?? 0) > 0 && (
+                <div className="mt-5">
+                  <p className="text-[14px] font-bold text-[#2B2D33] mb-3">
+                    {isVi ? "Lịch sử điểm thưởng" : "Points History"}
+                  </p>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#F3EAE2] text-[12px] uppercase text-[#6B7280]">
+                          <th className="py-2 px-2 font-semibold">
+                            {isVi ? "Mô tả" : "Description"}
+                          </th>
+                          <th className="py-2 px-2 font-semibold">
+                            {isVi ? "Ngày" : "Date"}
+                          </th>
+                          <th className="py-2 px-2 font-semibold text-right">
+                            {isVi ? "Điểm" : "Points"}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {loyalty!.history.slice(0, 10).map((tx) => (
+                          <tr
+                            key={tx.id}
+                            className="border-b border-zinc-100 last:border-none text-[13px]"
+                          >
+                            <td className="py-2.5 px-2 text-[#2B2D33] font-medium">
+                              {tx.description}
+                            </td>
+                            <td className="py-2.5 px-2 text-[#6B7280] text-[12px] whitespace-nowrap">
+                              {dayjs(tx.created_at).format("DD/MM/YYYY HH:mm")}
+                            </td>
+                            <td
+                              className={`py-2.5 px-2 text-right font-bold whitespace-nowrap ${
+                                tx.type === "earn"
+                                  ? "text-[#139BA4]"
+                                  : "text-[#EA6A1F]"
+                              }`}
+                            >
+                              {tx.type === "earn" ? "+" : "-"}
+                              {Math.abs(tx.points).toLocaleString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </>
+          );
+        })()}
       </div>
     </div>
   );

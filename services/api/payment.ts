@@ -1,5 +1,10 @@
 import { Params, BodyParamsSummary } from "@/types/common";
-import { AddonItem, VietQrPaymentData } from "@/types/payment";
+import {
+  AddonItem,
+  ExtendOrderResponse,
+  OrderChatMessage,
+  VietQrPaymentData,
+} from "@/types/payment";
 import { get, post, instance } from "../axios";
 import { customFetch } from "../http";
 import { serialize } from "@/utils/helpers";
@@ -41,6 +46,42 @@ export const getOrderVietQr = async (
   return response.data.data;
 };
 
+export const extendOrder = async (
+  orderId: string | number,
+  newDropoffDate: string,
+): Promise<ExtendOrderResponse> => {
+  const response = await instance.post(`/v1/orders/${orderId}/extend`, {
+    new_dropoff_date: newDropoffDate,
+  });
+  return response.data.data;
+};
+
+export const getOrderMessages = async (
+  orderId: string | number,
+  params?: { limit?: number; offset?: number },
+): Promise<{
+  items: OrderChatMessage[];
+  pagination: { total: number; limit: number; offset: number };
+}> => {
+  const response = await instance.get(`/v1/orders/${orderId}/messages`, {
+    params: {
+      limit: params?.limit ?? 50,
+      offset: params?.offset ?? 0,
+    },
+  });
+  return response.data.data;
+};
+
+export const sendOrderMessage = async (
+  orderId: string | number,
+  content: string,
+): Promise<OrderChatMessage> => {
+  const response = await instance.post(`/v1/orders/${orderId}/messages`, {
+    content: content.trim(),
+  });
+  return response.data.data;
+};
+
 export type CreateOrderPayload = {
   customer_name: string;
   phone_number: string;
@@ -49,6 +90,7 @@ export type CreateOrderPayload = {
   coupon_code?: string;
   payment_method_id: number;
   addon_ids?: number[];
+  use_points?: number;
   items: {
     id: string;
     price: number;

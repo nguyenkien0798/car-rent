@@ -9,6 +9,7 @@ import RentalSummary from "../RentalSummary";
 import RentalInfo from "../RentalInfo";
 import PaymentMethod from "../PaymentMethod";
 import PaymentConfirm from "../PaymentConfirm";
+import LocationsMap from "../LocationsMap";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import * as Yup from "yup";
@@ -16,6 +17,7 @@ import { getCookie } from "cookies-next";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import Notify from "../Notify";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Locale } from "@/i18n-config";
 import dayjs from "dayjs";
@@ -67,6 +69,7 @@ export default function Payment({
   const [bookedRanges, setBookedRanges] = useState<CarBookedRange[]>([]);
   const [addons, setAddons] = useState<AddonItem[]>([]);
   const [selectedAddonIds, setSelectedAddonIds] = useState<number[]>([]);
+  const [usePoints, setUsePoints] = useState<number>(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -251,6 +254,7 @@ export default function Payment({
     coupon_code: coupons ? coupons : "",
     payment_method_id: paymentMethod,
     ...(selectedAddonIds.length > 0 ? { addon_ids: selectedAddonIds } : {}),
+    ...(usePoints > 0 ? { use_points: usePoints } : {}),
     items: [
       {
         id: cars_id,
@@ -464,6 +468,39 @@ export default function Payment({
         </div>
       </div>
 
+      {/* Driver License Verification Reminder */}
+      {user && user.kyc_status !== "approved" && (
+        <div className="mb-6 p-4 rounded-[var(--radius-card)] bg-[#FFF8F3] border border-[#FADAC1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-[13px] text-[#9A3412] leading-relaxed">
+            {user.kyc_status === "pending" ? (
+              <span>
+                {params === "vi"
+                  ? "Hồ sơ xác minh GPLX & Danh tính của bạn đang chờ Admin duyệt. Bạn vẫn có thể tiếp tục đặt xe."
+                  : "Your driver's license verification is pending review. You may still proceed with your booking."}
+              </span>
+            ) : (
+              <span>
+                {params === "vi"
+                  ? "Gợi ý: Hãy xác minh GPLX & Danh tính trước để rút ngắn thủ tục nhận xe tự lái."
+                  : "Tip: Verify your driver's license & ID in advance for faster self-drive pickup."}
+              </span>
+            )}
+          </div>
+          <Link
+            href={`/${params}/profile#verify-license`}
+            className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-[var(--radius-input)] bg-[#EA6A1F] hover:bg-[#D45A14] text-white text-[12.5px] font-semibold transition-colors"
+          >
+            {user.kyc_status === "pending"
+              ? params === "vi"
+                ? "Xem hồ sơ"
+                : "View Status"
+              : params === "vi"
+                ? "Xác minh ngay"
+                : "Verify Now"}
+          </Link>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="flex mh:flex-row xs:flex-col gap-6 lg:gap-8 items-start">
           <div className="xs:order-2 mh:order-1 flex-1 min-w-0 xs:w-full h-fit">
@@ -489,6 +526,14 @@ export default function Payment({
                   : `This car is already booked from ${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} to ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}. Please pick different dates.`}
               </div>
             )}
+
+            <div className="mt-[24px] w-full bg-white rounded-[var(--radius-card)] border border-[#F3E5D8]/60 xs:p-4 sm:p-6">
+              <LocationsMap
+                isVi={params === "vi"}
+                selectedLocationId={watch("pickup_location_id")}
+                compact
+              />
+            </div>
 
             {addons.length > 0 && (
               <div className="mt-[32px] w-full h-fit bg-white rounded-[var(--radius-card)] border border-[#F3E5D8]/60">
@@ -546,6 +591,68 @@ export default function Payment({
               </div>
             )}
 
+            {(user?.loyalty_points ?? 0) >= 100 && (
+              <div className="mt-[24px] w-full h-fit bg-white rounded-[var(--radius-card)] border border-[#F3E5D8]/60 xs:p-4 sm:p-6">
+                {(() => {
+                  const availablePts = user?.loyalty_points ?? 0;
+                  const maxByOrder =
+                    subTotal > 0 ? Math.floor(subTotal * 0.3 * 100) : availablePts;
+                  const maxUsable = Math.floor(
+                    Math.min(availablePts, maxByOrder) / 100,
+                  ) * 100;
+                  const effectiveUsePoints = Math.min(usePoints, maxUsable);
+
+                  return (
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="xs:text-[16px] sm:text-[18px] text-[#1A202C] font-bold">
+                            {params === "vi"
+                              ? "Dùng điểm thưởng thành viên"
+                              : "Redeem Loyalty Points"}
+                          </p>
+                          <p className="text-[12px] text-[#6B7280] mt-0.5">
+                            {params === "vi"
+                              ? `Bạn đang có ${availablePts.toLocaleString()} điểm (100 điểm = $1, tối đa 30% giá trị đơn)`
+                              : `Available: ${availablePts.toLocaleString()} pts (100 pts = $1, up to 30% of order)`}
+                          </p>
+                        </div>
+                        <span className="text-[14px] font-extrabold text-[#139BA4]">
+                          -${(effectiveUsePoints / 100).toFixed(2)}
+                        </span>
+                      </div>
+
+                      {maxUsable >= 100 && (
+                        <div className="mt-4 space-y-2">
+                          <input
+                            type="range"
+                            min={0}
+                            max={maxUsable}
+                            step={100}
+                            value={effectiveUsePoints}
+                            onChange={(e) => setUsePoints(Number(e.target.value))}
+                            className="w-full accent-[#EA6A1F] cursor-pointer"
+                          />
+                          <div className="flex items-center justify-between text-[12px] text-[#596780]">
+                            <span>0 {params === "vi" ? "điểm" : "pts"}</span>
+                            <span className="font-bold text-[#EA6A1F]">
+                              {params === "vi"
+                                ? `Đang dùng: ${effectiveUsePoints.toLocaleString()} điểm`
+                                : `Using: ${effectiveUsePoints.toLocaleString()} pts`}
+                            </span>
+                            <span>
+                              {maxUsable.toLocaleString()}{" "}
+                              {params === "vi" ? "điểm" : "pts"}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
             <PaymentMethod
               dictionary={dictionary}
               paymentMethod={paymentMethod}
@@ -569,6 +676,7 @@ export default function Payment({
               cars_id={cars_id}
               watch={watch}
               addonIds={selectedAddonIds}
+              usePoints={usePoints}
               handleChangeCarPrice={handleChangeCarPrice}
               handleChangeSubtotal={handleChangeSubtotal}
               handleChangeTotalPrice={handleChangeTotalPrice}

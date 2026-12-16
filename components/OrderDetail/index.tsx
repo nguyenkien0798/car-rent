@@ -13,7 +13,9 @@ import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
+import EventRepeatOutlinedIcon from "@mui/icons-material/EventRepeatOutlined";
 import Link from "next/link";
+import dayjs from "dayjs";
 import {
   Button,
   CircularProgress,
@@ -28,9 +30,14 @@ import NoData from "../../public/images/no-data.png";
 import BrandLogo from "../common/BrandLogo";
 import StatusOrder from "../StatusOrder";
 import Notify from "../Notify";
-import { cancelOrderById, getOrderVietQr } from "@/services/api/payment";
+import {
+  cancelOrderById,
+  extendOrder,
+  getOrderVietQr,
+} from "@/services/api/payment";
 import { VietQrPaymentData } from "@/types/payment";
 import VietQrCard from "../VietQrCard";
+import OrderChatBox from "../OrderChatBox";
 
 function OrderDetailSkeleton() {
   return (
@@ -140,10 +147,15 @@ export default function OrderDetail({
   const { orderDetail, isLoadingOrderDetail } = useSelector(
     (state: RootState) => state.payment,
   );
+  const currentUser = useSelector((state: RootState) => state.auth.user);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [vietQrData, setVietQrData] = useState<VietQrPaymentData | null>(null);
+  const [extendOpen, setExtendOpen] = useState(false);
+  const [newDropoffDate, setNewDropoffDate] = useState("");
+  const [extendError, setExtendError] = useState("");
+  const [isExtending, setIsExtending] = useState(false);
 
   useEffect(() => {
     dispatch(getOrderDetail(order_id));
@@ -187,6 +199,49 @@ export default function OrderDetail({
   const isLoading = isInitialLoading || isLoadingOrderDetail;
   const canCancel =
     orderDetail?.status === "open" || orderDetail?.status === "pending";
+  const canExtend =
+    orderDetail?.status === "paid" || orderDetail?.status === "pending";
+
+  const currentDropoffRaw = orderDetail?.items?.[0]?.dropoff_date;
+  const minExtendDate =
+    currentDropoffRaw && dayjs(currentDropoffRaw).isValid()
+      ? dayjs(currentDropoffRaw).add(1, "day").format("YYYY-MM-DD")
+      : dayjs().add(1, "day").format("YYYY-MM-DD");
+
+  const openExtendDialog = () => {
+    setExtendError("");
+    setNewDropoffDate(minExtendDate);
+    setExtendOpen(true);
+  };
+
+  const handleConfirmExtend = async () => {
+    if (!orderDetail || !newDropoffDate || isExtending) return;
+    setIsExtending(true);
+    setExtendError("");
+    try {
+      const res = await extendOrder(orderDetail.id, newDropoffDate);
+      Notify({
+        message: isVi
+          ? `Gia hạn thêm ${res.extra_days} ngày thành công (+$${res.extra_amount})!`
+          : `Extended by ${res.extra_days} day(s) (+$${res.extra_amount})!`,
+        type: "success",
+      });
+      setExtendOpen(false);
+      dispatch(getOrderDetail(order_id));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("notifications:refresh"));
+      }
+    } catch (error: unknown) {
+      const apiMsg = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      setExtendError(
+        apiMsg ||
+          (isVi ? "Không thể gia hạn chuyến đi" : "Failed to extend rental"),
+      );
+    } finally {
+      setIsExtending(false);
+    }
+  };
 
   const handlePrintInvoice = () => {
     window.print();
@@ -239,7 +294,17 @@ export default function OrderDetail({
               </span>
             </button>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              {canExtend && (
+                <button
+                  type="button"
+                  onClick={openExtendDialog}
+                  className="h-[var(--btn-height)] inline-flex items-center gap-1.5 px-4 text-[length:var(--font-size-btn)] font-semibold text-[#0E7C84] bg-[#E8F7F8] hover:bg-[#139BA4] hover:text-white border border-[#B2E6E9] rounded-[var(--radius-btn)] transition-colors cursor-pointer"
+                >
+                  <EventRepeatOutlinedIcon sx={{ fontSize: "17px" }} />
+                  <span>{isVi ? "Gia hạn chuyến đi" : "Extend Rental"}</span>
+                </button>
+              )}
               {canCancel && (
                 <button
                   type="button"
@@ -487,6 +552,16 @@ export default function OrderDetail({
                   -${orderDetail?.coupon_discount}
                 </p>
               </div>
+              {(orderDetail?.points_discount ?? 0) > 0 && (
+                <div className="flex justify-between gap-4">
+                  <p className="app-text font-medium text-[#6B7280]">
+                    {isVi ? "Giảm điểm thưởng:" : "Loyalty Discount:"}
+                  </p>
+                  <p className="app-text font-semibold text-[#139BA4]">
+                    -${orderDetail?.points_discount}
+                  </p>
+                </div>
+              )}
               <div className="pt-3 border-t border-zinc-200 flex justify-between gap-4">
                 <p className="app-total font-bold text-[#2B2D33]">
                   {dictionary.orders.totalPrice}:
@@ -499,6 +574,13 @@ export default function OrderDetail({
           </div>
 
           {vietQrData && <VietQrCard data={vietQrData} isVi={isVi} />}
+
+          <OrderChatBox
+            orderId={orderDetail.id}
+            orderCode={orderDetail.code}
+            isVi={isVi}
+            currentRole={currentUser?.role === "admin" ? "admin" : "user"}
+          />
 
           {/* Bottom Actions (hidden when printing) */}
           <div className="no-print mt-8 mb-2 flex flex-wrap justify-center gap-3">
@@ -571,6 +653,75 @@ export default function OrderDetail({
               <CircularProgress size={18} color="inherit" />
             ) : (
               dictionary.orders.cancelOrder
+            )}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Extend Rental Dialog */}
+      <Dialog
+        open={extendOpen}
+        onClose={() => !isExtending && setExtendOpen(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          {isVi ? "Gia hạn chuyến đi" : "Extend Rental"}
+        </DialogTitle>
+        <DialogContent>
+          <p className="text-[13px] text-[#596780] mb-3">
+            {isVi
+              ? "Chọn ngày trả xe mới (phải sau ngày trả hiện tại). Hệ thống sẽ kiểm tra lịch trống của xe trước khi xác nhận."
+              : "Pick a new return date (after current drop-off). We will check car availability before confirming."}
+          </p>
+          <label className="block text-[12px] font-semibold text-[#596780] mb-1.5">
+            {isVi ? "Ngày trả xe mới *" : "New Drop-off Date *"}
+          </label>
+          <input
+            type="date"
+            min={minExtendDate}
+            value={newDropoffDate}
+            onChange={(e) => {
+              setNewDropoffDate(e.target.value);
+              setExtendError("");
+            }}
+            className="w-full h-[40px] px-3 text-[13px] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
+          />
+          {extendError && (
+            <div className="mt-3 p-3 rounded-[var(--radius-inner)] bg-[#FEF2F2] border border-[#FECACA] text-[12.5px] font-medium text-[#B91C1C]">
+              {extendError}
+            </div>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setExtendOpen(false)}
+            disabled={isExtending}
+            sx={{ textTransform: "none", color: "#596780" }}
+          >
+            {isVi ? "Hủy" : "Cancel"}
+          </Button>
+          <Button
+            onClick={handleConfirmExtend}
+            disabled={isExtending || !newDropoffDate}
+            variant="contained"
+            sx={{
+              backgroundColor: "var(--color-primary)",
+              textTransform: "none",
+              fontWeight: 600,
+              boxShadow: "none",
+              "&:hover": {
+                backgroundColor: "var(--color-primary-hover)",
+                boxShadow: "none",
+              },
+            }}
+          >
+            {isExtending ? (
+              <CircularProgress size={18} color="inherit" />
+            ) : isVi ? (
+              "Xác nhận gia hạn"
+            ) : (
+              "Confirm Extension"
             )}
           </Button>
         </DialogActions>

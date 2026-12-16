@@ -2,11 +2,13 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { CircularProgress, Pagination } from "@mui/material";
+import { CircularProgress, Dialog, DialogContent, Pagination } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
+import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import { downloadCsv } from "@/utils/csv";
+import OrderChatBox from "@/components/OrderChatBox";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
 import { Locale } from "@/i18n-config";
@@ -47,6 +49,7 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [chatOrder, setChatOrder] = useState<AdminOrder | null>(null);
 
   const statusLabels: Record<OrderStatus, string> = {
     open: isVi ? "Mới tạo" : "Open",
@@ -364,13 +367,25 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
                       </div>
                     </td>
                     <td className="py-3.5 px-3 align-top text-right">
-                      <Link
-                        href={`/${lang}/orders/${order.id}`}
-                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#139BA4] hover:underline"
-                      >
-                        <span>{isVi ? "Xem" : "View"}</span>
-                        <OpenInNewIcon sx={{ fontSize: "14px" }} />
-                      </Link>
+                      <div className="inline-flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setChatOrder(order)}
+                          className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#EA6A1F] hover:underline cursor-pointer"
+                        >
+                          <ChatBubbleOutlineOutlinedIcon
+                            sx={{ fontSize: "15px" }}
+                          />
+                          <span>Chat</span>
+                        </button>
+                        <Link
+                          href={`/${lang}/orders/${order.id}`}
+                          className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#139BA4] hover:underline"
+                        >
+                          <span>{isVi ? "Xem" : "View"}</span>
+                          <OpenInNewIcon sx={{ fontSize: "14px" }} />
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -390,6 +405,26 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
           </div>
         )}
       </div>
+
+      {/* Admin Live Chat Dialog */}
+      <Dialog
+        open={Boolean(chatOrder)}
+        onClose={() => setChatOrder(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogContent sx={{ p: 0 }}>
+          {chatOrder && (
+            <OrderChatBox
+              orderId={chatOrder.id}
+              orderCode={chatOrder.code}
+              isVi={isVi}
+              currentRole="admin"
+              compact
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </AdminShell>
   );
 }

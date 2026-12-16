@@ -27,6 +27,22 @@ export interface Login {
 }
 
 export type KycStatus = "none" | "pending" | "approved" | "rejected";
+export type LoyaltyTier = "bronze" | "silver" | "gold";
+
+export interface PointTransaction {
+  id: number;
+  order_id?: number | null;
+  points: number;
+  type: "earn" | "redeem";
+  description: string;
+  created_at: string;
+}
+
+export interface LoyaltySummary {
+  points: number;
+  tier: LoyaltyTier;
+  history: PointTransaction[];
+}
 
 export interface User {
   id: string;
@@ -39,6 +55,7 @@ export interface User {
   license_image_url?: string | null;
   kyc_status?: KycStatus;
   kyc_note?: string | null;
+  loyalty_points?: number;
 }
 
 export interface UpdateProfilePayload {

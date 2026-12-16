@@ -34,6 +34,8 @@ import {
   setCarFavoriteStatus,
 } from "@/redux/slice/product";
 import Notify from "../Notify";
+import AvailabilityCalendar from "./AvailabilityCalendar";
+import LocationsMap from "../LocationsMap";
 
 export default function ProductCarDetail({
   dictionary,
@@ -63,6 +65,7 @@ export default function ProductCarDetail({
   const [mounted, setMounted] = useState(false);
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
   const [bookedRanges, setBookedRanges] = useState<CarBookedRange[]>([]);
+  const [estimatedKm, setEstimatedKm] = useState<number>(150);
 
   useEffect(() => {
     setMounted(true);
@@ -268,6 +271,11 @@ export default function ProductCarDetail({
   })();
 
   const estimatedTotal = dailyRate * rentalDays;
+  const estimatedFuelLiters = Math.round((estimatedKm * 8) / 100);
+  const estimatedFuelCost = Number((estimatedFuelLiters * 1.0).toFixed(1));
+  const estimatedTripBudget = Number(
+    (estimatedTotal + estimatedFuelCost).toFixed(1),
+  );
 
   const specs = [
     {
@@ -547,6 +555,84 @@ export default function ProductCarDetail({
               </p>
             </div>
           )}
+
+          {/* Trip Fuel & Cost Estimator */}
+          <div className="mt-6 pt-6 border-t border-zinc-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 className="text-[16px] font-bold text-[#2B2D33]">
+                {isVi
+                  ? "Ước tính chi phí chuyến đi"
+                  : "Trip Cost & Fuel Estimator"}
+              </h2>
+              <span className="text-[12px] font-semibold text-[#139BA4] bg-[#E8F7F8] px-2.5 py-0.5 rounded-full">
+                {estimatedKm} km &bull; {rentalDays} {dictionary.day}
+              </span>
+            </div>
+
+            <div className="p-4 rounded-[var(--radius-inner)] bg-[#FAF8F5] border border-[#F3EAE2] space-y-3.5">
+              <div>
+                <div className="flex items-center justify-between text-[13px] mb-1.5">
+                  <span className="font-medium text-[#596780]">
+                    {isVi ? "Quãng đường dự kiến:" : "Estimated distance:"}
+                  </span>
+                  <span className="font-bold text-[#2B2D33]">
+                    {estimatedKm} km
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={1000}
+                  step={25}
+                  value={estimatedKm}
+                  onChange={(e) => setEstimatedKm(Number(e.target.value))}
+                  className="w-full accent-[#EA6A1F] cursor-pointer"
+                />
+                <div className="flex justify-between text-[11px] text-[#9CA3AF]">
+                  <span>0 km</span>
+                  <span>500 km</span>
+                  <span>1,000 km</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[#EFE3D7]">
+                <div className="p-2.5 rounded-xl bg-white border border-[#F3EAE2]">
+                  <p className="text-[11px] text-[#6B7280]">
+                    {isVi ? "Tiền thuê xe" : "Car Rental"}
+                  </p>
+                  <p className="text-[15px] font-bold text-[#2B2D33]">
+                    ${estimatedTotal}
+                  </p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-white border border-[#F3EAE2]">
+                  <p className="text-[11px] text-[#6B7280]">
+                    {isVi
+                      ? `Nhiên liệu (~${estimatedFuelLiters}L)`
+                      : `Est. Fuel (~${estimatedFuelLiters}L)`}
+                  </p>
+                  <p className="text-[15px] font-bold text-[#139BA4]">
+                    ~${estimatedFuelCost}
+                  </p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#FFF3EB] border border-[#FADAC1]">
+                  <p className="text-[11px] text-[#9A3412] font-semibold">
+                    {isVi ? "Tổng dự kiến" : "Est. Trip Total"}
+                  </p>
+                  <p className="text-[16px] font-extrabold text-[#EA6A1F]">
+                    ~${estimatedTripBudget}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Pickup & Drop-off Locations Map */}
+          <div className="mt-6 pt-6 border-t border-zinc-100">
+            <LocationsMap
+              isVi={isVi}
+              selectedLocationId={dataPickUpAndDropOff?.pickup_location_id}
+            />
+          </div>
         </div>
 
         {/* Right: Sticky Booking Card */}
@@ -554,6 +640,19 @@ export default function ProductCarDetail({
           <h2 className="text-[18px] font-bold text-[#2B2D33]">
             {isVi ? "Đặt xe ngay" : "Book this car"}
           </h2>
+
+          <div className="mt-4">
+            <AvailabilityCalendar
+              pickupDate={pickupDate}
+              dropoffDate={dropoffDate}
+              bookedRanges={bookedRanges}
+              isVi={isVi}
+              onSelectRange={(nextPickup, nextDropoff) => {
+                setPickupDate(nextPickup);
+                setDropoffDate(nextDropoff);
+              }}
+            />
+          </div>
 
           <div className="mt-4 space-y-3.5">
             <div>

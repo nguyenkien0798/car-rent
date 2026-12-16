@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { getDictionary } from "@/get-dictionary";
 import LoginForm from "../LoginForm";
+import GoogleSignInButton from "../GoogleSignInButton";
 import type { Login } from "@/types/auth";
 import { useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
@@ -85,6 +86,7 @@ export default function Login({
         handleChangeErrorMessage={handleChangeErrorMessage}
         isLoading={isLoading}
       />
+      <GoogleSignInButton lang={lang} callbackUrl={callbackUrl} />
     </div>
   );
 }

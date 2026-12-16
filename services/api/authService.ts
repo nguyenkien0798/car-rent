@@ -2,6 +2,7 @@ import {
   Register,
   Login,
   User,
+  LoyaltySummary,
   UpdateProfilePayload,
   ChangePasswordPayload,
   ForgotPasswordResponse,
@@ -165,5 +166,23 @@ export const submitKyc = async (
   formData.append("license_number", licenseNumber.trim());
   formData.append("file", file);
   const response = await instance.post("/v1/auth/kyc", formData);
+  return response.data.data;
+};
+
+export const loginWithGoogle = async (
+  idToken: string,
+): Promise<{
+  user: User;
+  access_token: string;
+  refresh_token: string;
+}> => {
+  const response = await httpRequest.post("/v1/auth/google", {
+    id_token: idToken,
+  });
+  return response.data.data;
+};
+
+export const getMyLoyalty = async (): Promise<LoyaltySummary> => {
+  const response = await instance.get("/v1/loyalty/me");
   return response.data.data;
 };

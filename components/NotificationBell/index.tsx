@@ -4,6 +4,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Badge, IconButton, Popover, Skeleton } from "@mui/material";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
+import AlarmOutlinedIcon from "@mui/icons-material/AlarmOutlined";
+import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
+import EventRepeatOutlinedIcon from "@mui/icons-material/EventRepeatOutlined";
+import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import { useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 import { getCookie } from "cookies-next";
@@ -133,7 +139,8 @@ export default function NotificationBell({
 
           if (
             incoming.type === "kyc_approved" ||
-            incoming.type === "kyc_rejected"
+            incoming.type === "kyc_rejected" ||
+            incoming.type === "loyalty_earned"
           ) {
             getMe()
               .then((me) => {
@@ -146,7 +153,8 @@ export default function NotificationBell({
 
           if (
             incoming.type === "order_status_updated" ||
-            incoming.type === "payment_succeeded"
+            incoming.type === "payment_succeeded" ||
+            incoming.type === "order_extended"
           ) {
             window.dispatchEvent(new Event("order:refresh"));
           }
@@ -156,10 +164,25 @@ export default function NotificationBell({
       }
     };
 
+    const handleChatMessage = (event: MessageEvent) => {
+      try {
+        const msg = JSON.parse(event.data);
+        if (msg) {
+          window.dispatchEvent(
+            new CustomEvent("chat:message", { detail: msg }),
+          );
+        }
+      } catch {
+        // Ignore malformed SSE chat payload
+      }
+    };
+
     eventSource.addEventListener("notification", handleIncoming);
+    eventSource.addEventListener("chat_message", handleChatMessage);
 
     return () => {
       eventSource.removeEventListener("notification", handleIncoming);
+      eventSource.removeEventListener("chat_message", handleChatMessage);
       eventSource.close();
     };
   }, [streamVersion, buildLocalizedLink, router, dispatch]);
@@ -296,11 +319,26 @@ export default function NotificationBell({
                   !item.is_read ? "bg-[#FFF7F0]/70" : "bg-white"
                 }`}
               >
-                <span
-                  className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
-                    !item.is_read ? "bg-[#EA6A1F]" : "bg-transparent"
-                  }`}
-                />
+                <span className="mt-0.5 shrink-0 flex items-center justify-center w-7 h-7 rounded-full bg-[#FAF8F5] border border-[#F3EAE2]">
+                  {item.type === "rental_reminder" ? (
+                    <AlarmOutlinedIcon sx={{ fontSize: "16px", color: "#EA6A1F" }} />
+                  ) : item.type === "loyalty_earned" ? (
+                    <WorkspacePremiumOutlinedIcon sx={{ fontSize: "16px", color: "#D97706" }} />
+                  ) : item.type === "order_extended" ? (
+                    <EventRepeatOutlinedIcon sx={{ fontSize: "16px", color: "#139BA4" }} />
+                  ) : item.type === "new_message" ? (
+                    <ChatBubbleOutlineOutlinedIcon sx={{ fontSize: "16px", color: "#EA6A1F" }} />
+                  ) : item.type === "kyc_approved" || item.type === "kyc_rejected" ? (
+                    <VerifiedUserOutlinedIcon sx={{ fontSize: "16px", color: "#139BA4" }} />
+                  ) : (
+                    <ReceiptLongOutlinedIcon
+                      sx={{
+                        fontSize: "16px",
+                        color: !item.is_read ? "#EA6A1F" : "#9CA3AF",
+                      }}
+                    />
+                  )}
+                </span>
                 <div className="min-w-0 flex-1">
                   <p
                     className={`text-[13px] leading-snug ${

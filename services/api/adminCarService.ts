@@ -33,6 +33,10 @@ export interface CarPayload {
 export interface LocationOption {
   id: number;
   name: string;
+  name_vi?: string;
+  address?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export type CarForEdit = Omit<CarDetail, "images"> & {

@@ -45,10 +45,14 @@ export default function PolicyPage({ params }: { params: { lang: Locale } }) {
           ],
         },
         {
-          title: "4. Chính sách bảo mật thông tin",
+          id: "personal-data",
+          title:
+            "4. Chính sách bảo vệ dữ liệu cá nhân & Xác minh GPLX/CCCD (Nghị định 13/2023/NĐ-CP)",
           items: [
-            "RentGo chỉ thu thập thông tin cần thiết để xác nhận đơn đặt xe và hỗ trợ khách hàng.",
-            "Mọi dữ liệu cá nhân và thông tin thanh toán được mã hóa và không chia sẻ cho bên thứ ba trái phép.",
+            "Mục đích thu thập: Số và ảnh chụp GPLX/CCCD chỉ được thu thập khi có sự đồng ý rõ ràng của khách hàng nhằm xác minh danh tính, kiểm tra điều kiện lái xe hợp pháp và thực hiện hợp đồng thuê xe tự lái.",
+            "Bảo mật & giới hạn truy cập: Hình ảnh giấy tờ được lưu trữ qua kết nối mã hóa HTTPS, chỉ nhân sự có thẩm quyền duyệt hồ sơ mới được phép xem; tuyệt đối không mua bán hay chia sẻ cho bên thứ ba trái phép (trừ trường hợp cơ quan nhà nước có thẩm quyền yêu cầu theo quy định pháp luật).",
+            "Thời hạn lưu trữ: Dữ liệu xác minh được lưu trữ trong thời gian tài khoản còn hoạt động để khách hàng không phải gửi lại nhiều lần khi thuê xe tiếp theo.",
+            "Quyền của chủ thể dữ liệu: Khách hàng có quyền xem lại, cập nhật, rút lại sự đồng ý hoặc yêu cầu xóa hoàn toàn ảnh chụp GPLX/CCCD bất kỳ lúc nào qua email support@rentgo.vn (sau khi hoàn tất mọi đơn thuê và nghĩa vụ phát sinh, nếu có).",
           ],
         },
       ]
@@ -76,10 +80,14 @@ export default function PolicyPage({ params }: { params: { lang: Locale } }) {
           ],
         },
         {
-          title: "4. Privacy Policy",
+          id: "personal-data",
+          title:
+            "4. Personal Data Protection & Driver's License Verification (Decree 13/2023/ND-CP)",
           items: [
-            "RentGo collects only the information needed to fulfill bookings and support customers.",
-            "Personal and payment details are encrypted and never sold to unauthorized third parties.",
+            "Purpose of collection: Driver's license/ID numbers and photos are collected only with explicit user consent to verify driver eligibility and fulfill self-drive rental agreements.",
+            "Security & restricted access: Uploaded documents are transmitted over HTTPS and accessible only to authorized verification staff. We never sell or share your documents with unauthorized third parties, except when required by law.",
+            "Retention: Verification records are kept while your account remains active so you do not have to re-upload documents for future bookings.",
+            "Your data rights: You may access, update, withdraw consent, or request permanent deletion of your ID/license photos at any time via support@rentgo.vn once all active rentals are completed.",
           ],
         },
       ];
@@ -105,7 +113,8 @@ export default function PolicyPage({ params }: { params: { lang: Locale } }) {
           {sections.map((section) => (
             <section
               key={section.title}
-              className="p-5 rounded-[var(--radius-inner)] bg-[#FAF8F5] border border-[#F3EAE2]"
+              id={"id" in section ? section.id : undefined}
+              className="p-5 rounded-[var(--radius-inner)] bg-[#FAF8F5] border border-[#F3EAE2] scroll-mt-6"
             >
               <h2 className="text-[17px] font-bold text-[#2B2D33]">
                 {section.title}
