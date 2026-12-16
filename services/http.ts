@@ -1,5 +1,6 @@
 import { deleteCookie, getCookie } from "cookies-next";
 import { API_BASE_URL } from "./config";
+import { getAcceptLanguageHeader, resolveLocale } from "./locale";
 
 export type QueryParamValue = string | number | boolean | null | undefined;
 
@@ -48,7 +49,7 @@ export const customFetch = async <T>(
   const baseUrl = API_BASE_URL;
   const cleanUrl = url.replace(/^\/+/, "");
   const endpoint = buildApiUrl(`${baseUrl}/${cleanUrl}`, options.query);
-  const locale = options.lang || "vi";
+  const locale = resolveLocale(options.lang);
   const clientAccessToken =
     typeof window !== "undefined" ? getCookie("access_token") : undefined;
 
@@ -56,7 +57,7 @@ export const customFetch = async <T>(
     method: options.method || "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept-Language": locale === "en" ? "en-US" : "vi",
+      "Accept-Language": getAcceptLanguageHeader(locale),
       ...(clientAccessToken
         ? { Authorization: `Bearer ${clientAccessToken}` }
         : {}),

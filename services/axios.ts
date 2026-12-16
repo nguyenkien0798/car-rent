@@ -5,13 +5,13 @@ import axios from "axios";
 import { API_BASE_URL } from "./config";
 import { handleUnauthorized, refreshToken } from "./api/authService";
 import { getCookie } from "cookies-next";
+import { getAcceptLanguageHeader } from "./locale";
 
 export const instance = axios.create({
   baseURL: API_BASE_URL,
 });
 
 instance.interceptors.request.use(async (config: any) => {
-  const locale = getCookie("locale");
   const accessToken = getCookie("access_token");
   const isFormData =
     typeof FormData !== "undefined" && config.data instanceof FormData;
@@ -19,7 +19,7 @@ instance.interceptors.request.use(async (config: any) => {
   config.headers = {
     ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     ...(!isFormData ? { "Content-Type": "application/json" } : {}),
-    "Accept-Language": `${locale === "en" ? "en-US" : "vi"}`,
+    "Accept-Language": getAcceptLanguageHeader(),
     ...config.headers,
   };
 

@@ -10,6 +10,7 @@ import {
 import { post, get, instance } from "../axios";
 import { API_BASE_URL } from "../config";
 import { customFetch } from "../http";
+import { getAcceptLanguageHeader, resolveLocale } from "../locale";
 import axios from "axios";
 import { getCookie, setCookie } from "cookies-next";
 import { store } from "@/redux/store";
@@ -23,10 +24,15 @@ const httpRequest = axios.create({
   },
 });
 
+httpRequest.interceptors.request.use((config) => {
+  config.headers["Accept-Language"] = getAcceptLanguageHeader();
+  return config;
+});
+
 let isRedirectingToLogin = false;
 
 export const handleUnauthorized = () => {
-  const currentLocale = getCookie("locale") === "en" ? "en" : "vi";
+  const currentLocale = resolveLocale();
   store.dispatch(logoutRefreshToken());
 
   if (typeof window !== "undefined" && !isRedirectingToLogin) {
