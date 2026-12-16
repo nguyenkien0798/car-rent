@@ -10,6 +10,7 @@ import EventRepeatOutlinedIcon from "@mui/icons-material/EventRepeatOutlined";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import { useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 import { getCookie } from "cookies-next";
@@ -177,15 +178,62 @@ export default function NotificationBell({
       }
     };
 
+    const handleSosAlert = (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data) {
+          window.dispatchEvent(new CustomEvent("sos:alert", { detail: data }));
+          const sosUrl = `/${lang}/admin/sos`;
+          toast.error(
+            <div className="cursor-pointer">
+              <p className="font-extrabold text-[13px]">
+                {lang === "vi"
+                  ? "🚨 CẢNH BÁO CỨU HỘ SOS MỚI!"
+                  : "🚨 NEW EMERGENCY SOS ALERT!"}
+              </p>
+              <p className="text-[12px] opacity-95 mt-0.5">
+                {data.order_code ? `#${data.order_code} • ` : ""}
+                {data.customer_name || data.car_name || ""} —{" "}
+                <span className="underline font-bold">
+                  {lang === "vi" ? "Xem ngay" : "View now"}
+                </span>
+              </p>
+            </div>,
+            {
+              autoClose: 10000,
+              onClick: () => router.push(sosUrl),
+            },
+          );
+        }
+      } catch {
+        // Ignore malformed SSE SOS payload
+      }
+    };
+
+    const handleSosUpdated = (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data) {
+          window.dispatchEvent(new CustomEvent("sos:updated", { detail: data }));
+        }
+      } catch {
+        // Ignore malformed SSE SOS update payload
+      }
+    };
+
     eventSource.addEventListener("notification", handleIncoming);
     eventSource.addEventListener("chat_message", handleChatMessage);
+    eventSource.addEventListener("sos_alert", handleSosAlert);
+    eventSource.addEventListener("sos_updated", handleSosUpdated);
 
     return () => {
       eventSource.removeEventListener("notification", handleIncoming);
       eventSource.removeEventListener("chat_message", handleChatMessage);
+      eventSource.removeEventListener("sos_alert", handleSosAlert);
+      eventSource.removeEventListener("sos_updated", handleSosUpdated);
       eventSource.close();
     };
-  }, [streamVersion, buildLocalizedLink, router, dispatch]);
+  }, [streamVersion, buildLocalizedLink, router, dispatch, lang]);
 
   const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -320,7 +368,11 @@ export default function NotificationBell({
                 }`}
               >
                 <span className="mt-0.5 shrink-0 flex items-center justify-center w-7 h-7 rounded-full bg-[#FAF8F5] border border-[#F3EAE2]">
-                  {item.type === "rental_reminder" ? (
+                  {item.type === "sos_alert" || item.type === "sos_updated" ? (
+                    <ReportProblemOutlinedIcon
+                      sx={{ fontSize: "16px", color: "#DC2626" }}
+                    />
+                  ) : item.type === "rental_reminder" ? (
                     <AlarmOutlinedIcon sx={{ fontSize: "16px", color: "#EA6A1F" }} />
                   ) : item.type === "loyalty_earned" ? (
                     <WorkspacePremiumOutlinedIcon sx={{ fontSize: "16px", color: "#D97706" }} />

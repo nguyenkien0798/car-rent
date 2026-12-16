@@ -1,4 +1,4 @@
-﻿/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
@@ -12,6 +12,8 @@ import { getDictionary } from "@/get-dictionary";
 import { Controller } from "react-hook-form";
 import AppSelect from "@/components/common/AppSelect";
 import { InputAdornment } from "@mui/material";
+import { useParams } from "next/navigation";
+import { useLocations } from "@/hooks/useLocations";
 
 const compactControlSx = {
   "& .MuiOutlinedInput-root": {
@@ -33,7 +35,7 @@ const compactControlSx = {
     },
     "&.Mui-focused": {
       backgroundColor: "#FFFFFF",
-      boxShadow: "0 0 0 3px rgba(79, 70, 229, 0.12)",
+      boxShadow: "0 0 0 3px rgba(234, 106, 31, 0.14)",
       "& fieldset": {
         borderColor: "var(--color-primary)",
       },
@@ -94,10 +96,17 @@ const FilterPickAndDrop = ({
   const locationField = isPickUp ? "pickup_location_id" : "dropoff_location_id";
   const dateField = isPickUp ? "pickup_date" : "dropoff_date";
 
-  const cityOptions = [
-    { value: "1", label: dictionary.danang },
-    { value: "2", label: dictionary.quangnam },
-  ];
+  const routeParams = useParams<{ lang?: string }>();
+  const isVi = routeParams?.lang !== "en";
+  const locations = useLocations([
+    { id: 1, name: "Da Nang", name_vi: dictionary.danang },
+    { id: 2, name: "Quang Nam", name_vi: dictionary.quangnam },
+  ]);
+
+  const cityOptions = locations.map((loc) => ({
+    value: String(loc.id),
+    label: isVi && loc.name_vi ? loc.name_vi : loc.name,
+  }));
 
   const dateValue = isPickUp
     ? watch("pickup_date")

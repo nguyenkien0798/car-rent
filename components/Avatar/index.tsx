@@ -60,7 +60,7 @@ const Avatar = ({
   const isAdmin = user?.role?.toLowerCase() === "admin";
 
   const redirectAdminPage = () => {
-    router.push(`/${lang}/admin/cars`);
+    router.push(`/${lang}/admin`);
   };
 
   const redirectFavoritesPage = () => {

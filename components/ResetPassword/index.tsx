@@ -125,14 +125,12 @@ export default function ResetPassword({
             <label className="block text-[13px] font-semibold text-[#2B2D33] mb-1.5">
               {dictionary.newPasswordLabel}
             </label>
-            <div className="relative flex items-center">
+            <div className="flex items-center gap-2.5 h-[42px] px-3.5 bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus-within:border-[#EA6A1F]">
               <LockOutlinedIcon
                 sx={{
                   fontSize: "18px",
                   color: "#9CA3AF",
-                  position: "absolute",
-                  left: "12px",
-                  pointerEvents: "none",
+                  flexShrink: 0,
                 }}
               />
               <input
@@ -143,7 +141,7 @@ export default function ResetPassword({
                   setNewPassword(e.target.value);
                   setErrorMessage("");
                 }}
-                className="w-full h-[42px] pl-10 pr-3.5 text-[14px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
+                className="flex-1 min-w-0 h-full text-[14px] text-[#2B2D33] bg-transparent focus:outline-none"
               />
             </div>
           </div>
@@ -152,14 +150,12 @@ export default function ResetPassword({
             <label className="block text-[13px] font-semibold text-[#2B2D33] mb-1.5">
               {dictionary.confirmPasswordLabel}
             </label>
-            <div className="relative flex items-center">
+            <div className="flex items-center gap-2.5 h-[42px] px-3.5 bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus-within:border-[#EA6A1F]">
               <LockOutlinedIcon
                 sx={{
                   fontSize: "18px",
                   color: "#9CA3AF",
-                  position: "absolute",
-                  left: "12px",
-                  pointerEvents: "none",
+                  flexShrink: 0,
                 }}
               />
               <input
@@ -170,7 +166,7 @@ export default function ResetPassword({
                   setConfirmPassword(e.target.value);
                   setErrorMessage("");
                 }}
-                className="w-full h-[42px] pl-10 pr-3.5 text-[14px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
+                className="flex-1 min-w-0 h-full text-[14px] text-[#2B2D33] bg-transparent focus:outline-none"
               />
             </div>
           </div>

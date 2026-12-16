@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
@@ -11,9 +11,11 @@ import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
+import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import { Locale } from "@/i18n-config";
 import { RootState } from "@/redux/store";
+import { getAdminSosList } from "@/services/api/sosService";
 
 export type AdminSection =
   | "dashboard"
@@ -22,7 +24,8 @@ export type AdminSection =
   | "coupons"
   | "users"
   | "reviews"
-  | "kyc";
+  | "kyc"
+  | "sos";
 
 interface AdminShellProps {
   lang: Locale;
@@ -39,6 +42,7 @@ export default function AdminShell({
   const isVi = lang === "vi";
   const { user, isLoadingUser } = useSelector((state: RootState) => state.auth);
   const isAdmin = user?.role === "admin";
+  const [openSosCount, setOpenSosCount] = useState(0);
 
   useEffect(() => {
     if (isLoadingUser) return;
@@ -46,6 +50,30 @@ export default function AdminShell({
       router.replace(`/${lang}`);
     }
   }, [isLoadingUser, isAdmin, lang, router]);
+
+  useEffect(() => {
+    if (isLoadingUser || !isAdmin) return;
+    let cancelled = false;
+
+    const refreshSosCount = () => {
+      getAdminSosList({ page: 1, limit: 1, status: "open" })
+        .then((res) => {
+          if (!cancelled) setOpenSosCount(res?.pagination?.total ?? 0);
+        })
+        .catch(() => {
+          // Ignore silent badge refresh error
+        });
+    };
+
+    refreshSosCount();
+    window.addEventListener("sos:alert", refreshSosCount);
+    window.addEventListener("sos:updated", refreshSosCount);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("sos:alert", refreshSosCount);
+      window.removeEventListener("sos:updated", refreshSosCount);
+    };
+  }, [isLoadingUser, isAdmin]);
 
   if (isLoadingUser || !isAdmin) {
     return (
@@ -71,6 +99,7 @@ export default function AdminShell({
     href: string;
     label: string;
     icon: React.ReactNode;
+    badge?: number;
   }[] = [
     {
       key: "dashboard",
@@ -114,6 +143,13 @@ export default function AdminShell({
       label: isVi ? "Duyệt KYC" : "KYC Review",
       icon: <VerifiedUserOutlinedIcon sx={{ fontSize: "19px" }} />,
     },
+    {
+      key: "sos",
+      href: `/${lang}/admin/sos`,
+      label: isVi ? "Cứu hộ SOS" : "SOS Rescue",
+      icon: <ReportProblemOutlinedIcon sx={{ fontSize: "19px" }} />,
+      badge: openSosCount,
+    },
   ];
 
   return (
@@ -142,7 +178,12 @@ export default function AdminShell({
                 }`}
               >
                 {item.icon}
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {item.badge ? (
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-600 text-white">
+                    {item.badge > 99 ? "99+" : item.badge}
+                  </span>
+                ) : null}
               </Link>
             );
           })}

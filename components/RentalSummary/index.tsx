@@ -203,13 +203,13 @@ export default function RentalSummary({
           </div>
         </div>
 
-        <div className="my-8 border-[1px] border-solid broder-[var(--color-border-accent-soft)]"></div>
+        <div className="my-8 border-[1px] border-solid border-[var(--color-border-accent-soft)]"></div>
 
         <div className="flex justify-between">
           <p className="xs:text-[12px] sm:text-[16px] text-[#90A3BF] font-medium xs:leading-[15px] sm:leading-[24px]">
             {dictionary.payment.subtotal}
           </p>
-          <p className="text-[16px] text-[#1A202C] font-semibold leading[24px]">
+          <p className="text-[16px] text-[#1A202C] font-semibold leading-[24px]">
             ${ordersSummary?.subtotal}
           </p>
         </div>

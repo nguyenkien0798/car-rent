@@ -1,4 +1,4 @@
-﻿/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React, { useEffect, useRef } from "react";
@@ -9,7 +9,9 @@ import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined
 import { getDictionary } from "@/get-dictionary";
 import dayjs from "dayjs";
 import { Controller } from "react-hook-form";
+import { useParams } from "next/navigation";
 import AppSelect from "@/components/common/AppSelect";
+import { useLocations } from "@/hooks/useLocations";
 
 const styleDatePicker = {
   "&.MuiStack-root": {
@@ -34,7 +36,7 @@ const styleDatePicker = {
     },
     "&.Mui-focused": {
       backgroundColor: "#FFFFFF",
-      boxShadow: "0 0 0 3px rgba(79, 70, 229, 0.12)",
+      boxShadow: "0 0 0 3px rgba(234, 106, 31, 0.14)",
       "& fieldset": {
         borderColor: "var(--color-primary)",
       },
@@ -74,6 +76,16 @@ export default function RentalInfo({
   dropoff_location_id: string;
 }) {
   const today = new Date();
+  const routeParams = useParams<{ lang?: string }>();
+  const isVi = routeParams?.lang !== "en";
+  const locations = useLocations([
+    { id: 1, name: "Da Nang", name_vi: dictionary.common.danang },
+    { id: 2, name: "Quang Nam", name_vi: dictionary.common.quangnam },
+  ]);
+  const locationOptions = locations.map((loc) => ({
+    value: String(loc.id),
+    label: isVi && loc.name_vi ? loc.name_vi : loc.name,
+  }));
 
   const elementRef = useRef<HTMLDivElement | null>(null)  
 
@@ -136,10 +148,7 @@ export default function RentalInfo({
                       onChange={(e) => {
                         field.onChange(e);
                       }}
-                      options={[
-                        { value: "1", label: dictionary.common.danang },
-                        { value: "2", label: dictionary.common.quangnam },
-                      ]}
+                      options={locationOptions}
                     />
                   );
                 }}
@@ -216,10 +225,7 @@ export default function RentalInfo({
                       onChange={(e) => {
                         field.onChange(e);
                       }}
-                      options={[
-                        { value: "1", label: dictionary.common.danang },
-                        { value: "2", label: dictionary.common.quangnam },
-                      ]}
+                      options={locationOptions}
                     />
                   );
                 }}

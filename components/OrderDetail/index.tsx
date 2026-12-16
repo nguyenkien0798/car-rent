@@ -38,6 +38,7 @@ import {
 import { VietQrPaymentData } from "@/types/payment";
 import VietQrCard from "../VietQrCard";
 import OrderChatBox from "../OrderChatBox";
+import OrderSosSection from "../OrderSosSection";
 
 function OrderDetailSkeleton() {
   return (
@@ -574,6 +575,13 @@ export default function OrderDetail({
           </div>
 
           {vietQrData && <VietQrCard data={vietQrData} isVi={isVi} />}
+
+          <OrderSosSection
+            orderId={orderDetail.id}
+            orderStatus={orderDetail.status}
+            defaultPhone={orderDetail.phone_number}
+            isVi={isVi}
+          />
 
           <OrderChatBox
             orderId={orderDetail.id}

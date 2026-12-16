@@ -31,6 +31,7 @@ export async function generateMetadata({
     description,
     keywords: [
       car.name,
+      ...(car.brand ? [car.brand] : []),
       car.car_type,
       "RentGo",
       "car rental",
@@ -68,33 +69,125 @@ export default async function CarDetailPage({
     getCarReviews(params.car_id, 4, 1, params.lang),
   ]);
 
-  const schema = {
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://rentgo.vn"
+  ).replace(/\/+$/, "");
+  const pageUrl = `${siteUrl}/${params.lang}/cars/${params.car_id}`;
+  const isVi = params.lang === "vi";
+
+  const reviewItems = listCarReview?.items ?? [];
+  const reviewCount =
+    listCarReview?.pagination?.total ?? reviewItems.length ?? 0;
+  const ratingValue = Number(car.avg_rating ?? 0);
+  const effectivePrice =
+    car.sale_price && car.sale_price > 0 && car.sale_price < car.price
+      ? car.sale_price
+      : car.price;
+  const priceValidUntil = new Date(
+    Date.now() + 365 * 24 * 60 * 60 * 1000,
+  )
+    .toISOString()
+    .split("T")[0];
+
+  const carSchema = {
     "@context": "https://schema.org",
-    "@type": "Car",
+    "@type": ["Product", "Car"],
+    sku: `RENTGO-${car.id}`,
     name: car.name,
-    description: car.description,
-    image: car.images.map((item: ImageCarDetail) => item.image_url),
+    description:
+      car.description ||
+      (isVi
+        ? `Thuê xe ${car.name} giá tốt tại RentGo.`
+        : `Rent ${car.name} at great daily rates on RentGo.`),
+    image: (car.images ?? []).map((item: ImageCarDetail) => item.image_url),
+    url: pageUrl,
     brand: {
       "@type": "Brand",
-      name: "RentGo",
+      name: car.brand || "RentGo",
     },
-    vehicleType: car.car_type,
+    bodyType: car.car_type,
+    vehicleTransmission: car.steering,
     seatingCapacity: car.capacity,
-    fuelType: car.gasoline ? "Gasoline" : "Unknown",
+    fuelType: car.gasoline ? "Gasoline" : undefined,
     offers: {
       "@type": "Offer",
-      price: car.sale_price || car.price,
+      price: effectivePrice,
       priceCurrency: "USD",
+      priceValidUntil,
       availability: "https://schema.org/InStock",
-      url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://rentgo.vn"}/${params.lang}/cars/${params.car_id}`,
+      url: pageUrl,
+      seller: {
+        "@type": "Organization",
+        name: "RentGo",
+        url: siteUrl,
+      },
     },
+    ...(reviewCount > 0 && ratingValue > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(ratingValue.toFixed(1)),
+            reviewCount,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+    ...(reviewItems.length > 0
+      ? {
+          review: reviewItems.map((rev) => ({
+            "@type": "Review",
+            author: {
+              "@type": "Person",
+              name: rev.user_name || "RentGo Customer",
+            },
+            datePublished: rev.created_at,
+            reviewBody: rev.content,
+            reviewRating: {
+              "@type": "Rating",
+              ratingValue: rev.rating,
+              bestRating: 5,
+              worstRating: 1,
+            },
+          })),
+        }
+      : {}),
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: isVi ? "Trang chủ" : "Home",
+        item: `${siteUrl}/${params.lang}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: isVi ? "Xe cho thuê" : "Cars",
+        item: `${siteUrl}/${params.lang}/category`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: car.name,
+        item: pageUrl,
+      },
+    ],
   };
 
   return (
     <div className="max-w-[1312px] mx-auto pt-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(carSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
       {/* Car Detail */}

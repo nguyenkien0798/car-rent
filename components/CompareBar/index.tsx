@@ -36,7 +36,7 @@ export default function CompareBar({
   return (
     <>
       {/* Floating Bottom Bar */}
-      <div className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-[820px] bg-white rounded-[18px] shadow-[0_16px_44px_-12px_rgba(30,36,48,0.28)] border border-[#F3E5D8] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[820px] bg-white rounded-[18px] shadow-[0_16px_44px_-12px_rgba(30,36,48,0.28)] border border-[#F3E5D8] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
           <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#2B2D33]">
             <CompareArrowsIcon sx={{ fontSize: "18px", color: "#139BA4" }} />

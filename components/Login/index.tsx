@@ -63,8 +63,20 @@ export default function Login({
         setErrorMessage(data.message);
         setIsLoading(false);
       }
-    } catch {
-      setErrorMessage(dictionary.signInError);
+    } catch (error: unknown) {
+      let msg = dictionary.signInError;
+      if (error instanceof Error) {
+        const jsonStart = error.message.indexOf("{");
+        if (jsonStart !== -1) {
+          try {
+            const parsed = JSON.parse(error.message.slice(jsonStart));
+            if (parsed?.message) msg = parsed.message;
+          } catch {
+            // Keep default localized error message
+          }
+        }
+      }
+      setErrorMessage(msg);
       setIsLoading(false);
     }
   };

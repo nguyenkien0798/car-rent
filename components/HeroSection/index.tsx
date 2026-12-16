@@ -16,6 +16,7 @@ import { Locale } from "@/i18n-config";
 import { RootState } from "@/redux/store";
 import { saveDataPickUpAndDropOff } from "@/redux/slice/product";
 import { appendQueryString } from "@/utils/helpers";
+import { useLocations } from "@/hooks/useLocations";
 import { Types } from "@/types/product";
 
 export default function HeroSection({
@@ -29,6 +30,11 @@ export default function HeroSection({
 }) {
   const router = useRouter();
   const dispatch = useDispatch();
+  const isVi = lang === "vi";
+  const locations = useLocations([
+    { id: 1, name: "Da Nang", name_vi: dictionary.common.danang },
+    { id: 2, name: "Quang Nam", name_vi: dictionary.common.quangnam },
+  ]);
   const { dataPickUpAndDropOff } = useSelector(
     (state: RootState) => state.product,
   );
@@ -153,8 +159,11 @@ export default function HeroSection({
                     className="flex-1 min-w-0 h-full text-[13px] text-[#4B5563] bg-transparent focus:outline-none cursor-pointer"
                   >
                     <option value="">{dictionary.common.selectYourCity}</option>
-                    <option value="1">{dictionary.common.danang}</option>
-                    <option value="2">{dictionary.common.quangnam}</option>
+                    {locations.map((loc) => (
+                      <option key={loc.id} value={String(loc.id)}>
+                        {isVi && loc.name_vi ? loc.name_vi : loc.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -226,8 +235,11 @@ export default function HeroSection({
                     className="flex-1 min-w-0 h-full text-[13px] text-[#4B5563] bg-transparent focus:outline-none cursor-pointer"
                   >
                     <option value="">{dictionary.common.selectYourCity}</option>
-                    <option value="1">{dictionary.common.danang}</option>
-                    <option value="2">{dictionary.common.quangnam}</option>
+                    {locations.map((loc) => (
+                      <option key={loc.id} value={String(loc.id)}>
+                        {isVi && loc.name_vi ? loc.name_vi : loc.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
