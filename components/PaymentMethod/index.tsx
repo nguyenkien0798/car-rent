@@ -1,30 +1,10 @@
 import React from "react";
-import Radio from "@mui/joy/Radio";
-import RadioGroup from "@mui/joy/RadioGroup";
 import { getDictionary } from "@/get-dictionary";
 import PaypalImage from "../../public/images/PayPal.png";
 import CODImage from "../../public/images/cod.png";
 import Image from "next/image";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
-
-const styleRadioButton = {
-  "& .MuiRadio-label": {
-    fontSize: { xs: "14px", sm: "16px" },
-  },
-  "& .MuiRadio-icon": {
-    color: "var(--color-primary) !important",
-  },
-  "&.MuiRadio-root": {
-    display: "flex",
-    alignItems: "center",
-  },
-  "& .MuiRadio-radio": {
-    width: "16px",
-    height: "16px",
-    backgroundColor: "#FFFFFF !important",
-    border: "1px solid #90A3BF",
-  },
-};
+import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 
 export default function PaymentMethod({
   dictionary,
@@ -35,82 +15,126 @@ export default function PaymentMethod({
   paymentMethod: number;
   handleChangePaymentMethod: (value: number) => void;
 }) {
+  const isVi = dictionary?.common?.statusPaid !== "Paid";
+
+  const methods = [
+    {
+      id: 3,
+      title: isVi ? "Chuyển khoản VietQR" : "VietQR Bank Transfer",
+      subtitle: isVi
+        ? "Quét mã QR ngân hàng 24/7 — nhanh chóng, không mất phí"
+        : "Scan bank QR 24/7 — instant & zero processing fee",
+      badge: isVi ? "Phổ biến" : "Popular",
+      icon: (
+        <div className="w-11 h-11 rounded-xl bg-[#FFF3EB] border border-[#FADAC1] flex items-center justify-center shrink-0">
+          <QrCode2OutlinedIcon sx={{ fontSize: "24px", color: "#EA6A1F" }} />
+        </div>
+      ),
+    },
+    {
+      id: 2,
+      title: dictionary.payment.cod,
+      subtitle: isVi
+        ? "Thanh toán tiền mặt hoặc quẹt thẻ khi nhận xe"
+        : "Pay directly in cash or card upon vehicle pickup",
+      icon: (
+        <div className="w-14 h-11 rounded-xl bg-white border border-zinc-200 flex items-center justify-center shrink-0 p-1">
+          <Image
+            src={CODImage}
+            alt="COD"
+            className="w-[42px] h-[38px] object-contain"
+          />
+        </div>
+      ),
+    },
+    {
+      id: 1,
+      title: "PayPal",
+      subtitle: isVi
+        ? "Thanh toán quốc tế bảo mật qua tài khoản PayPal hoặc thẻ Visa/Mastercard"
+        : "Secure international payment via PayPal or credit/debit card",
+      icon: (
+        <div className="px-2.5 h-11 rounded-xl bg-white border border-zinc-200 flex items-center justify-center shrink-0">
+          <Image
+            src={PaypalImage}
+            alt="PayPal"
+            className="w-[78px] h-[20px] object-contain"
+          />
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div className="mt-[32px] w-full h-fit bg-white rounded-[var(--radius-card)]">
+    <div className="w-full h-fit bg-white rounded-[20px] border border-[#F3E5D8] shadow-[0_4px_20px_-6px_rgba(30,36,48,0.06)]">
       <div className="xs:p-4 sm:p-6">
-        <div className="flex justify-between">
-          <div className="flex flex-col">
-            <p className="xs:text-[16px] sm:text-[20px] text-[#1A202C] font-bold xs:leading-[24px] sm:leading-[30px] tracking-[-3%]">
-              {dictionary.payment.paymentMethod}
-            </p>
-            <p className="mt-1 xs:text-[12px] sm:text-[14px] text-[#90A3BF] font-medium xs:leading-[15px] sm:leading-[21px] tracking-[-2%]">
-              {dictionary.payment.pleaseEnterYourPaymentMethod}
-            </p>
+        <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#F3EAE2]">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#FFF3EB] text-[#EA6A1F] flex items-center justify-center shrink-0">
+              <CreditCardOutlinedIcon sx={{ fontSize: "20px" }} />
+            </div>
+            <div>
+              <p className="xs:text-[16px] sm:text-[19px] text-[#1E2430] font-bold leading-snug">
+                {dictionary.payment.paymentMethod}
+              </p>
+              <p className="mt-0.5 text-[13px] text-[#6B7280] font-medium">
+                {dictionary.payment.pleaseEnterYourPaymentMethod}
+              </p>
+            </div>
           </div>
-          <div className="flex xs:items-start sm:items-end">
-            <p className="xs:text-[12px] sm:text-[14px] text-[#90A3BF] font-medium xs:leading-[15px] sm:leading-[21px] tracking-[-2%]">
-              {dictionary.payment.step3Of4}
-            </p>
-          </div>
+          <span className="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#F3EAE2] text-[11.5px] font-bold text-[#6B7280] shrink-0">
+            {dictionary.payment.step3Of4}
+          </span>
         </div>
 
-        <div className="mt-[32px]">
-          <RadioGroup
-            defaultValue={paymentMethod}
-            onChange={(e) => handleChangePaymentMethod(+e.target.value)}
-          >
-            <div className="px-[32px] py-[16px] flex items-center justify-between bg-[#F6F7F9] rounded-[var(--radius-inner)]">
-              <Radio
-                checkedIcon={
-                  <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
-                    <div className="w-2 h-2 bg-[var(--color-primary)] rounded-[50%]"></div>
-                  </div>
-                }
-                sx={styleRadioButton}
-                value={1}
-                label="Paypal"
-                variant="soft"
-              />
-              <Image
-                src={PaypalImage}
-                alt=""
-                className="xs:w-[96px] sm:w-[100px] sm:h-[24px] xs:h-[20px]"
-              />
-            </div>
-            <div className="mt-[24px] px-[32px] flex items-center justify-between bg-[#F6F7F9] rounded-[var(--radius-inner)]">
-              <div className=" py-[16px]">
-                <Radio
-                  checkedIcon={
-                    <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
-                      <div className="w-2 h-2 bg-[var(--color-primary)] rounded-[50%]"></div>
-                    </div>
-                  }
-                  sx={styleRadioButton}
-                  value={2}
-                  label={dictionary.payment.cod}
-                  variant="soft"
-                />
-              </div>
-              <Image src={CODImage} alt="" className="w-[56px] h-[52px]" />
-            </div>
+        <div className="mt-5 space-y-3">
+          {methods.map((method) => {
+            const isSelected = paymentMethod === method.id;
+            return (
+              <button
+                key={method.id}
+                type="button"
+                onClick={() => handleChangePaymentMethod(method.id)}
+                className={`w-full text-left px-4 sm:px-5 py-4 rounded-[14px] border-2 flex items-center justify-between gap-4 transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-[#FFF8F3] border-[#EA6A1F] shadow-xs"
+                    : "bg-[#FAF8F5] border-transparent hover:border-[#FADAC1] hover:bg-white"
+                }`}
+              >
+                <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                  <span
+                    className={`mt-0.5 sm:mt-0 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                      isSelected
+                        ? "border-[#EA6A1F] bg-white"
+                        : "border-[#9CA3AF] bg-white"
+                    }`}
+                  >
+                    {isSelected && (
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#EA6A1F]" />
+                    )}
+                  </span>
 
-            <div className="mt-[24px] px-[32px] py-[16px] flex items-center justify-between bg-[#F6F7F9] rounded-[var(--radius-inner)]">
-              <Radio
-                checkedIcon={
-                  <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
-                    <div className="w-2 h-2 bg-[var(--color-primary)] rounded-[50%]"></div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[14.5px] font-bold text-[#1E2430]">
+                        {method.title}
+                      </span>
+                      {method.badge && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#E8F7F8] text-[#0E7C84] text-[10.5px] font-bold">
+                          {method.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-[12px] text-[#6B7280] leading-snug">
+                      {method.subtitle}
+                    </p>
                   </div>
-                }
-                sx={styleRadioButton}
-                value={3}
-                label="VietQR (Chuyển khoản ngân hàng / Bank Transfer)"
-                variant="soft"
-              />
-              <div className="w-11 h-11 rounded-xl bg-[#FFF3EB] border border-[#FADAC1] flex items-center justify-center shrink-0">
-                <QrCode2OutlinedIcon sx={{ fontSize: "24px", color: "#EA6A1F" }} />
-              </div>
-            </div>
-          </RadioGroup>
+                </div>
+
+                {method.icon}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

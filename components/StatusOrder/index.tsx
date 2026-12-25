@@ -1,5 +1,10 @@
 import { getDictionary } from "@/get-dictionary";
 import React from "react";
+import {
+  ORDER_STATUS_BADGE,
+  OrderStatus,
+  getOrderStatusLabel,
+} from "@/utils/orderLifecycle";
 
 export default function StatusOrder({
   status,
@@ -8,38 +13,18 @@ export default function StatusOrder({
   status: string;
   dictionary: Awaited<ReturnType<typeof getDictionary>>;
 }) {
-  const renderStatus = () => {
-    switch (status) {
-      case "open":
-        return (
-          <div className="w-[150px] py-2 px-4 rounded-[var(--radius-card)] bg-[#ccc]">
-            <p className="text-white font-bold">{dictionary.common.statusOpen}</p>
-          </div>
-        );
-      case "pending":
-        return (
-          <div className="w-[150px] py-2 px-4 rounded-[var(--radius-card)] bg-[#FFD700]">
-            <p className="text-white font-bold">{dictionary.common.statusPending}</p>
-          </div>
-        );
-      case "paid":
-        return (
-          <div className="w-[150px] py-2 px-4 rounded-[var(--radius-card)] bg-[#32CD32]">
-            <p className="text-white font-bold">{dictionary.common.statusPaid}</p>
-          </div>
-        );
-      case "cancelled":
-        return (
-          <div className="w-[150px] py-2 px-4 rounded-[var(--radius-card)] bg-[#DC143C]">
-            <p className="text-white font-bold">{dictionary.common.statusCancel}</p>
-          </div>
-        );
-    }
-  };
+  const isVi = dictionary?.common?.statusPaid !== "Paid";
+  const badgeCls =
+    ORDER_STATUS_BADGE[status as OrderStatus] ??
+    "bg-[#F3F4F6] text-[#4B5563] border-[#D1D5DB]";
 
   return (
     <div className="flex justify-center">
-      {renderStatus()}
+      <span
+        className={`inline-flex items-center justify-center min-w-[130px] py-1.5 px-3.5 rounded-full border text-[13px] font-bold ${badgeCls}`}
+      >
+        {getOrderStatusLabel(status, isVi)}
+      </span>
     </div>
   );
 }

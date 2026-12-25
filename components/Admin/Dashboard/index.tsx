@@ -75,6 +75,30 @@ export default function AdminDashboard({ lang }: { lang: Locale }) {
     bg: string;
   }[] = [
     {
+      key: "completed",
+      label: isVi ? "Hoàn tất" : "Completed",
+      color: "#059669",
+      bg: "bg-[#ECFDF5] text-[#047857]",
+    },
+    {
+      key: "returned",
+      label: isVi ? "Đã trả xe" : "Returned",
+      color: "#7E22CE",
+      bg: "bg-[#F3E8FF] text-[#7E22CE]",
+    },
+    {
+      key: "picked_up",
+      label: isVi ? "Đã giao xe" : "Picked Up",
+      color: "#D97706",
+      bg: "bg-[#FEF3C7] text-[#B45309]",
+    },
+    {
+      key: "confirmed",
+      label: isVi ? "Đã xác nhận" : "Confirmed",
+      color: "#4338CA",
+      bg: "bg-[#EEF2FF] text-[#4338CA]",
+    },
+    {
       key: "paid",
       label: isVi ? "Đã thanh toán" : "Paid",
       color: "#139BA4",

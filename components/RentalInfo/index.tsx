@@ -6,6 +6,7 @@ import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
+import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import { getDictionary } from "@/get-dictionary";
 import dayjs from "dayjs";
 import { Controller } from "react-hook-form";
@@ -16,20 +17,20 @@ import { useLocations } from "@/hooks/useLocations";
 const styleDatePicker = {
   "&.MuiStack-root": {
     pt: 0,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "transparent",
   },
   "& .MuiTextField-root": {
     width: "100%",
   },
   "& .MuiOutlinedInput-root": {
     borderRadius: "var(--radius-input)",
-    backgroundColor: "#F6F7F9",
+    backgroundColor: "#FFFFFF",
     "& fieldset": {
-      borderColor: "transparent",
+      borderColor: "#E5E7EB",
       borderWidth: "1.5px",
     },
     "&:hover": {
-      backgroundColor: "#EFF2F7",
+      backgroundColor: "#FFFFFF",
       "& fieldset": {
         borderColor: "#CBD5E1",
       },
@@ -46,19 +47,12 @@ const styleDatePicker = {
     fontSize: { xs: "13px", sm: "14px" },
     fontWeight: 500,
     color: "#1A202C",
-    padding: "13px 16px",
+    padding: "12.5px 14px",
   },
   "& .MuiSvgIcon-root": {
     color: "#90A3BF",
   },
 };
-
-interface RentalInfo {
-  pickup_location_id: string;
-  pickup_date: string;
-  dropoff_location_id: string;
-  dropoff_date: string;
-}
 
 export default function RentalInfo({
   dictionary,
@@ -87,75 +81,87 @@ export default function RentalInfo({
     label: isVi && loc.name_vi ? loc.name_vi : loc.name,
   }));
 
-  const elementRef = useRef<HTMLDivElement | null>(null)  
+  const elementRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (errors.customer_name || errors.phone_number || errors.address || errors.city) {
-      return
-    } else if (errors.pickup_location_id || errors.pickup_date || errors.dropoff_location_id || errors.dropoff_date) {
+    if (
+      errors.customer_name ||
+      errors.phone_number ||
+      errors.address ||
+      errors.city
+    ) {
+      return;
+    } else if (
+      errors.pickup_location_id ||
+      errors.pickup_date ||
+      errors.dropoff_location_id ||
+      errors.dropoff_date
+    ) {
       if (elementRef.current) {
-        elementRef.current.scrollIntoView({ behavior: 'smooth' })
+        elementRef.current.scrollIntoView({ behavior: "smooth" });
       }
     }
-  }, [errors])
+  }, [errors]);
 
   return (
-    <div ref={elementRef} className="mt-[32px] w-full mx-auto h-fit bg-white rounded-[var(--radius-card)]">
+    <div
+      ref={elementRef}
+      className="w-full mx-auto h-fit bg-white rounded-[20px] border border-[#F3E5D8] shadow-[0_4px_20px_-6px_rgba(30,36,48,0.06)]"
+    >
       <div className="xs:p-4 sm:p-6">
-        <div className="flex justify-between">
-          <div className="flex flex-col">
-            <p className="xs:text-[16px] sm:text-[20px] text-[#1A202C] font-bold xs:leading-[24px] sm:leading-[30px] tracking-[-3%]">
-              {dictionary.payment.rentalInfo}
-            </p>
-            <p className="mt-1 xs:text-[12px] sm:text-[14px] text-[#90A3BF] font-medium xs:leading-[15px] sm:leading-[21px] tracking-[-2%]">
-              {dictionary.payment.pleaseSelectYourRentalDate}
-            </p>
+        <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#F3EAE2]">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#E8F7F8] text-[#0E7C84] flex items-center justify-center shrink-0">
+              <EventAvailableOutlinedIcon sx={{ fontSize: "20px" }} />
+            </div>
+            <div>
+              <p className="xs:text-[16px] sm:text-[19px] text-[#1E2430] font-bold leading-snug">
+                {dictionary.payment.rentalInfo}
+              </p>
+              <p className="mt-0.5 text-[13px] text-[#6B7280] font-medium">
+                {dictionary.payment.pleaseSelectYourRentalDate}
+              </p>
+            </div>
           </div>
-          <div className="flex xs:items-start sm:items-end">
-            <p className="xs:text-[12px] sm:text-[14px] text-[#90A3BF] font-medium xs:leading-[15px] sm:leading-[21px] tracking-[-2%]">
-              {dictionary.payment.step2Of4}
-            </p>
-          </div>
+          <span className="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#F3EAE2] text-[11.5px] font-bold text-[#6B7280] shrink-0">
+            {dictionary.payment.step2Of4}
+          </span>
         </div>
 
         {/* Pick up */}
-        <div className="xs:mt-[24px] sm:mt-[32px]">
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-primary-soft)] rounded-[50%]">
-              <div className="w-2 h-2 bg-[var(--color-primary)] rounded-[50%]"></div>
+        <div className="mt-5 p-4 sm:p-5 rounded-[14px] bg-[#FAF8F5] border border-[#F3EAE2]">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-primary-soft)] rounded-full">
+              <div className="w-2 h-2 bg-[var(--color-primary)] rounded-full" />
             </div>
-            <p className="text-[16px] text-[#1A202C] font-semibold leading-[20px]">
+            <p className="text-[14.5px] text-[#1E2430] font-bold">
               {dictionary.payment.pickUp}
             </p>
           </div>
 
-          <div className="mt-[24px] flex sm:flex-row xs:flex-col gap-8">
-            <div className="w-full">
-              <p className="mb-[16px] xs:text-[14px] sm:text-[16px] text-[#1A202C] font-semibold xs:leading-[21px] sm:leading-[24px] tracking-[-2%]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <p className="mb-2 text-[13px] text-[#2B2D33] font-semibold">
                 {dictionary.payment.location}
               </p>
               <Controller
                 name="pickup_location_id"
                 control={control}
-                render={({ field }) => {
-                  return (
-                    <AppSelect
-                      {...field}
-                      placeholder={dictionary.payment.selectYourCity}
-                      value={field.value || pickup_location_id || ""}
-                      error={!!errors?.pickup_location_id}
-                      helperText={errors.pickup_location_id?.message}
-                      onChange={(e) => {
-                        field.onChange(e);
-                      }}
-                      options={locationOptions}
-                    />
-                  );
-                }}
+                render={({ field }) => (
+                  <AppSelect
+                    {...field}
+                    placeholder={dictionary.payment.selectYourCity}
+                    value={field.value || pickup_location_id || ""}
+                    error={!!errors?.pickup_location_id}
+                    helperText={errors.pickup_location_id?.message}
+                    onChange={(e) => field.onChange(e)}
+                    options={locationOptions}
+                  />
+                )}
               />
             </div>
-            <div className="w-full">
-              <p className="mb-[16px] xs:text-[14px] sm:text-[16px] text-[#1A202C] font-semibold xs:leading-[21px] sm:leading-[24px] tracking-[-2%]">
+            <div>
+              <p className="mb-2 text-[13px] text-[#2B2D33] font-semibold">
                 {dictionary.payment.date}
               </p>
               <Controller
@@ -173,17 +179,19 @@ export default function RentalInfo({
                           openPickerIcon: CalendarTodayOutlinedIcon,
                         }}
                         minDate={dayjs(today)}
-                        maxDate={watch('dropoff_date') ? dayjs(watch('dropoff_date')) : undefined}
-                        value={dayjs(watch('pickup_date'))}
-                        onChange={(e) => {
-                          field.onChange(e);
-                        }}
+                        maxDate={
+                          watch("dropoff_date")
+                            ? dayjs(watch("dropoff_date"))
+                            : undefined
+                        }
+                        value={dayjs(watch("pickup_date"))}
+                        onChange={(e) => field.onChange(e)}
                         slotProps={{
                           textField: {
                             placeholder: `${dictionary.payment.selectYourDate}`,
                             error: !!errors.pickup_date,
                             helperText: errors.pickup_date?.message,
-                            onKeyDown: (e) => e.preventDefault()
+                            onKeyDown: (e) => e.preventDefault(),
                           },
                         }}
                       />
@@ -196,43 +204,39 @@ export default function RentalInfo({
         </div>
 
         {/* Drop off */}
-        <div className="mt-[32px]">
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 flex justify-center items-center bg-[var(--color-secondary-soft)] rounded-[50%]">
-              <div className="w-2 h-2 bg-[var(--color-primary-hover)] rounded-[50%]"></div>
+        <div className="mt-4 p-4 sm:p-5 rounded-[14px] bg-[#F5FAFA] border border-[#DDF1F2]">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-4 h-4 flex justify-center items-center bg-[#D6F1F3] rounded-full">
+              <div className="w-2 h-2 bg-[#139BA4] rounded-full" />
             </div>
-            <p className="text-[16px] text-[#1A202C] font-semibold leading-[20px]">
+            <p className="text-[14.5px] text-[#1E2430] font-bold">
               {dictionary.payment.dropOff}
             </p>
           </div>
 
-          <div className="mt-[24px] flex sm:flex-row xs:flex-col gap-8">
-            <div className="w-full">
-              <p className="mb-[16px] xs:text-[14px] sm:text-[16px] text-[#1A202C] font-semibold xs:leading-[21px] sm:leading-[24px] tracking-[-2%]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <p className="mb-2 text-[13px] text-[#2B2D33] font-semibold">
                 {dictionary.payment.location}
               </p>
               <Controller
                 name="dropoff_location_id"
                 control={control}
-                render={({ field }) => {
-                  return (
-                    <AppSelect
-                      {...field}
-                      placeholder={dictionary.payment.selectYourCity}
-                      value={field.value || dropoff_location_id || ""}
-                      error={!!errors?.dropoff_location_id}
-                      helperText={errors.dropoff_location_id?.message}
-                      onChange={(e) => {
-                        field.onChange(e);
-                      }}
-                      options={locationOptions}
-                    />
-                  );
-                }}
+                render={({ field }) => (
+                  <AppSelect
+                    {...field}
+                    placeholder={dictionary.payment.selectYourCity}
+                    value={field.value || dropoff_location_id || ""}
+                    error={!!errors?.dropoff_location_id}
+                    helperText={errors.dropoff_location_id?.message}
+                    onChange={(e) => field.onChange(e)}
+                    options={locationOptions}
+                  />
+                )}
               />
             </div>
-            <div className="w-full">
-              <p className="mb-[16px] xs:text-[14px] sm:text-[16px] text-[#1A202C] font-semibold xs:leading-[21px] sm:leading-[24px] tracking-[-2%]">
+            <div>
+              <p className="mb-2 text-[13px] text-[#2B2D33] font-semibold">
                 {dictionary.payment.date}
               </p>
               <Controller
@@ -249,17 +253,15 @@ export default function RentalInfo({
                         slots={{
                           openPickerIcon: CalendarTodayOutlinedIcon,
                         }}
-                        minDate={dayjs(watch('pickup_date'))}
-                        value={dayjs(watch('dropoff_date'))}
-                        onChange={(e) => {
-                          field.onChange(e);
-                        }}
+                        minDate={dayjs(watch("pickup_date"))}
+                        value={dayjs(watch("dropoff_date"))}
+                        onChange={(e) => field.onChange(e)}
                         slotProps={{
                           textField: {
                             placeholder: `${dictionary.payment.selectYourDate}`,
                             error: !!errors.dropoff_date,
                             helperText: errors.dropoff_date?.message,
-                            onKeyDown: (e) => e.preventDefault()
+                            onKeyDown: (e) => e.preventDefault(),
                           },
                         }}
                       />

@@ -39,6 +39,21 @@ import { VietQrPaymentData } from "@/types/payment";
 import VietQrCard from "../VietQrCard";
 import OrderChatBox from "../OrderChatBox";
 import OrderSosSection from "../OrderSosSection";
+import OrderLifecycleStepper from "../OrderLifecycleStepper";
+import OrderContractSection from "../OrderContractSection";
+import OrderHandoverSection from "../OrderHandoverSection";
+import OrderSettlementSection from "../OrderSettlementSection";
+import { updateAdminOrderStatus } from "@/services/api/adminService";
+import {
+  ORDER_STATUS_TRANSITIONS,
+  OrderStatus,
+  getOrderStatusLabel,
+  getTransitionGuard,
+} from "@/utils/orderLifecycle";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import Tooltip from "@mui/material/Tooltip";
 
 function OrderDetailSkeleton() {
   return (
@@ -157,6 +172,50 @@ export default function OrderDetail({
   const [newDropoffDate, setNewDropoffDate] = useState("");
   const [extendError, setExtendError] = useState("");
   const [isExtending, setIsExtending] = useState(false);
+  const [activeLifecycleTab, setActiveLifecycleTab] = useState<
+    "contract" | "handover" | "settlement"
+  >("contract");
+  const [lifecycleRefreshKey, setLifecycleRefreshKey] = useState(0);
+  const [adminStatusNote, setAdminStatusNote] = useState("");
+  const [updatingAdminStatus, setUpdatingAdminStatus] = useState(false);
+
+  const isAdmin = currentUser?.role === "admin";
+
+  const handleLifecycleUpdated = () => {
+    dispatch(getOrderDetail(order_id));
+    setLifecycleRefreshKey((k) => k + 1);
+  };
+
+  const handleAdminTransition = async (nextStatus: OrderStatus) => {
+    if (!orderDetail || updatingAdminStatus) return;
+    setUpdatingAdminStatus(true);
+    try {
+      const updated = await updateAdminOrderStatus(
+        orderDetail.id,
+        nextStatus,
+        adminStatusNote,
+      );
+      setAdminStatusNote("");
+      Notify({
+        message: isVi
+          ? `Đã chuyển trạng thái sang "${getOrderStatusLabel(updated.status, true)}"`
+          : `Order transitioned to "${getOrderStatusLabel(updated.status, false)}"`,
+        type: "success",
+      });
+      handleLifecycleUpdated();
+    } catch (error: unknown) {
+      const apiMsg = (error as { response?: { data?: { message?: string } } })
+        ?.response?.data?.message;
+      Notify({
+        message:
+          apiMsg ||
+          (isVi ? "Chuyển trạng thái thất bại" : "Failed to update status"),
+        type: "error",
+      });
+    } finally {
+      setUpdatingAdminStatus(false);
+    }
+  };
 
   useEffect(() => {
     dispatch(getOrderDetail(order_id));
@@ -201,7 +260,10 @@ export default function OrderDetail({
   const canCancel =
     orderDetail?.status === "open" || orderDetail?.status === "pending";
   const canExtend =
-    orderDetail?.status === "paid" || orderDetail?.status === "pending";
+    orderDetail?.status === "paid" ||
+    orderDetail?.status === "pending" ||
+    orderDetail?.status === "confirmed" ||
+    orderDetail?.status === "picked_up";
 
   const currentDropoffRaw = orderDetail?.items?.[0]?.dropoff_date;
   const minExtendDate =
@@ -358,6 +420,91 @@ export default function OrderDetail({
               )}
             </div>
           </div>
+
+          {/* Order Lifecycle Stepper */}
+          <OrderLifecycleStepper
+            status={orderDetail.status}
+            isVi={isVi}
+            createdAt={orderDetail.created_at}
+            confirmedAt={orderDetail.confirmed_at}
+            pickedUpAt={orderDetail.picked_up_at}
+            returnedAt={orderDetail.returned_at}
+            completedAt={orderDetail.completed_at}
+            contractStatus={orderDetail.contract_status}
+            hasPickupHandover={orderDetail.has_pickup_handover}
+            hasReturnHandover={orderDetail.has_return_handover}
+            depositStatus={orderDetail.deposit_status}
+            depositAmount={orderDetail.deposit_amount}
+          />
+
+          {/* Admin State-Machine Quick Transition Bar */}
+          {isAdmin &&
+            (ORDER_STATUS_TRANSITIONS[orderDetail.status as OrderStatus]
+              ?.length ?? 0) > 0 && (
+              <div className="no-print mt-4 p-4 rounded-[var(--radius-inner)] bg-[#1E2430] text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                  <p className="text-[12px] uppercase tracking-wider text-zinc-400 font-semibold">
+                    {isVi
+                      ? "Điều phối vòng đời đơn (Admin)"
+                      : "Admin Lifecycle Actions"}
+                  </p>
+                  <p className="text-[13px] text-zinc-200 mt-0.5">
+                    {isVi
+                      ? "Chuyển trạng thái hợp lệ tiếp theo theo quy trình:"
+                      : "Transition order to the next valid stage:"}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={adminStatusNote}
+                    onChange={(e) => setAdminStatusNote(e.target.value)}
+                    placeholder={
+                      isVi ? "Ghi chú (tùy chọn)..." : "Optional note..."
+                    }
+                    className="h-[36px] px-3 text-[12.5px] bg-white/10 border border-white/20 rounded-[var(--radius-input)] text-white placeholder:text-zinc-400 focus:outline-none focus:border-[#EA6A1F] w-full sm:w-[210px]"
+                  />
+                  {(
+                    ORDER_STATUS_TRANSITIONS[
+                      orderDetail.status as OrderStatus
+                    ] ?? []
+                  ).map((nextStatus) => {
+                    const guard = getTransitionGuard(
+                      orderDetail,
+                      nextStatus,
+                      isVi,
+                    );
+                    const isDanger = nextStatus === "cancelled";
+                    const btn = (
+                      <button
+                        type="button"
+                        disabled={!guard.allowed || updatingAdminStatus}
+                        onClick={() => handleAdminTransition(nextStatus)}
+                        className={`h-[36px] px-3.5 rounded-[var(--radius-btn)] text-[12.5px] font-bold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                          isDanger
+                            ? "bg-red-600 hover:bg-red-700 text-white"
+                            : "bg-[#EA6A1F] hover:bg-[#D45A14] text-white"
+                        }`}
+                      >
+                        {updatingAdminStatus ? (
+                          <CircularProgress size={14} color="inherit" />
+                        ) : (
+                          `→ ${getOrderStatusLabel(nextStatus, isVi)}`
+                        )}
+                      </button>
+                    );
+                    return guard.allowed ? (
+                      <React.Fragment key={nextStatus}>{btn}</React.Fragment>
+                    ) : (
+                      <Tooltip key={nextStatus} title={guard.reason || ""} arrow>
+                        <span className="inline-block">{btn}</span>
+                      </Tooltip>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
           {/* Info Order (Car Items) */}
           <div className="mt-6 space-y-6">
@@ -571,10 +718,113 @@ export default function OrderDetail({
                   ${orderDetail?.total}
                 </p>
               </div>
+              {(orderDetail?.deposit_amount ?? 0) > 0 && (
+                <div className="mt-2 p-2.5 rounded-lg bg-[#E8F7F8] border border-[#B2E6E9] flex justify-between gap-4">
+                  <p className="text-[13.5px] font-bold text-[#0E7C84]">
+                    {isVi
+                      ? "Tiền đặt cọc bảo đảm (hoàn lại):"
+                      : "Security Deposit (refundable):"}
+                  </p>
+                  <p className="text-[14.5px] font-extrabold text-[#0E7C84]">
+                    ${Number(orderDetail.deposit_amount).toLocaleString()}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
           {vietQrData && <VietQrCard data={vietQrData} isVi={isVi} />}
+
+          {/* Rental Lifecycle & Legal Tabs (E-Contract, Handover, Settlement) */}
+          <div className="no-print mt-8 rounded-[var(--radius-card)] border border-[#F3E5D8] bg-white overflow-hidden">
+            <div className="flex flex-wrap items-center gap-1.5 p-2.5 bg-[#FAF8F5] border-b border-[#F3EAE2]">
+              <button
+                type="button"
+                onClick={() => setActiveLifecycleTab("contract")}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-btn)] text-[13px] font-bold transition-colors cursor-pointer ${
+                  activeLifecycleTab === "contract"
+                    ? "bg-[#EA6A1F] text-white shadow-sm"
+                    : "text-[#596780] hover:bg-white hover:text-[#2B2D33]"
+                }`}
+              >
+                <DescriptionOutlinedIcon sx={{ fontSize: "17px" }} />
+                <span>
+                  {isVi ? "Hợp đồng điện tử" : "E-Contract"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveLifecycleTab("handover")}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-btn)] text-[13px] font-bold transition-colors cursor-pointer ${
+                  activeLifecycleTab === "handover"
+                    ? "bg-[#EA6A1F] text-white shadow-sm"
+                    : "text-[#596780] hover:bg-white hover:text-[#2B2D33]"
+                }`}
+              >
+                <FactCheckOutlinedIcon sx={{ fontSize: "17px" }} />
+                <span>
+                  {isVi ? "Biên bản Giao / Nhận xe" : "Handover Checklist"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveLifecycleTab("settlement")}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-btn)] text-[13px] font-bold transition-colors cursor-pointer ${
+                  activeLifecycleTab === "settlement"
+                    ? "bg-[#EA6A1F] text-white shadow-sm"
+                    : "text-[#596780] hover:bg-white hover:text-[#2B2D33]"
+                }`}
+              >
+                <AccountBalanceWalletOutlinedIcon sx={{ fontSize: "17px" }} />
+                <span>
+                  {isVi ? "Tiền cọc & Phụ phí" : "Deposit & Extra Fees"}
+                </span>
+                {(orderDetail.extra_fees_total ?? 0) > 0 && (
+                  <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-white/90 text-[#EA6A1F]">
+                    +${orderDetail.extra_fees_total}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-5">
+              {activeLifecycleTab === "contract" && (
+                <OrderContractSection
+                  orderId={orderDetail.id}
+                  orderStatus={orderDetail.status}
+                  lang={lang}
+                  isVi={isVi}
+                  isAdmin={isAdmin}
+                  refreshTrigger={lifecycleRefreshKey}
+                  onUpdated={handleLifecycleUpdated}
+                />
+              )}
+
+              {activeLifecycleTab === "handover" && (
+                <OrderHandoverSection
+                  orderId={orderDetail.id}
+                  orderStatus={orderDetail.status}
+                  isVi={isVi}
+                  isAdmin={isAdmin}
+                  refreshTrigger={lifecycleRefreshKey}
+                  onUpdated={handleLifecycleUpdated}
+                />
+              )}
+
+              {activeLifecycleTab === "settlement" && (
+                <OrderSettlementSection
+                  orderId={orderDetail.id}
+                  orderStatus={orderDetail.status}
+                  isVi={isVi}
+                  isAdmin={isAdmin}
+                  refreshTrigger={lifecycleRefreshKey}
+                  onUpdated={handleLifecycleUpdated}
+                />
+              )}
+            </div>
+          </div>
 
           <OrderSosSection
             orderId={orderDetail.id}

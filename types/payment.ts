@@ -60,6 +60,7 @@ export interface OrdersSummary {
   addons?: AddonItem[];
   addons_total?: number;
   points_discount?: number;
+  deposit_amount?: number;
   tax: number;
   subtotal: number;
   total: number;
@@ -113,6 +114,16 @@ export interface DataOrderDetail {
   points_discount?: number;
   tax: number;
   total: number;
+  deposit_amount?: number;
+  deposit_status?: string;
+  extra_fees_total?: number;
+  contract_status?: string | null;
+  has_pickup_handover?: boolean;
+  has_return_handover?: boolean;
+  confirmed_at?: string | null;
+  picked_up_at?: string | null;
+  returned_at?: string | null;
+  completed_at?: string | null;
   created_at: string;
   items: OrderDetail[];
 }

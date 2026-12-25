@@ -1,6 +1,7 @@
 import { instance } from "../axios";
+import type { OrderStatus } from "@/utils/orderLifecycle";
 
-export type OrderStatus = "open" | "pending" | "paid" | "cancelled";
+export type { OrderStatus };
 
 export interface AdminOrderItem {
   car_id: number;
@@ -22,6 +23,16 @@ export interface AdminOrder {
   coupon_discount: number;
   tax: number;
   total: number;
+  deposit_amount?: number;
+  deposit_status?: string;
+  extra_fees_total?: number;
+  contract_status?: string | null;
+  has_pickup_handover?: boolean;
+  has_return_handover?: boolean;
+  confirmed_at?: string | null;
+  picked_up_at?: string | null;
+  returned_at?: string | null;
+  completed_at?: string | null;
   created_at: string;
   items: AdminOrderItem[];
 }
@@ -59,9 +70,11 @@ export const getAdminOrders = async (
 export const updateAdminOrderStatus = async (
   orderId: number,
   status: OrderStatus,
+  note?: string,
 ): Promise<{ id: number; code: string; status: OrderStatus }> => {
   const response = await instance.patch(`/v1/admin/orders/${orderId}/status`, {
     status,
+    ...(note?.trim() ? { note: note.trim() } : {}),
   });
   return response.data.data;
 };

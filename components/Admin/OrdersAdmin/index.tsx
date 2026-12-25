@@ -2,7 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { CircularProgress, Dialog, DialogContent, Pagination } from "@mui/material";
+import {
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Pagination,
+  Tooltip,
+} from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
@@ -21,19 +30,21 @@ import {
   getAdminOrders,
   updateAdminOrderStatus,
 } from "@/services/api/adminService";
+import {
+  ALL_ORDER_STATUSES,
+  ORDER_STATUS_BADGE,
+  ORDER_STATUS_TRANSITIONS,
+  getContractStatusMeta,
+  getDepositStatusMeta,
+  getOrderStatusLabel,
+  getTransitionGuard,
+} from "@/utils/orderLifecycle";
 
 const PAGE_SIZE = 10;
 
 const getErrorMessage = (err: unknown, fallback: string): string => {
   const axiosErr = err as { response?: { data?: { message?: string } } };
   return axiosErr?.response?.data?.message || fallback;
-};
-
-const STATUS_BADGE: Record<OrderStatus, string> = {
-  open: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
-  pending: "bg-[#FFF3EB] text-[#C85312] border-[#FED7AA]",
-  paid: "bg-[#E8F7F8] text-[#0E7C84] border-[#A7F3D0]",
-  cancelled: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
 };
 
 export default function OrdersAdmin({ lang }: { lang: Locale }) {
@@ -50,13 +61,11 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [chatOrder, setChatOrder] = useState<AdminOrder | null>(null);
-
-  const statusLabels: Record<OrderStatus, string> = {
-    open: isVi ? "Mới tạo" : "Open",
-    pending: isVi ? "Đang chờ" : "Pending",
-    paid: isVi ? "Đã thanh toán" : "Paid",
-    cancelled: isVi ? "Đã hủy" : "Cancelled",
-  };
+  const [transitionDialog, setTransitionDialog] = useState<{
+    order: AdminOrder;
+    nextStatus: OrderStatus;
+  } | null>(null);
+  const [transitionNote, setTransitionNote] = useState("");
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -93,10 +102,14 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
     setSearchQuery(searchInput);
   };
 
-  const handleStatusChange = async (orderId: number, nextStatus: OrderStatus) => {
+  const handleStatusChange = async (
+    orderId: number,
+    nextStatus: OrderStatus,
+    note?: string,
+  ) => {
     setUpdatingId(orderId);
     try {
-      const updated = await updateAdminOrderStatus(orderId, nextStatus);
+      const updated = await updateAdminOrderStatus(orderId, nextStatus, note);
       setOrders((prev) =>
         prev.map((o) =>
           o.id === orderId ? { ...o, status: updated.status } : o,
@@ -104,10 +117,12 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
       );
       Notify({
         message: isVi
-          ? `Đã cập nhật đơn ${updated.code} sang "${statusLabels[updated.status]}"`
-          : `Updated order ${updated.code} to "${statusLabels[updated.status]}"`,
+          ? `Đã cập nhật đơn ${updated.code} sang "${getOrderStatusLabel(updated.status, true)}"`
+          : `Updated order ${updated.code} to "${getOrderStatusLabel(updated.status, false)}"`,
         type: "success",
       });
+      setTransitionDialog(null);
+      setTransitionNote("");
     } catch (err: unknown) {
       Notify({
         message: getErrorMessage(
@@ -123,10 +138,10 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
 
   const filterTabs: { value: OrderStatus | ""; label: string }[] = [
     { value: "", label: isVi ? "Tất cả" : "All" },
-    { value: "open", label: statusLabels.open },
-    { value: "pending", label: statusLabels.pending },
-    { value: "paid", label: statusLabels.paid },
-    { value: "cancelled", label: statusLabels.cancelled },
+    ...ALL_ORDER_STATUSES.map((st) => ({
+      value: st,
+      label: getOrderStatusLabel(st, isVi),
+    })),
   ];
 
   const handleExportOrdersCsv = () => {
@@ -160,7 +175,7 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
         o.customer_name,
         o.phone_number,
         (o.items ?? []).map((i) => i.car_name).join(" | "),
-        statusLabels[o.status] || o.status,
+        getOrderStatusLabel(o.status, isVi),
         o.coupon_discount ?? 0,
         o.total ?? 0,
       ]),
@@ -337,32 +352,100 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
                       )}
                     </td>
                     <td className="py-3.5 px-3 align-top">
-                      <div className="flex items-center gap-2">
-                        <select
-                          value={order.status}
-                          disabled={updatingId === order.id}
-                          onChange={(e) =>
-                            handleStatusChange(
-                              order.id,
-                              e.target.value as OrderStatus,
-                            )
-                          }
-                          className={`h-[32px] px-2.5 text-[12px] font-semibold rounded-full border cursor-pointer focus:outline-none ${STATUS_BADGE[order.status]}`}
-                        >
-                          {(
-                            ["open", "pending", "paid", "cancelled"] as OrderStatus[]
-                          ).map((st) => (
-                            <option
-                              key={st}
-                              value={st}
-                              className="bg-white text-[#2B2D33]"
-                            >
-                              {statusLabels[st]}
-                            </option>
-                          ))}
-                        </select>
-                        {updatingId === order.id && (
-                          <CircularProgress size={16} sx={{ color: "#EA6A1F" }} />
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span
+                            className={`inline-flex px-2.5 py-0.5 text-[11.5px] font-bold rounded-full border ${
+                              ORDER_STATUS_BADGE[order.status] ??
+                              ORDER_STATUS_BADGE.open
+                            }`}
+                          >
+                            {getOrderStatusLabel(order.status, isVi)}
+                          </span>
+                          {updatingId === order.id && (
+                            <CircularProgress
+                              size={14}
+                              sx={{ color: "#EA6A1F" }}
+                            />
+                          )}
+                        </div>
+
+                        {/* Lifecycle mini pills */}
+                        <div className="flex flex-wrap gap-1">
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
+                              getContractStatusMeta(order.contract_status, isVi)
+                                .badgeCls
+                            }`}
+                          >
+                            {
+                              getContractStatusMeta(order.contract_status, isVi)
+                                .label
+                            }
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
+                              getDepositStatusMeta(order.deposit_status, isVi)
+                                .badgeCls
+                            }`}
+                          >
+                            {
+                              getDepositStatusMeta(order.deposit_status, isVi)
+                                .label
+                            }
+                          </span>
+                        </div>
+
+                        {/* Valid State Machine Transitions */}
+                        {(ORDER_STATUS_TRANSITIONS[order.status]?.length ?? 0) >
+                          0 && (
+                          <div className="flex flex-wrap gap-1 pt-0.5">
+                            {ORDER_STATUS_TRANSITIONS[order.status].map(
+                              (nextSt) => {
+                                const guard = getTransitionGuard(
+                                  order,
+                                  nextSt,
+                                  isVi,
+                                );
+                                const isCancel = nextSt === "cancelled";
+                                const btn = (
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      !guard.allowed || updatingId === order.id
+                                    }
+                                    onClick={() => {
+                                      setTransitionNote("");
+                                      setTransitionDialog({
+                                        order,
+                                        nextStatus: nextSt,
+                                      });
+                                    }}
+                                    className={`px-2 py-0.5 rounded text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                      isCancel
+                                        ? "bg-red-50 text-red-600 border-red-200 hover:bg-red-100"
+                                        : "bg-[#FFF3EB] text-[#C85312] border-[#FED7AA] hover:bg-[#EA6A1F] hover:text-white"
+                                    }`}
+                                  >
+                                    → {getOrderStatusLabel(nextSt, isVi)}
+                                  </button>
+                                );
+                                return guard.allowed ? (
+                                  <React.Fragment key={nextSt}>
+                                    {btn}
+                                  </React.Fragment>
+                                ) : (
+                                  <Tooltip
+                                    key={nextSt}
+                                    title={guard.reason || ""}
+                                    arrow
+                                  >
+                                    <span className="inline-block">{btn}</span>
+                                  </Tooltip>
+                                );
+                              },
+                            )}
+                          </div>
                         )}
                       </div>
                     </td>
@@ -424,6 +507,88 @@ export default function OrdersAdmin({ lang }: { lang: Locale }) {
             />
           )}
         </DialogContent>
+      </Dialog>
+
+      {/* Admin Status Transition Dialog */}
+      <Dialog
+        open={Boolean(transitionDialog)}
+        onClose={() => !updatingId && setTransitionDialog(null)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          {isVi ? "Xác nhận chuyển trạng thái đơn" : "Confirm Status Transition"}
+        </DialogTitle>
+        <DialogContent className="space-y-3">
+          {transitionDialog && (
+            <p className="text-[13.5px] text-[#4B5563]">
+              {isVi ? "Chuyển đơn" : "Move order"}{" "}
+              <strong className="text-[#2B2D33]">
+                {transitionDialog.order.code}
+              </strong>{" "}
+              {isVi ? "sang trạng thái" : "to"}{" "}
+              <strong className="text-[#EA6A1F]">
+                {getOrderStatusLabel(transitionDialog.nextStatus, isVi)}
+              </strong>
+              ?
+            </p>
+          )}
+          <div>
+            <label className="block text-[12px] font-semibold text-[#596780] mb-1">
+              {isVi ? "Ghi chú (tùy chọn)" : "Note (optional)"}
+            </label>
+            <input
+              type="text"
+              value={transitionNote}
+              onChange={(e) => setTransitionNote(e.target.value)}
+              placeholder={
+                isVi ? "Nhập ghi chú vận hành..." : "Enter operational note..."
+              }
+              className="w-full h-[38px] px-3 text-[13px] bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus:outline-none focus:border-[#EA6A1F]"
+            />
+          </div>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setTransitionDialog(null)}
+            disabled={Boolean(updatingId)}
+            sx={{ textTransform: "none", color: "#596780" }}
+          >
+            {isVi ? "Hủy" : "Cancel"}
+          </Button>
+          <Button
+            onClick={() =>
+              transitionDialog &&
+              handleStatusChange(
+                transitionDialog.order.id,
+                transitionDialog.nextStatus,
+                transitionNote,
+              )
+            }
+            disabled={Boolean(updatingId)}
+            variant="contained"
+            color={
+              transitionDialog?.nextStatus === "cancelled" ? "error" : "primary"
+            }
+            sx={{
+              backgroundColor:
+                transitionDialog?.nextStatus === "cancelled"
+                  ? undefined
+                  : "var(--color-primary)",
+              textTransform: "none",
+              fontWeight: 700,
+              boxShadow: "none",
+            }}
+          >
+            {updatingId ? (
+              <CircularProgress size={18} color="inherit" />
+            ) : isVi ? (
+              "Xác nhận"
+            ) : (
+              "Confirm"
+            )}
+          </Button>
+        </DialogActions>
       </Dialog>
     </AdminShell>
   );
