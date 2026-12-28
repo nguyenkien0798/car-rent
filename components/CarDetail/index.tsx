@@ -4,7 +4,7 @@ import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { RootState } from "@/redux/store";
 import { CarDetail } from "@/types/product";
-import { IconButton, Rating } from "@mui/material";
+import { Dialog, IconButton, Rating } from "@mui/material";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
@@ -16,6 +16,8 @@ import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import ZoomInIcon from "@mui/icons-material/ZoomIn";
+import CloseIcon from "@mui/icons-material/Close";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -66,6 +68,7 @@ export default function ProductCarDetail({
   const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
   const [bookedRanges, setBookedRanges] = useState<CarBookedRange[]>([]);
   const [estimatedKm, setEstimatedKm] = useState<number>(150);
+  const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
 
   useEffect(() => {
     setMounted(true);
@@ -352,9 +355,10 @@ export default function ProductCarDetail({
       {/* Top Gallery: Large Image Left + 3 Vertical Thumbnails Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div
+          onClick={() => imageSlider && setLightboxOpen(true)}
           className={`${
             thumbnails.length > 1 ? "lg:col-span-9" : "lg:col-span-12"
-          } relative w-full h-[240px] sm:h-[360px] lg:h-[430px] bg-white rounded-[var(--radius-card)] overflow-hidden shadow-sm border border-[#F3E5D8]/70`}
+          } group relative w-full h-[250px] sm:h-[380px] lg:h-[440px] bg-gradient-to-br from-[#FAF8F5] via-white to-[#F3EAE2]/60 rounded-[22px] overflow-hidden shadow-[0_8px_28px_-12px_rgba(30,36,48,0.12)] border border-[#F3E5D8] cursor-zoom-in`}
         >
           {imageSlider && (
             <img
@@ -364,21 +368,39 @@ export default function ProductCarDetail({
                   ? `${productCarDetail?.name} - ${imageTitle}`
                   : productCarDetail?.name || "Car image"
               }
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             />
           )}
 
+          {/* Top-left discount & image counter */}
+          <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
+            {hasSale && (
+              <span className="px-3 py-1 text-[12px] font-extrabold text-white bg-gradient-to-r from-[#EA6A1F] to-[#F59E0B] rounded-full shadow-md">
+                -{discountPercent}% OFF
+              </span>
+            )}
+            {thumbnails.length > 1 && (
+              <span className="px-3 py-1 text-[11.5px] font-bold text-white bg-black/55 backdrop-blur-xs rounded-full">
+                {imageActive + 1} / {thumbnails.length}
+              </span>
+            )}
+          </div>
+
+          <span className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 text-[#1E2430] shadow-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <ZoomInIcon sx={{ fontSize: "20px" }} />
+          </span>
+
           {(imageTitle || imageContent) && (
             <>
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <div className="absolute left-5 right-5 bottom-5 text-white">
                 {imageTitle && (
-                  <p className="text-[16px] sm:text-[22px] font-bold leading-snug drop-shadow-sm">
+                  <p className="text-[17px] sm:text-[22px] font-extrabold leading-snug drop-shadow-sm">
                     {imageTitle}
                   </p>
                 )}
                 {imageContent && (
-                  <p className="mt-1 text-[12px] sm:text-[14px] text-white/90 leading-relaxed max-w-[520px] line-clamp-2">
+                  <p className="mt-1 text-[12.5px] sm:text-[14px] text-white/90 leading-relaxed max-w-[540px] line-clamp-2">
                     {imageContent}
                   </p>
                 )}
@@ -388,7 +410,7 @@ export default function ProductCarDetail({
         </div>
 
         {thumbnails.length > 1 && (
-          <div className="lg:col-span-3 grid grid-cols-3 lg:grid-cols-1 lg:grid-rows-3 gap-3 lg:h-[430px]">
+          <div className="lg:col-span-3 grid grid-cols-3 lg:grid-cols-1 lg:grid-rows-3 gap-3 lg:h-[440px]">
             {thumbnails.map((item, index) => {
               const isActive = imageActive === index;
               return (
@@ -401,10 +423,10 @@ export default function ProductCarDetail({
                     setImageContent(item.content || "");
                     setImageActive(index);
                   }}
-                  className={`relative w-full h-[80px] sm:h-[110px] lg:h-full overflow-hidden rounded-[var(--radius-inner)] bg-white transition-all cursor-pointer ${
+                  className={`relative w-full h-[84px] sm:h-[115px] lg:h-full overflow-hidden rounded-[16px] bg-white transition-all cursor-pointer border-2 ${
                     isActive
-                      ? "ring-2 ring-[#EA6A1F] ring-offset-2 opacity-100 shadow-sm"
-                      : "opacity-75 hover:opacity-100"
+                      ? "border-[#EA6A1F] shadow-md opacity-100"
+                      : "border-transparent opacity-75 hover:opacity-100 hover:border-[#FADAC1]"
                   }`}
                 >
                   <img
@@ -426,7 +448,7 @@ export default function ProductCarDetail({
       {/* Bottom 2-Column Layout: Car Info Left + Sticky Booking Card Right */}
       <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left: Car Info */}
-        <div className="lg:col-span-8 bg-white rounded-[var(--radius-card)] p-6 sm:p-7 shadow-sm border border-[#F3E5D8]/80">
+        <div className="lg:col-span-8 bg-white rounded-[22px] p-6 sm:p-7 shadow-[0_6px_24px_-8px_rgba(30,36,48,0.08)] border border-[#F3E5D8]">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center flex-wrap gap-2 mb-1.5">
@@ -636,149 +658,199 @@ export default function ProductCarDetail({
         </div>
 
         {/* Right: Sticky Booking Card */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-6 bg-white rounded-[var(--radius-card)] p-6 shadow-md border border-[#F3E5D8]">
-          <h2 className="text-[18px] font-bold text-[#2B2D33]">
-            {isVi ? "Đặt xe ngay" : "Book this car"}
-          </h2>
-
-          <div className="mt-4">
-            <AvailabilityCalendar
-              pickupDate={pickupDate}
-              dropoffDate={dropoffDate}
-              bookedRanges={bookedRanges}
-              isVi={isVi}
-              onSelectRange={(nextPickup, nextDropoff) => {
-                setPickupDate(nextPickup);
-                setDropoffDate(nextDropoff);
-              }}
-            />
-          </div>
-
-          <div className="mt-4 space-y-3.5">
+        <aside className="lg:col-span-4 lg:sticky lg:top-6 bg-white rounded-[22px] shadow-[0_14px_36px_-12px_rgba(30,36,48,0.14)] border border-[#F3E5D8] overflow-hidden">
+          {/* Dark Price Header */}
+          <div className="px-6 py-5 bg-gradient-to-r from-[#1E2430] to-[#2B3344] text-white flex items-center justify-between gap-3">
             <div>
-              <label className="block text-[12px] font-semibold text-[#596780] mb-1.5">
-                {dictionary.pickUp}
-              </label>
-              <div className="flex items-center gap-2.5 h-[40px] px-3 bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus-within:border-[#EA6A1F]">
-                <CalendarTodayOutlinedIcon
-                  sx={{
-                    fontSize: "15px",
-                    color: "#6B7280",
-                    flexShrink: 0,
-                  }}
-                />
-                <input
-                  type="date"
-                  min={todayStr}
-                  value={pickupDate}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setPickupDate(val);
-                    if (dropoffDate && val > dropoffDate) {
-                      setDropoffDate(val);
-                    }
-                  }}
-                  className="flex-1 min-w-0 h-full text-[13px] text-[#2B2D33] bg-transparent focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[12px] font-semibold text-[#596780] mb-1.5">
-                {dictionary.dropOff}
-              </label>
-              <div className="flex items-center gap-2.5 h-[40px] px-3 bg-[#FAF8F5] border border-zinc-200 rounded-[var(--radius-input)] focus-within:border-[#EA6A1F]">
-                <CalendarTodayOutlinedIcon
-                  sx={{
-                    fontSize: "15px",
-                    color: "#6B7280",
-                    flexShrink: 0,
-                  }}
-                />
-                <input
-                  type="date"
-                  min={pickupDate || todayStr}
-                  value={dropoffDate}
-                  onChange={(e) => setDropoffDate(e.target.value)}
-                  className="flex-1 min-w-0 h-full text-[13px] text-[#2B2D33] bg-transparent focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Booked Dates & Conflict Notice */}
-          {bookedRanges.length > 0 && (
-            <div className="mt-4 p-3 rounded-[var(--radius-inner)] bg-[#FFF8F3] border border-[#FADAC1]">
-              <p className="text-[12px] font-semibold text-[#C85312] mb-1.5">
-                {isVi ? "Lịch xe đã được đặt:" : "Unavailable dates:"}
+              <p className="text-[11px] uppercase tracking-wider font-bold text-zinc-300">
+                {isVi ? "Giá thuê ưu đãi" : "Daily Rate"}
               </p>
-              <div className="flex flex-wrap gap-1.5">
-                {bookedRanges.slice(0, 6).map((r, idx) => (
-                  <span
-                    key={`${r.pickup_date}-${r.dropoff_date}-${idx}`}
-                    className="inline-block px-2 py-0.5 rounded-full bg-white border border-[#FADAC1] text-[11px] font-medium text-[#9A3412]"
-                  >
-                    {dayjs(r.pickup_date).format("DD/MM")} –{" "}
-                    {dayjs(r.dropoff_date).format("DD/MM/YYYY")}
-                  </span>
-                ))}
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-[28px] font-extrabold text-[#EA6A1F] leading-none">
+                  ${dailyRate}
+                </span>
+                <span className="text-[13px] text-zinc-300 font-semibold">
+                  / {dictionary.day}
+                </span>
               </div>
             </div>
-          )}
-
-          {conflictingRange && (
-            <div className="mt-3 p-3 rounded-[var(--radius-inner)] bg-[#FEF2F2] border border-[#FECACA] text-[12px] font-medium text-[#B91C1C]">
-              {isVi
-                ? `Khoảng ngày bạn chọn bị trùng với lịch đã đặt (${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} – ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}). Vui lòng chọn ngày khác.`
-                : `Selected dates overlap with an existing booking (${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} – ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}). Please pick different dates.`}
-            </div>
-          )}
-
-          {/* Live Estimated Total */}
-          <div className="mt-4 p-3.5 rounded-[var(--radius-inner)] bg-[#FAF8F5] border border-[#F3EAE2] space-y-1.5">
-            <div className="flex items-center justify-between text-[13px] text-[#596780]">
-              <span>
-                ${dailyRate} &times; {rentalDays} {dictionary.day}
-              </span>
-              <span className="font-semibold text-[#2B2D33]">
-                ${estimatedTotal}
-              </span>
-            </div>
-            <div className="pt-1.5 border-t border-[#EFE3D7] flex items-center justify-between">
-              <span className="text-[13px] font-bold text-[#2B2D33]">
-                {isVi ? "Tạm tính" : "Estimated Total"}
-              </span>
-              <span className="text-[18px] font-extrabold text-[#EA6A1F]">
-                ${estimatedTotal}
-              </span>
-            </div>
+            {hasSale && (
+              <div className="text-right">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EA6A1F] text-white text-[11px] font-extrabold">
+                  -{discountPercent}%
+                </span>
+                <p className="mt-1 text-[12px] text-zinc-400 line-through">
+                  ${productCarDetail.price}/{dictionary.day}
+                </p>
+              </div>
+            )}
           </div>
 
-          <button
-            type="button"
-            disabled={Boolean(conflictingRange)}
-            onClick={redirectPayment}
-            className="mt-4 w-full h-[42px] inline-flex items-center justify-center gap-2 text-[length:var(--font-size-btn)] text-white font-semibold bg-[#EA6A1F] hover:bg-[#D45A14] disabled:opacity-50 disabled:cursor-not-allowed rounded-[var(--radius-btn)] shadow-sm transition-colors cursor-pointer"
-          >
-            <span>{isVi ? "Tiếp tục đặt xe" : dictionary.rentalNow}</span>
-            <ArrowForwardIcon sx={{ fontSize: "16px" }} />
-          </button>
+          <div className="p-5 sm:p-6">
+            <div>
+              <AvailabilityCalendar
+                pickupDate={pickupDate}
+                dropoffDate={dropoffDate}
+                bookedRanges={bookedRanges}
+                isVi={isVi}
+                onSelectRange={(nextPickup, nextDropoff) => {
+                  setPickupDate(nextPickup);
+                  setDropoffDate(nextDropoff);
+                }}
+              />
+            </div>
 
-          <ul className="mt-5 pt-4 border-t border-zinc-100 space-y-2.5">
-            {guarantees.map((item) => (
-              <li
-                key={item}
-                className="flex items-center gap-2 text-[13px] text-[#596780]"
-              >
-                <CheckCircleOutlineIcon
-                  sx={{ fontSize: "17px", color: "#139BA4" }}
-                />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11.5px] font-bold text-[#596780] mb-1">
+                  {dictionary.pickUp}
+                </label>
+                <div className="flex items-center gap-2 h-[40px] px-2.5 bg-[#FAF8F5] border border-zinc-200 rounded-[10px] focus-within:border-[#EA6A1F] focus-within:bg-white">
+                  <CalendarTodayOutlinedIcon
+                    sx={{
+                      fontSize: "14px",
+                      color: "#EA6A1F",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <input
+                    type="date"
+                    min={todayStr}
+                    value={pickupDate}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setPickupDate(val);
+                      if (dropoffDate && val > dropoffDate) {
+                        setDropoffDate(val);
+                      }
+                    }}
+                    className="flex-1 min-w-0 h-full text-[12.5px] font-semibold text-[#1E2430] bg-transparent focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11.5px] font-bold text-[#596780] mb-1">
+                  {dictionary.dropOff}
+                </label>
+                <div className="flex items-center gap-2 h-[40px] px-2.5 bg-[#FAF8F5] border border-zinc-200 rounded-[10px] focus-within:border-[#139BA4] focus-within:bg-white">
+                  <CalendarTodayOutlinedIcon
+                    sx={{
+                      fontSize: "14px",
+                      color: "#139BA4",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <input
+                    type="date"
+                    min={pickupDate || todayStr}
+                    value={dropoffDate}
+                    onChange={(e) => setDropoffDate(e.target.value)}
+                    className="flex-1 min-w-0 h-full text-[12.5px] font-semibold text-[#1E2430] bg-transparent focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Booked Dates & Conflict Notice */}
+            {bookedRanges.length > 0 && (
+              <div className="mt-4 p-3 rounded-[12px] bg-[#FFF8F3] border border-[#FADAC1]">
+                <p className="text-[11.5px] font-bold text-[#C85312] mb-1.5">
+                  {isVi ? "Lịch xe đã được đặt:" : "Unavailable dates:"}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {bookedRanges.slice(0, 6).map((r, idx) => (
+                    <span
+                      key={`${r.pickup_date}-${r.dropoff_date}-${idx}`}
+                      className="inline-block px-2 py-0.5 rounded-full bg-white border border-[#FADAC1] text-[11px] font-semibold text-[#9A3412]"
+                    >
+                      {dayjs(r.pickup_date).format("DD/MM")} –{" "}
+                      {dayjs(r.dropoff_date).format("DD/MM/YYYY")}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {conflictingRange && (
+              <div className="mt-3 p-3 rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] text-[12px] font-medium text-[#B91C1C]">
+                {isVi
+                  ? `Khoảng ngày bạn chọn bị trùng với lịch đã đặt (${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} – ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}). Vui lòng chọn ngày khác.`
+                  : `Selected dates overlap with an existing booking (${dayjs(conflictingRange.pickup_date).format("DD/MM/YYYY")} – ${dayjs(conflictingRange.dropoff_date).format("DD/MM/YYYY")}). Please pick different dates.`}
+              </div>
+            )}
+
+            {/* Live Estimated Total */}
+            <div className="mt-4 p-4 rounded-[14px] bg-[#FFF8F3] border border-[#FADAC1] space-y-1.5">
+              <div className="flex items-center justify-between text-[13px] text-[#596780]">
+                <span>
+                  ${dailyRate} &times; {rentalDays} {dictionary.day}
+                </span>
+                <span className="font-bold text-[#1E2430]">
+                  ${estimatedTotal}
+                </span>
+              </div>
+              <div className="pt-2 border-t border-dashed border-[#FADAC1] flex items-center justify-between">
+                <span className="text-[13.5px] font-extrabold text-[#1E2430]">
+                  {isVi ? "Tạm tính" : "Estimated Total"}
+                </span>
+                <span className="text-[22px] font-extrabold text-[#EA6A1F] leading-none">
+                  ${estimatedTotal}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={Boolean(conflictingRange)}
+              onClick={redirectPayment}
+              className="mt-4 w-full h-[48px] inline-flex items-center justify-center gap-2 text-[14.5px] text-white font-bold bg-gradient-to-r from-[#EA6A1F] to-[#D45A14] hover:from-[#D45A14] hover:to-[#BC4E0F] disabled:opacity-50 disabled:cursor-not-allowed rounded-[12px] shadow-[0_8px_20px_-6px_rgba(234,106,31,0.5)] transition-all cursor-pointer"
+            >
+              <span>{isVi ? "Tiếp tục đặt xe" : dictionary.rentalNow}</span>
+              <ArrowForwardIcon sx={{ fontSize: "17px" }} />
+            </button>
+
+            <ul className="mt-5 pt-4 border-t border-zinc-100 space-y-2.5">
+              {guarantees.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-2 text-[12.5px] font-medium text-[#596780]"
+                >
+                  <CheckCircleOutlineIcon
+                    sx={{ fontSize: "17px", color: "#139BA4" }}
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </aside>
       </div>
+
+      {/* Gallery Lightbox */}
+      <Dialog
+        open={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+        maxWidth="lg"
+        fullWidth
+      >
+        <div className="relative bg-black flex items-center justify-center min-h-[320px]">
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-[#1E2430] flex items-center justify-center cursor-pointer"
+          >
+            <CloseIcon sx={{ fontSize: "20px" }} />
+          </button>
+          {imageSlider && (
+            <img
+              src={imageSlider}
+              alt={productCarDetail?.name || "Car photo"}
+              className="max-h-[85vh] max-w-full object-contain"
+            />
+          )}
+        </div>
+      </Dialog>
     </div>
   );
 }

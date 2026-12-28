@@ -24,6 +24,7 @@ export interface SosRequestItem {
   latitude?: number | null;
   longitude?: number | null;
   address?: string | null;
+  contact_name?: string | null;
   phone_number?: string | null;
   photo_url?: string | null;
   status: SosStatus;
@@ -39,6 +40,7 @@ export interface CreateSosPayload {
   latitude?: number | null;
   longitude?: number | null;
   address?: string;
+  contact_name?: string;
   phone_number?: string;
   file?: File | null;
 }
@@ -107,6 +109,9 @@ export const createOrderSos = async (
   if (payload.address?.trim()) {
     formData.append("address", payload.address.trim());
   }
+  if (payload.contact_name?.trim()) {
+    formData.append("contact_name", payload.contact_name.trim());
+  }
   if (payload.phone_number?.trim()) {
     formData.append("phone_number", payload.phone_number.trim());
   }
@@ -124,6 +129,31 @@ export const getOrderSosList = async (
   const response = await instance.get(`/v1/orders/${orderId}/sos`);
   const data = response.data?.data;
   return Array.isArray(data) ? data : (data?.items ?? []);
+};
+
+export const getMySosList = async (params?: {
+  page?: number;
+  limit?: number;
+  status?: SosStatus | "";
+}): Promise<AdminSosListResponse> => {
+  const response = await instance.get("/v1/sos/my", {
+    params: {
+      page: params?.page ?? 1,
+      limit: params?.limit ?? 20,
+      status: params?.status || undefined,
+    },
+  });
+  const data = response.data?.data;
+  if (Array.isArray(data)) {
+    return {
+      items: data,
+      pagination: { total: data.length, limit: data.length, offset: 0 },
+    };
+  }
+  return {
+    items: data?.items ?? [],
+    pagination: data?.pagination ?? { total: 0, limit: 20, offset: 0 },
+  };
 };
 
 export const getAdminSosList = async (params?: {

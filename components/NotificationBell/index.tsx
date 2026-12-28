@@ -221,16 +221,31 @@ export default function NotificationBell({
       }
     };
 
+    const handleSupportMessage = (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data) {
+          window.dispatchEvent(
+            new CustomEvent("support:message", { detail: data }),
+          );
+        }
+      } catch {
+        // Ignore malformed SSE support message payload
+      }
+    };
+
     eventSource.addEventListener("notification", handleIncoming);
     eventSource.addEventListener("chat_message", handleChatMessage);
     eventSource.addEventListener("sos_alert", handleSosAlert);
     eventSource.addEventListener("sos_updated", handleSosUpdated);
+    eventSource.addEventListener("support:message", handleSupportMessage);
 
     return () => {
       eventSource.removeEventListener("notification", handleIncoming);
       eventSource.removeEventListener("chat_message", handleChatMessage);
       eventSource.removeEventListener("sos_alert", handleSosAlert);
       eventSource.removeEventListener("sos_updated", handleSosUpdated);
+      eventSource.removeEventListener("support:message", handleSupportMessage);
       eventSource.close();
     };
   }, [streamVersion, buildLocalizedLink, router, dispatch, lang]);

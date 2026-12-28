@@ -59,7 +59,7 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (segments[0] === "admin" || segments[0] === "favorites" || segments[0] === "profile" || segments.join("/") === "payment" || segments.join("/") === "orders" || (segments[0] === "orders" && segments.length > 1)) {
+  if (segments[0] === "admin" || segments[0] === "favorites" || segments[0] === "profile" || segments[0] === "messages" || segments[0] === "sos" || segments.join("/") === "payment" || segments.join("/") === "orders" || (segments[0] === "orders" && segments.length > 1)) {
     const accessToken = request.cookies.get("access_token")?.value;
 
     if (!accessToken) {

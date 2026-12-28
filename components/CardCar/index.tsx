@@ -3,14 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import ImageCar from "../../public/images/car.png";
-import ShadowCar from "../../public/images/shadow.png";
-import Manual from "../../public/images/manual.png";
-
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
 import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { getDictionary } from "@/get-dictionary";
 import { DataCardCar } from "@/types/product";
 import { useRouter } from "next/navigation";
@@ -54,6 +53,7 @@ const CardCar = ({
 
   const handleToggleCompare = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
+    e.preventDefault();
     if (!isInCompare && compareCars.length >= 3) {
       Notify({
         message:
@@ -81,6 +81,7 @@ const CardCar = ({
     e: React.MouseEvent<HTMLButtonElement>,
   ) => {
     e.stopPropagation();
+    e.preventDefault();
     if (isTogglingFavorite) return;
 
     const accessToken = getCookie("access_token");
@@ -152,117 +153,138 @@ const CardCar = ({
   const discountPercent = hasSale
     ? Math.round(((list.price - list.sale_price) / list.price) * 100)
     : 0;
+  const displayPrice = list.sale_price > 0 ? list.sale_price : list.price;
 
   return (
-    <div className="w-full h-full">
-      <div className="flex flex-col w-full h-full p-5 bg-white rounded-[var(--radius-card)] border border-[#F5EAE0] hover:border-[#F5B991] shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
-        <div className="flex justify-between items-start gap-2">
-          <div className="min-w-0">
-            <p
-              className="text-[16px] sm:text-[18px] font-bold text-[#2B2D33] truncate"
-              title={list.name}
-            >
-              {list.name}
-            </p>
-            <span className="inline-block mt-1 px-2.5 py-0.5 text-[11px] sm:text-[12px] text-[#EA6A1F] bg-[#FFF3EB] font-semibold rounded-full truncate max-w-full">
-              {list.type}
-            </span>
+    <div className="w-full h-full group">
+      <div className="flex flex-col w-full h-full bg-white rounded-[20px] border border-[#F3E5D8] hover:border-[#EA6A1F]/60 shadow-[0_4px_20px_-8px_rgba(30,36,48,0.08)] hover:shadow-[0_16px_36px_-12px_rgba(234,106,31,0.18)] hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+        {/* Image Stage */}
+        <Link
+          href={carDetailHref}
+          onClick={saveRecentCar}
+          className="relative w-full h-[178px] sm:h-[190px] bg-gradient-to-b from-[#FAF8F5] via-[#FDFBF8] to-white flex items-center justify-center p-4 overflow-hidden cursor-pointer"
+        >
+          {/* Top-left badges */}
+          <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 flex-wrap max-w-[70%]">
+            {hasSale && (
+              <span className="px-2.5 py-0.5 text-[11px] font-extrabold text-white bg-gradient-to-r from-[#EA6A1F] to-[#F59E0B] rounded-full shadow-xs">
+                -{discountPercent}%
+              </span>
+            )}
+            {list.brand && (
+              <span className="px-2.5 py-0.5 text-[11px] font-bold text-[#0E7C84] bg-white/95 border border-[#D4EFF1] rounded-full shadow-xs">
+                {list.brand}
+              </span>
+            )}
           </div>
-          <div className="flex items-center gap-0.5 shrink-0">
+
+          {/* Top-right floating actions */}
+          <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
             <button
               type="button"
               onClick={handleToggleCompare}
               aria-label="Compare car"
               title={params.lang === "vi" ? "So sánh xe" : "Compare car"}
-              className={`p-1 rounded-full transition-colors cursor-pointer ${
+              className={`w-8 h-8 rounded-full flex items-center justify-center border shadow-xs transition-all cursor-pointer ${
                 isInCompare
-                  ? "bg-[#E8F7F8] text-[#139BA4]"
-                  : "text-[#90A3BF] hover:bg-zinc-100 hover:text-[#139BA4]"
+                  ? "bg-[#139BA4] border-[#139BA4] text-white"
+                  : "bg-white/95 border-[#EFE3D7] text-[#6B7280] hover:border-[#139BA4] hover:text-[#139BA4]"
               }`}
             >
-              <CompareArrowsIcon sx={{ fontSize: "20px" }} />
+              <CompareArrowsIcon sx={{ fontSize: "17px" }} />
             </button>
             <button
               type="button"
               onClick={handleToggleFavorite}
               disabled={isTogglingFavorite}
               aria-label="Toggle favorite"
-              className="p-1 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer disabled:opacity-50"
+              className={`w-8 h-8 rounded-full flex items-center justify-center border shadow-xs transition-all cursor-pointer disabled:opacity-50 ${
+                isFavorite
+                  ? "bg-[#FEF2F2] border-[#FECACA] text-[#EF4444]"
+                  : "bg-white/95 border-[#EFE3D7] text-[#6B7280] hover:border-red-300 hover:text-[#EF4444]"
+              }`}
             >
               {isFavorite ? (
-                <FavoriteIcon sx={{ color: "#EF4444", fontSize: "22px" }} />
+                <FavoriteIcon sx={{ fontSize: "17px" }} />
               ) : (
-                <FavoriteBorderIcon
-                  sx={{ color: "#90A3BF", fontSize: "22px" }}
-                />
+                <FavoriteBorderIcon sx={{ fontSize: "17px" }} />
               )}
             </button>
           </div>
-        </div>
 
-        <Link
-          href={carDetailHref}
-          onClick={saveRecentCar}
-          className="relative my-5 w-full h-[135px] sm:h-[145px] flex items-center justify-center overflow-hidden rounded-[var(--radius-inner)] bg-gradient-to-b from-slate-50/70 to-transparent cursor-pointer"
-        >
-          {hasSale && (
-            <span className="absolute top-2 left-2 z-10 px-2.5 py-0.5 text-[11px] font-bold text-white bg-[#EA6A1F] rounded-full shadow-sm">
-              -{discountPercent}%
-            </span>
-          )}
           <Image
             src={list.thumbnail_url || ImageCar}
             alt={list.name}
-            width={260}
-            height={140}
-            className="w-full h-full object-contain transition-transform duration-200 hover:scale-105"
-          />
-          <Image
-            src={ShadowCar}
-            alt=""
-            width={260}
-            height={40}
-            className="absolute bottom-0 left-0 right-0 w-full pointer-events-none"
+            width={280}
+            height={160}
+            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_12px_14px_rgba(30,36,48,0.12)]"
           />
         </Link>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[#596780]">
-          <div className="flex items-center whitespace-nowrap">
-            <LocalGasStationIcon sx={{ color: "#EA6A1F", fontSize: "18px" }} />
-            <p className="ml-1.5 font-semibold text-[13px]">{list.gasoline}L</p>
+        {/* Card Body */}
+        <div className="flex-1 flex flex-col px-4 sm:px-5 pb-4 sm:pb-5 pt-2">
+          <div className="min-w-0">
+            <span className="inline-block px-2.5 py-0.5 text-[11px] text-[#C85312] bg-[#FFF3EB] font-bold rounded-full">
+              {list.type}
+            </span>
+            <Link
+              href={carDetailHref}
+              onClick={saveRecentCar}
+              className="mt-1.5 block text-[17px] sm:text-[18px] font-extrabold text-[#1E2430] group-hover:text-[#EA6A1F] transition-colors truncate"
+              title={list.name}
+            >
+              {list.name}
+            </Link>
           </div>
-          <div className="flex items-center whitespace-nowrap">
-            <Image src={Manual} alt="manual" width={18} height={18} />
-            <p className="ml-1.5 font-semibold text-[13px]">{list.steering}</p>
-          </div>
-          <div className="flex items-center whitespace-nowrap">
-            <PeopleAltIcon sx={{ color: "#139BA4", fontSize: "18px" }} />
-            <p className="ml-1.5 font-semibold text-[13px]">
-              {list.capacity} {dictionary.person}
-            </p>
-          </div>
-        </div>
 
-        <div className="flex justify-between items-center gap-2 mt-auto pt-5">
-          <div className="min-h-[40px] flex flex-col justify-center">
-            <p className="text-[16px] sm:text-[17px] font-bold text-[#2B2D33] whitespace-nowrap">
-              ${list.sale_price > 0 ? list.sale_price : list.price} /{" "}
-              <span className="font-semibold text-[13px] text-[#90A3BF]">
-                {dictionary.day}
+          {/* 3-Column Spec Pills */}
+          <div className="mt-3.5 grid grid-cols-3 gap-1.5">
+            <div className="flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-[10px] bg-[#FAF8F5] border border-[#F3EAE2] text-[#4B5563]">
+              <LocalGasStationIcon sx={{ color: "#EA6A1F", fontSize: "15px" }} />
+              <span className="font-semibold text-[11.5px] truncate">
+                {list.gasoline}L
               </span>
-            </p>
-            {list.sale_price > 0 && (
-              <p className="text-[12px] text-[#90A3BF] line-through">
-                ${list.price}
-              </p>
-            )}
+            </div>
+            <div className="flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-[10px] bg-[#FAF8F5] border border-[#F3EAE2] text-[#4B5563]">
+              <SettingsOutlinedIcon sx={{ color: "#6B7280", fontSize: "15px" }} />
+              <span className="font-semibold text-[11.5px] truncate">
+                {list.steering}
+              </span>
+            </div>
+            <div className="flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-[10px] bg-[#FAF8F5] border border-[#F3EAE2] text-[#4B5563]">
+              <PeopleAltIcon sx={{ color: "#139BA4", fontSize: "15px" }} />
+              <span className="font-semibold text-[11.5px] truncate">
+                {list.capacity} {dictionary.person}
+              </span>
+            </div>
           </div>
-          <Link
-            href={paymentHref}
-            className="h-[var(--btn-height-sm)] inline-flex items-center justify-center text-[length:var(--font-size-btn)] text-white font-semibold bg-[#EA6A1F] hover:bg-[#D45A14] shadow-sm px-3.5 rounded-[var(--radius-btn)] transition-colors normal-case whitespace-nowrap shrink-0"
-          >
-            {dictionary.rentalNow}
-          </Link>
+
+          {/* Price & CTA Footer */}
+          <div className="mt-auto pt-4 mt-4 border-t border-dashed border-[#EFE3D7] flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-baseline gap-1">
+                <span className="text-[20px] font-extrabold text-[#1E2430] leading-none">
+                  ${displayPrice}
+                </span>
+                <span className="text-[12px] font-semibold text-[#9CA3AF]">
+                  /{dictionary.day}
+                </span>
+              </div>
+              {hasSale && (
+                <p className="mt-0.5 text-[11.5px] text-[#9CA3AF] line-through">
+                  ${list.price}/{dictionary.day}
+                </p>
+              )}
+            </div>
+
+            <Link
+              href={paymentHref}
+              className="h-[38px] inline-flex items-center justify-center gap-1 px-4 rounded-[10px] bg-[#EA6A1F] hover:bg-[#D45A14] text-white text-[13px] font-bold shadow-xs transition-all whitespace-nowrap shrink-0"
+            >
+              <span>{dictionary.rentalNow}</span>
+              <ArrowForwardIcon sx={{ fontSize: "15px" }} />
+            </Link>
+          </div>
         </div>
       </div>
     </div>

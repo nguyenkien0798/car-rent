@@ -37,8 +37,6 @@ import {
 } from "@/services/api/payment";
 import { VietQrPaymentData } from "@/types/payment";
 import VietQrCard from "../VietQrCard";
-import OrderChatBox from "../OrderChatBox";
-import OrderSosSection from "../OrderSosSection";
 import OrderLifecycleStepper from "../OrderLifecycleStepper";
 import OrderContractSection from "../OrderContractSection";
 import OrderHandoverSection from "../OrderHandoverSection";
@@ -53,6 +51,8 @@ import {
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import Tooltip from "@mui/material/Tooltip";
 
 function OrderDetailSkeleton() {
@@ -826,19 +826,47 @@ export default function OrderDetail({
             </div>
           </div>
 
-          <OrderSosSection
-            orderId={orderDetail.id}
-            orderStatus={orderDetail.status}
-            defaultPhone={orderDetail.phone_number}
-            isVi={isVi}
-          />
-
-          <OrderChatBox
-            orderId={orderDetail.id}
-            orderCode={orderDetail.code}
-            isVi={isVi}
-            currentRole={currentUser?.role === "admin" ? "admin" : "user"}
-          />
+          {/* Quick Support & Emergency SOS Shortcuts */}
+          <div className="no-print mt-6 p-4 sm:p-5 rounded-[var(--radius-card)] bg-[#FAF8F5] border border-[#F3EAE2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-[14.5px] font-bold text-[#2B2D33]">
+                {isVi
+                  ? "Cần hỗ trợ hoặc cứu hộ cho đơn hàng này?"
+                  : "Need support or roadside rescue for this order?"}
+              </p>
+              <p className="text-[12.5px] text-[#6B7280] mt-0.5">
+                {isVi
+                  ? "Nhắn tin trực tiếp với CSKH RentGo hoặc gửi yêu cầu cứu hộ SOS 24/7 kèm vị trí GPS."
+                  : "Chat directly with RentGo Support or request 24/7 emergency roadside rescue."}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Link
+                href={`/${lang}/messages?order_id=${orderDetail.id}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[var(--radius-btn)] bg-[#FFF3EB] hover:bg-[#EA6A1F] text-[#C85312] hover:text-white border border-[#FADAC1] text-[13px] font-bold transition-colors"
+              >
+                <ChatBubbleOutlineOutlinedIcon sx={{ fontSize: "17px" }} />
+                <span>
+                  {isVi
+                    ? "Nhắn tin hỗ trợ về đơn này"
+                    : "Chat Support About Order"}
+                </span>
+              </Link>
+              {["paid", "confirmed", "picked_up", "returned"].includes(
+                orderDetail.status,
+              ) && (
+                <Link
+                  href={`/${lang}/sos?order_id=${orderDetail.id}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[var(--radius-btn)] bg-[#FEF2F2] hover:bg-[#DC2626] text-[#B91C1C] hover:text-white border border-[#FECACA] text-[13px] font-bold transition-colors"
+                >
+                  <ReportProblemOutlinedIcon sx={{ fontSize: "17px" }} />
+                  <span>
+                    {isVi ? "Gửi cứu hộ SOS" : "Emergency SOS Rescue"}
+                  </span>
+                </Link>
+              )}
+            </div>
+          </div>
 
           {/* Bottom Actions (hidden when printing) */}
           <div className="no-print mt-8 mb-2 flex flex-wrap justify-center gap-3">

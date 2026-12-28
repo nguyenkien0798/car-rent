@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import FormGroup from "@mui/material/FormGroup";
 import Checkbox from "@mui/material/Checkbox";
 import { getDictionary } from "@/get-dictionary";
 
@@ -16,7 +15,6 @@ const SidebarFilter = ({
   dictionary,
   onChangeValue,
   typeFilter,
-  isSearchFilter,
   checked,
 }: {
   list?: ListType[];
@@ -26,46 +24,61 @@ const SidebarFilter = ({
   isSearchFilter?: boolean;
   checked?: string[];
 }) => {
-  
   return (
-    <div className="">
-      <FormGroup>
-        {list?.map((item, index) => {
-          const itemKey =
-            typeFilter === "type" && item.id !== undefined
-              ? item.id.toString()
-              : item.name.toString();
-          const isChecked = checked?.includes(itemKey) ?? false;
+    <div className="space-y-1.5">
+      {list?.map((item, index) => {
+        const itemKey =
+          typeFilter === "type" && item.id !== undefined
+            ? item.id.toString()
+            : item.name.toString();
+        const isChecked = checked?.includes(itemKey) ?? false;
 
-          return (
-            <div
-              key={index}
-              className={`${index === 0 ? "h-[24px] flex items-center" : "xs:mt-[14px] mh:mt-[18px] h-[24px] flex items-center"}`}
-            >
+        return (
+          <label
+            key={index}
+            className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-[10px] border transition-all cursor-pointer select-none ${
+              isChecked
+                ? "bg-[#FFF8F3] border-[#FADAC1] text-[#EA6A1F]"
+                : "bg-transparent border-transparent hover:bg-[#FAF8F5] text-[#4B5563]"
+            }`}
+          >
+            <span className="flex items-center gap-2 min-w-0">
               <Checkbox
+                size="small"
                 sx={{
-                  width: "24px",
-                  height: "24px",
-                  mr: "8px",
+                  p: 0,
+                  color: "#CBD5E1",
+                  "&.Mui-checked": { color: "#EA6A1F" },
                 }}
                 name={itemKey}
                 checked={isChecked}
                 onChange={(e, val) => onChangeValue(val, e.target.name)}
               />
-              <p
-                className={`${isSearchFilter ? "xs:text-[13px] sm:text-[14px]" : "xs:text-[14px] sm:text-[15px]"} mr-1 text-[#596780] font-semibold leading-[24px]`}
+              <span
+                className={`text-[13.5px] truncate ${
+                  isChecked
+                    ? "font-bold text-[#1E2430]"
+                    : "font-semibold text-[#4B5563]"
+                }`}
               >
                 {typeFilter === "capacity"
                   ? `${item.name} ${dictionary?.person ?? ""}`
                   : item.name}
-              </p>
-              <p
-                className={`${isSearchFilter ? "xs:text-[13px] sm:text-[14px] text-[#90A3BF]" : "text-[14px] text-[#90A3BF]"}`}
-              >{`(${item.total})`}</p>
-            </div>
-          );
-        })}
-      </FormGroup>
+              </span>
+            </span>
+
+            <span
+              className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                isChecked
+                  ? "bg-[#EA6A1F] text-white"
+                  : "bg-[#F3F4F6] text-[#6B7280]"
+              }`}
+            >
+              {item.total}
+            </span>
+          </label>
+        );
+      })}
     </div>
   );
 };

@@ -12,10 +12,12 @@ import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
+import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import { Locale } from "@/i18n-config";
 import { RootState } from "@/redux/store";
 import { getAdminSosList } from "@/services/api/sosService";
+import { getAdminSupportConversations } from "@/services/api/supportService";
 
 export type AdminSection =
   | "dashboard"
@@ -25,7 +27,8 @@ export type AdminSection =
   | "users"
   | "reviews"
   | "kyc"
-  | "sos";
+  | "sos"
+  | "support";
 
 interface AdminShellProps {
   lang: Locale;
@@ -43,6 +46,7 @@ export default function AdminShell({
   const { user, isLoadingUser } = useSelector((state: RootState) => state.auth);
   const isAdmin = user?.role === "admin";
   const [openSosCount, setOpenSosCount] = useState(0);
+  const [unreadSupportCount, setUnreadSupportCount] = useState(0);
 
   useEffect(() => {
     if (isLoadingUser) return;
@@ -65,13 +69,30 @@ export default function AdminShell({
         });
     };
 
+    const refreshSupportCount = () => {
+      getAdminSupportConversations({ page: 1, limit: 1 })
+        .then((res) => {
+          if (!cancelled) {
+            setUnreadSupportCount(res?.total_unread_conversations ?? 0);
+          }
+        })
+        .catch(() => {
+          // Ignore silent badge refresh error
+        });
+    };
+
     refreshSosCount();
+    refreshSupportCount();
     window.addEventListener("sos:alert", refreshSosCount);
     window.addEventListener("sos:updated", refreshSosCount);
+    window.addEventListener("support:message", refreshSupportCount);
+    window.addEventListener("support:admin-unread", refreshSupportCount);
     return () => {
       cancelled = true;
       window.removeEventListener("sos:alert", refreshSosCount);
       window.removeEventListener("sos:updated", refreshSosCount);
+      window.removeEventListener("support:message", refreshSupportCount);
+      window.removeEventListener("support:admin-unread", refreshSupportCount);
     };
   }, [isLoadingUser, isAdmin]);
 
@@ -149,6 +170,13 @@ export default function AdminShell({
       label: isVi ? "Cứu hộ SOS" : "SOS Rescue",
       icon: <ReportProblemOutlinedIcon sx={{ fontSize: "19px" }} />,
       badge: openSosCount,
+    },
+    {
+      key: "support",
+      href: `/${lang}/admin/support`,
+      label: isVi ? "Hộp thư hỗ trợ" : "Support Inbox",
+      icon: <SupportAgentOutlinedIcon sx={{ fontSize: "19px" }} />,
+      badge: unreadSupportCount,
     },
   ];
 

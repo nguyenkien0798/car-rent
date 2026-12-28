@@ -6,6 +6,8 @@ import { Popover, Typography } from "@mui/material";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
+import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import { User } from "@/types/auth";
@@ -22,6 +24,8 @@ const PROTECTED_SEGMENTS = [
   "orders",
   "favorites",
   "profile",
+  "messages",
+  "sos",
 ];
 
 const Avatar = ({
@@ -144,6 +148,32 @@ const Avatar = ({
           >
             <ListAltIcon />
             <Typography className="px-[16px]">{dictionary.myOrder}</Typography>
+          </p>
+          <p
+            onClick={() => {
+              router.push(
+                isAdmin ? `/${lang}/admin/support` : `/${lang}/messages`,
+              );
+              handlePopoverClose();
+            }}
+            className="flex items-center px-[16px] pb-[12px] cursor-pointer"
+          >
+            <ChatBubbleOutlineOutlinedIcon />
+            <Typography className="px-[16px]">
+              {lang === "vi" ? "Tin nhắn hỗ trợ" : "Support Chat"}
+            </Typography>
+          </p>
+          <p
+            onClick={() => {
+              router.push(`/${lang}/sos`);
+              handlePopoverClose();
+            }}
+            className="flex items-center px-[16px] pb-[12px] cursor-pointer text-[#DC2626]"
+          >
+            <ReportProblemOutlinedIcon />
+            <Typography className="px-[16px] font-semibold">
+              {lang === "vi" ? "Cứu hộ SOS 24/7" : "Emergency SOS 24/7"}
+            </Typography>
           </p>
           <p
             className="flex items-center px-[16px] cursor-pointer"

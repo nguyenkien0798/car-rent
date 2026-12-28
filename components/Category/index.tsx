@@ -21,6 +21,10 @@ import CloseIcon from "@mui/icons-material/Close";
 import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined";
+import SearchIcon from "@mui/icons-material/Search";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import Link from "next/link";
 import dayjs from "dayjs";
 import { useForm } from "react-hook-form";
@@ -542,18 +546,52 @@ export default function Category({
   };
 
   return (
-    <div className="max-w-[1312px] mx-auto px-4 sm:px-6 1xl:px-0 py-6 sm:py-8">
+    <div className="max-w-[1312px] mx-auto px-4 sm:px-6 1xl:px-0 py-6 sm:py-9">
+      {/* Page Hero Header */}
+      <div className="mb-6 p-5 sm:p-6 rounded-[22px] bg-gradient-to-r from-[#1E2430] via-[#262E3E] to-[#1E2430] text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
+        <div className="relative z-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#FBBF24] text-[11px] font-bold uppercase tracking-wider mb-2">
+            <DirectionsCarOutlinedIcon sx={{ fontSize: "14px" }} />
+            <span>{isVi ? "Đội xe tự lái RentGo" : "RentGo Fleet Catalog"}</span>
+          </div>
+          <h1 className="text-[22px] sm:text-[28px] font-extrabold tracking-tight leading-tight">
+            {isVi ? "Khám phá & Chọn xe phù hợp" : "Explore & Book Your Ideal Car"}
+          </h1>
+          <p className="text-[13px] text-zinc-300 mt-1">
+            {isVi
+              ? "Lọc nhanh theo dòng xe, hãng xe, số chỗ ngồi, mức giá và lịch trống thực tế."
+              : "Filter by body type, brand, seats, budget, and real-time availability."}
+          </p>
+        </div>
+
+        <div className="relative z-10 flex items-center gap-3 shrink-0">
+          <div className="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs text-center">
+            <p className="text-[22px] font-extrabold text-[#EA6A1F] leading-none">
+              {totalListCar}
+            </p>
+            <p className="text-[11px] text-zinc-300 font-semibold mt-1 uppercase tracking-wider">
+              {dictionary.car}
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Mobile Filter Trigger & Count */}
       <div className="flex mh:hidden items-center justify-between mb-4">
         <button
           type="button"
           onClick={toggleDrawer(true)}
-          className="inline-flex items-center gap-2 h-[var(--btn-height)] px-4 bg-white text-[#1A202C] text-[length:var(--font-size-btn)] font-semibold rounded-[var(--radius-btn)] border border-zinc-200 shadow-sm hover:border-[var(--color-primary)] transition-colors"
+          className="inline-flex items-center gap-2 h-[40px] px-4 bg-white text-[#1E2430] text-[13.5px] font-bold rounded-[12px] border border-[#F3E5D8] shadow-xs hover:border-[#EA6A1F] transition-colors cursor-pointer"
         >
-          <TuneIcon sx={{ fontSize: "18px", color: "var(--color-primary)" }} />
+          <TuneIcon sx={{ fontSize: "18px", color: "#EA6A1F" }} />
           <span>{params.lang === "vi" ? "Bộ lọc" : "Filters"}</span>
+          {activeChips.length > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full bg-[#EA6A1F] text-white text-[10.5px] font-extrabold">
+              {activeChips.length}
+            </span>
+          )}
         </button>
-        <p className="text-[14px] text-[#90A3BF] font-medium">
+        <p className="text-[13px] text-[#596780] font-bold">
           {totalListCar} {dictionary.car}
         </p>
       </div>
@@ -564,8 +602,29 @@ export default function Category({
 
       <div className="flex items-start gap-6 lg:gap-7">
         {/* Sidebar PC */}
-        <aside className="hidden mh:block w-[260px] xl:w-[280px] shrink-0 bg-white rounded-[var(--radius-card)] shadow-sm p-6 sticky top-6">
-          <p className="mb-4 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
+        <aside className="hidden mh:block w-[270px] xl:w-[290px] shrink-0 bg-white rounded-[20px] border border-[#F3E5D8] shadow-[0_6px_24px_-8px_rgba(30,36,48,0.08)] p-5 sticky top-6">
+          <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#F3EAE2]">
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-[#FFF3EB] text-[#EA6A1F] flex items-center justify-center">
+                <TuneIcon sx={{ fontSize: "18px" }} />
+              </span>
+              <span className="text-[15px] font-extrabold text-[#1E2430]">
+                {isVi ? "Bộ lọc xe" : "Filters"}
+              </span>
+            </div>
+            {activeChips.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearAllFilters}
+                className="inline-flex items-center gap-1 text-[12px] font-bold text-[#139BA4] hover:text-[#0E7C84] cursor-pointer"
+              >
+                <RestartAltIcon sx={{ fontSize: "15px" }} />
+                <span>{isVi ? "Đặt lại" : "Reset"}</span>
+              </button>
+            )}
+          </div>
+
+          <p className="mb-2.5 text-[11px] font-extrabold text-[#90A3BF] uppercase tracking-[1.4px]">
             {dictionary.type}
           </p>
           <SidebarFilter
@@ -577,8 +636,8 @@ export default function Category({
 
           {listFilterTag?.brands && listFilterTag.brands.length > 0 && (
             <>
-              <div className="my-6 h-[1px] bg-zinc-100" />
-              <p className="mb-4 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
+              <div className="my-5 h-[1px] bg-[#F3EAE2]" />
+              <p className="mb-2.5 text-[11px] font-extrabold text-[#90A3BF] uppercase tracking-[1.4px]">
                 {dictionary.brand}
               </p>
               <SidebarFilter
@@ -590,9 +649,9 @@ export default function Category({
             </>
           )}
 
-          <div className="my-6 h-[1px] bg-zinc-100" />
+          <div className="my-5 h-[1px] bg-[#F3EAE2]" />
 
-          <p className="mb-4 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
+          <p className="mb-2.5 text-[11px] font-extrabold text-[#90A3BF] uppercase tracking-[1.4px]">
             {dictionary.capacity}
           </p>
           <SidebarFilter
@@ -603,28 +662,30 @@ export default function Category({
             checked={valueCheckBoxCapacity}
           />
 
-          <div className="my-6 h-[1px] bg-zinc-100" />
+          <div className="my-5 h-[1px] bg-[#F3EAE2]" />
 
           <div>
-            <p className="mb-3 text-[12px] font-semibold text-[#90A3BF] uppercase tracking-[1.5px]">
-              {dictionary.price}
-            </p>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-[11px] font-extrabold text-[#90A3BF] uppercase tracking-[1.4px]">
+                {dictionary.price}
+              </p>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#FFF3EB] text-[#EA6A1F] text-[12px] font-extrabold">
+                {dictionary.max} ${priceMax}
+              </span>
+            </div>
             <SliderPrice
               min={listFilterTag?.price_range.min}
               max={listFilterTag?.price_range.max}
               handleChangeCommited={handleChangeCommited}
               defaultValue={priceMax && priceMax}
             />
-            <p className="mt-1 text-[15px] text-[#596780] font-semibold">
-              {dictionary.max} ${priceMax}
-            </p>
           </div>
         </aside>
 
         {/* Main Content */}
         <div className="flex-1 min-w-0 flex flex-col">
           {/* ---------------- Pick-up and Drop-off ---------------- */}
-          <div className="w-full bg-white/80 rounded-[var(--radius-card)] p-4 shadow-sm mb-6">
+          <div className="w-full bg-white rounded-[20px] border border-[#F3E5D8] shadow-[0_6px_24px_-8px_rgba(30,36,48,0.08)] p-4 sm:p-5 mb-6">
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
               <div className="w-full min-w-0">
                 <FilterPickAndDrop
@@ -643,26 +704,31 @@ export default function Category({
                 />
               </div>
             </div>
-            <div className="mt-4 flex justify-center">
+            <div className="mt-4 flex justify-end">
               <button
                 type="button"
                 onClick={handleFindCar}
-                className="w-full sm:w-[240px] h-[var(--btn-height)] inline-flex items-center justify-center rounded-[var(--radius-btn)] bg-[var(--color-primary)] text-[length:var(--font-size-btn)] text-white font-semibold hover:bg-[var(--color-primary-hover)] transition-colors normal-case"
+                className="w-full sm:w-auto sm:min-w-[200px] h-[42px] px-6 inline-flex items-center justify-center gap-2 rounded-[12px] bg-gradient-to-r from-[#EA6A1F] to-[#D45A14] hover:from-[#D45A14] hover:to-[#BC4E0F] text-[14px] text-white font-bold shadow-[0_6px_16px_-6px_rgba(234,106,31,0.5)] transition-all cursor-pointer"
               >
-                {dictionary.findCar}
+                <SearchIcon sx={{ fontSize: "18px" }} />
+                <span>{dictionary.findCar}</span>
               </button>
             </div>
           </div>
 
           {/* Result summary + Sort + View Mode Toolbar */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-white rounded-[var(--radius-input)] border border-[#F3E5D8] px-4 py-2.5 shadow-xs">
-            <p className="text-[13px] sm:text-[14px] text-[#596780] font-semibold">
-              {totalListCar} {dictionary.car}
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 bg-white rounded-[14px] border border-[#F3E5D8] px-4 py-3 shadow-xs">
+            <p className="text-[13.5px] text-[#4B5563] font-semibold">
+              {isVi ? "Hiển thị" : "Showing"}{" "}
+              <strong className="text-[#1E2430] font-extrabold">
+                {displayedCars.length}
+              </strong>{" "}
+              / {totalListCar} {dictionary.car}
             </p>
 
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline text-[12px] text-[#6B7280] font-medium">
+                <span className="hidden sm:inline text-[12px] text-[#6B7280] font-semibold">
                   {isVi ? "Sắp xếp:" : "Sort:"}
                 </span>
                 <select
@@ -672,7 +738,7 @@ export default function Category({
                       e.target.value as "default" | "price_asc" | "price_desc",
                     )
                   }
-                  className="h-[34px] px-2.5 text-[13px] text-[#2B2D33] bg-[#FAF8F5] border border-zinc-200 rounded-[8px] focus:outline-none focus:border-[#EA6A1F]"
+                  className="h-[36px] px-3 text-[13px] font-semibold text-[#1E2430] bg-[#FAF8F5] border border-[#E5E7EB] rounded-[10px] focus:outline-none focus:border-[#EA6A1F] cursor-pointer"
                 >
                   <option value="default">
                     {isVi ? "Mặc định" : "Default"}
@@ -686,15 +752,15 @@ export default function Category({
                 </select>
               </div>
 
-              <div className="hidden sm:flex items-center border border-zinc-200 rounded-[8px] overflow-hidden">
+              <div className="hidden sm:flex items-center p-1 bg-[#FAF8F5] border border-[#EFE3D7] rounded-[10px] gap-1">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
                   aria-label="Grid view"
-                  className={`p-1.5 transition-colors cursor-pointer ${
+                  className={`p-1.5 rounded-[7px] transition-all cursor-pointer ${
                     viewMode === "grid"
-                      ? "bg-[#EA6A1F] text-white"
-                      : "bg-white text-[#6B7280] hover:bg-zinc-50"
+                      ? "bg-[#EA6A1F] text-white shadow-xs"
+                      : "text-[#6B7280] hover:text-[#1E2430]"
                   }`}
                 >
                   <GridViewOutlinedIcon sx={{ fontSize: "18px" }} />
@@ -703,10 +769,10 @@ export default function Category({
                   type="button"
                   onClick={() => setViewMode("list")}
                   aria-label="List view"
-                  className={`p-1.5 transition-colors cursor-pointer ${
+                  className={`p-1.5 rounded-[7px] transition-all cursor-pointer ${
                     viewMode === "list"
-                      ? "bg-[#EA6A1F] text-white"
-                      : "bg-white text-[#6B7280] hover:bg-zinc-50"
+                      ? "bg-[#EA6A1F] text-white shadow-xs"
+                      : "text-[#6B7280] hover:text-[#1E2430]"
                   }`}
                 >
                   <ViewListOutlinedIcon sx={{ fontSize: "18px" }} />
@@ -717,18 +783,18 @@ export default function Category({
 
           {/* Active Filter Chips */}
           {activeChips.length > 0 && (
-            <div className="mb-4 flex flex-wrap items-center gap-2">
+            <div className="mb-5 flex flex-wrap items-center gap-2">
               {activeChips.map((chip) => (
                 <span
                   key={chip.key}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 text-[12px] font-semibold text-[#EA6A1F] bg-[#FFF3EB] border border-[#F5D3BC] rounded-full"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 text-[12px] font-bold text-[#C85312] bg-[#FFF3EB] border border-[#FADAC1] rounded-full"
                 >
                   <span>{chip.label}</span>
                   <button
                     type="button"
                     onClick={chip.onRemove}
                     aria-label={`Remove ${chip.label}`}
-                    className="hover:text-[#B84A0C] cursor-pointer flex items-center"
+                    className="hover:text-[#9A3412] cursor-pointer flex items-center"
                   >
                     <CloseIcon sx={{ fontSize: "14px" }} />
                   </button>
@@ -737,7 +803,7 @@ export default function Category({
               <button
                 type="button"
                 onClick={handleClearAllFilters}
-                className="text-[12px] font-semibold text-[#139BA4] hover:text-[#0E7F87] underline ml-1 cursor-pointer"
+                className="text-[12px] font-bold text-[#139BA4] hover:text-[#0E7C84] underline ml-1 cursor-pointer"
               >
                 {isVi ? "Xóa tất cả" : "Clear all"}
               </button>
@@ -750,24 +816,21 @@ export default function Category({
               {[...Array(6)].map((_, index) => (
                 <div
                   key={index}
-                  className="p-5 bg-white rounded-[var(--radius-card)] space-y-4 shadow-sm"
+                  className="bg-white rounded-[20px] border border-[#F3E5D8] overflow-hidden shadow-xs"
                 >
-                  <div className="flex justify-between">
-                    <div className="space-y-2 flex-1">
-                      <div className="h-5 w-2/3 rounded bg-slate-200" />
-                      <div className="h-4 w-1/3 rounded-full bg-orange-100" />
+                  <div className="h-[180px] w-full bg-[#FAF8F5]" />
+                  <div className="p-5 space-y-3">
+                    <div className="h-4 w-1/3 rounded-full bg-orange-100" />
+                    <div className="h-5 w-2/3 rounded bg-slate-200" />
+                    <div className="grid grid-cols-3 gap-2 pt-1">
+                      <div className="h-7 rounded-lg bg-slate-100" />
+                      <div className="h-7 rounded-lg bg-slate-100" />
+                      <div className="h-7 rounded-lg bg-slate-100" />
                     </div>
-                    <div className="w-7 h-7 rounded-full bg-slate-100" />
-                  </div>
-                  <div className="h-[135px] w-full rounded-[var(--radius-inner)] bg-slate-100" />
-                  <div className="flex justify-between gap-2">
-                    <div className="h-4 w-12 rounded bg-slate-200" />
-                    <div className="h-4 w-16 rounded bg-slate-200" />
-                    <div className="h-4 w-16 rounded bg-slate-200" />
-                  </div>
-                  <div className="flex justify-between items-center pt-2">
-                    <div className="h-6 w-20 rounded bg-slate-200" />
-                    <div className="h-8 w-24 rounded-[var(--radius-btn)] bg-orange-200/70" />
+                    <div className="flex justify-between items-center pt-3 border-t border-zinc-100">
+                      <div className="h-6 w-20 rounded bg-slate-200" />
+                      <div className="h-9 w-24 rounded-lg bg-orange-200/70" />
+                    </div>
                   </div>
                 </div>
               ))}
@@ -808,75 +871,76 @@ export default function Category({
                   return (
                     <div
                       key={`${car.id}-${index}`}
-                      className="flex flex-col sm:flex-row items-center gap-5 p-5 bg-white rounded-[var(--radius-card)] border border-[#F3E5D8] shadow-sm hover:shadow-md transition-shadow"
+                      className="group flex flex-col sm:flex-row items-center gap-5 p-4 sm:p-5 bg-white rounded-[20px] border border-[#F3E5D8] hover:border-[#EA6A1F]/60 shadow-[0_4px_20px_-8px_rgba(30,36,48,0.08)] hover:shadow-[0_14px_30px_-12px_rgba(234,106,31,0.16)] transition-all"
                     >
                       <Link
                         href={`/${params.lang}/cars/${car.id}`}
-                        className="w-full sm:w-[220px] h-[130px] shrink-0 rounded-[var(--radius-inner)] bg-[#FAF8F5] flex items-center justify-center overflow-hidden p-3"
+                        className="w-full sm:w-[230px] h-[145px] shrink-0 rounded-[14px] bg-gradient-to-b from-[#FAF8F5] to-white border border-[#F3EAE2] flex items-center justify-center overflow-hidden p-3"
                       >
                         <img
                           src={car.thumbnail_url}
                           alt={car.name}
-                          className="w-full h-full object-contain hover:scale-105 transition-transform"
+                          className="w-full h-full object-contain group-hover:scale-105 transition-transform drop-shadow"
                         />
                       </Link>
                       <div className="flex-1 min-w-0 w-full">
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-1.5">
                           {car.brand && (
-                            <span className="px-2.5 py-0.5 text-[11px] font-semibold text-[#139BA4] bg-[#E8F7F8] rounded-full">
+                            <span className="px-2.5 py-0.5 text-[11px] font-bold text-[#0E7C84] bg-[#E8F7F8] rounded-full">
                               {car.brand}
                             </span>
                           )}
-                          <span className="px-2.5 py-0.5 text-[11px] font-semibold text-[#EA6A1F] bg-[#FFF3EB] rounded-full">
+                          <span className="px-2.5 py-0.5 text-[11px] font-bold text-[#C85312] bg-[#FFF3EB] rounded-full">
                             {car.type}
                           </span>
                         </div>
                         <Link
                           href={`/${params.lang}/cars/${car.id}`}
-                          className="text-[18px] font-bold text-[#2B2D33] hover:text-[#EA6A1F] transition-colors block truncate"
+                          className="text-[19px] font-extrabold text-[#1E2430] group-hover:text-[#EA6A1F] transition-colors block truncate"
                         >
                           {car.name}
                         </Link>
-                        <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-[#596780] font-semibold">
-                          <span className="inline-flex items-center gap-1">
+                        <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-[#4B5563] font-semibold">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#F3EAE2]">
                             <LocalGasStationIcon
-                              sx={{ fontSize: "16px", color: "#EA6A1F" }}
+                              sx={{ fontSize: "15px", color: "#EA6A1F" }}
                             />
                             {car.gasoline}L
                           </span>
-                          <span className="inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#F3EAE2]">
                             <SettingsOutlinedIcon
-                              sx={{ fontSize: "16px", color: "#6B7280" }}
+                              sx={{ fontSize: "15px", color: "#6B7280" }}
                             />
                             {car.steering}
                           </span>
-                          <span className="inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#F3EAE2]">
                             <PeopleAltIcon
-                              sx={{ fontSize: "16px", color: "#139BA4" }}
+                              sx={{ fontSize: "15px", color: "#139BA4" }}
                             />
                             {car.capacity} {dictionary.person}
                           </span>
                         </div>
                       </div>
-                      <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-zinc-100">
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 shrink-0 pt-3 sm:pt-0 sm:pl-5 border-t sm:border-t-0 sm:border-l border-dashed border-[#EFE3D7]">
                         <div className="sm:text-right">
-                          <p className="text-[20px] font-extrabold text-[#2B2D33]">
-                            ${effectivePrice}{" "}
-                            <span className="text-[12px] font-semibold text-[#90A3BF]">
-                              / {dictionary.day}
+                          <p className="text-[22px] font-extrabold text-[#1E2430] leading-none">
+                            ${effectivePrice}
+                            <span className="text-[12px] font-semibold text-[#9CA3AF]">
+                              /{dictionary.day}
                             </span>
                           </p>
                           {car.sale_price > 0 && car.sale_price < car.price && (
-                            <p className="text-[12px] text-[#90A3BF] line-through">
-                              ${car.price}
+                            <p className="mt-1 text-[12px] text-[#9CA3AF] line-through">
+                              ${car.price}/{dictionary.day}
                             </p>
                           )}
                         </div>
                         <Link
                           href={paymentHref}
-                          className="h-[var(--btn-height)] inline-flex items-center justify-center px-5 text-[length:var(--font-size-btn)] font-semibold text-white bg-[#EA6A1F] hover:bg-[#D45A14] rounded-[var(--radius-btn)] transition-colors whitespace-nowrap"
+                          className="h-[40px] inline-flex items-center justify-center gap-1.5 px-5 text-[13.5px] font-bold text-white bg-[#EA6A1F] hover:bg-[#D45A14] rounded-[11px] shadow-xs transition-colors whitespace-nowrap"
                         >
-                          {dictionary.rentalNow}
+                          <span>{dictionary.rentalNow}</span>
+                          <ArrowForwardIcon sx={{ fontSize: "16px" }} />
                         </Link>
                       </div>
                     </div>
@@ -893,7 +957,7 @@ export default function Category({
               <div className="w-full mt-8 flex justify-center">
                 <button
                   type="button"
-                  className="h-[var(--btn-height)] inline-flex items-center justify-center px-5 text-[length:var(--font-size-btn)] text-white font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors normal-case"
+                  className="h-[44px] inline-flex items-center justify-center px-7 text-[14px] text-white font-bold bg-[#1E2430] hover:bg-[#EA6A1F] rounded-[12px] shadow-sm transition-colors cursor-pointer"
                   onClick={handleShowMore}
                 >
                   {dictionary.btnShowMore}
@@ -902,11 +966,20 @@ export default function Category({
             )}
 
           {!isLoadingCars && listCarCategory?.length === 0 && (
-            <div className="my-12 flex flex-col items-center">
-              <img src={NoData.src} alt="no-data" />
-              <p className="mt-6 text-center text-[16px] font-semibold text-[#596780]">
+            <div className="my-12 p-8 bg-white rounded-[20px] border border-[#F3E5D8] flex flex-col items-center">
+              <img src={NoData.src} alt="no-data" className="max-w-[220px]" />
+              <p className="mt-5 text-center text-[16px] font-bold text-[#2B2D33]">
                 {dictionary.noData}
               </p>
+              {activeChips.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearAllFilters}
+                  className="mt-3 px-4 py-2 rounded-[10px] bg-[#FFF3EB] text-[#EA6A1F] text-[13px] font-bold hover:bg-[#EA6A1F] hover:text-white transition-colors cursor-pointer"
+                >
+                  {isVi ? "Xóa toàn bộ bộ lọc" : "Clear all filters"}
+                </button>
+              )}
             </div>
           )}
         </div>
