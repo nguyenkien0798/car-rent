@@ -8,6 +8,7 @@ import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
+import LocalFireDepartmentOutlinedIcon from "@mui/icons-material/LocalFireDepartmentOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
@@ -24,6 +25,7 @@ export type AdminSection =
   | "cars"
   | "orders"
   | "coupons"
+  | "campaigns"
   | "users"
   | "reviews"
   | "kyc"
@@ -145,6 +147,12 @@ export default function AdminShell({
       href: `/${lang}/admin/coupons`,
       label: isVi ? "Mã giảm giá" : "Coupons",
       icon: <LocalOfferOutlinedIcon sx={{ fontSize: "19px" }} />,
+    },
+    {
+      key: "campaigns",
+      href: `/${lang}/admin/campaigns`,
+      label: isVi ? "Chiến dịch giảm giá" : "Campaigns",
+      icon: <LocalFireDepartmentOutlinedIcon sx={{ fontSize: "19px" }} />,
     },
     {
       key: "users",

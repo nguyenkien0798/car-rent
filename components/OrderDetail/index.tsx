@@ -700,6 +700,16 @@ export default function OrderDetail({
                   -${orderDetail?.coupon_discount}
                 </p>
               </div>
+              {(orderDetail?.campaign_discount ?? 0) > 0 && (
+                <div className="flex justify-between gap-4">
+                  <p className="app-text font-medium text-[#6B7280]">
+                    {isVi ? "Ưu đãi chiến dịch:" : "Campaign Discount:"}
+                  </p>
+                  <p className="app-text font-semibold text-[#047857]">
+                    -${orderDetail?.campaign_discount}
+                  </p>
+                </div>
+              )}
               {(orderDetail?.points_discount ?? 0) > 0 && (
                 <div className="flex justify-between gap-4">
                   <p className="app-text font-medium text-[#6B7280]">

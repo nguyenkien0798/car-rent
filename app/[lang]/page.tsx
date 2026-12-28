@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import HeroSection from "@/components/HeroSection";
+import CampaignBanner from "@/components/CampaignBanner";
 import PopularCar from "@/components/PopularCar";
 import HomeBrandSections, {
   HomeBrandSectionsSkeleton,
@@ -103,6 +104,8 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
         lang={params.lang}
         carTypes={filterTag?.types ?? []}
       />
+      {/* Active Promotional Campaigns Banner + Countdown */}
+      <CampaignBanner lang={params.lang} />
       {/* Popular */}
       <PopularCar
         dictionary={dictionary.common}

@@ -25,6 +25,7 @@ import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined
 import SearchIcon from "@mui/icons-material/Search";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
 import Link from "next/link";
 import dayjs from "dayjs";
 import { useForm } from "react-hook-form";
@@ -53,6 +54,8 @@ export default function Category({
   pickup_date,
   dropoff_location_id,
   dropoff_date,
+  campaign_id,
+  on_campaign,
 }: {
   dictionary: Awaited<ReturnType<typeof getDictionary>>["common"];
   params: { lang: Locale };
@@ -67,6 +70,8 @@ export default function Category({
   pickup_date: string;
   dropoff_location_id: string;
   dropoff_date: string;
+  campaign_id?: string;
+  on_campaign?: string;
 }) {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -131,6 +136,8 @@ export default function Category({
     pickup_date?: string;
     dropoff_location_id?: string;
     dropoff_date?: string;
+    campaign_id?: string;
+    on_campaign?: string;
   }) =>
     appendQueryString(`/${params.lang}/category`, {
       type_ids: nextValues && "type_ids" in nextValues ? nextValues.type_ids : (type_ids || undefined),
@@ -148,6 +155,14 @@ export default function Category({
       dropoff_date:
         nextValues?.dropoff_date ??
         (dropoff_date ? dayjs(dropoff_date).toISOString() : undefined),
+      campaign_id:
+        nextValues && "campaign_id" in nextValues
+          ? nextValues.campaign_id
+          : campaign_id || undefined,
+      on_campaign:
+        nextValues && "on_campaign" in nextValues
+          ? nextValues.on_campaign
+          : on_campaign || undefined,
     });
 
   const paramsUrl = appendQueryString("", {
@@ -232,6 +247,8 @@ export default function Category({
     pickup_location_id,
     dropoff_date,
     dropoff_location_id,
+    campaign_id,
+    on_campaign,
   ]);
 
   useEffect(() => {
@@ -267,6 +284,8 @@ export default function Category({
           pickup_date,
           dropoff_location_id,
           dropoff_date,
+          campaign_id,
+          on_campaign,
         },
         params.lang,
       );
@@ -537,6 +556,37 @@ export default function Category({
     });
   }
 
+  if (campaign_id) {
+    const matchedCampaignName = displayedCars.find(
+      (c) => String(c.active_campaign?.id) === String(campaign_id),
+    )?.active_campaign?.name;
+    activeChips.push({
+      key: "campaign-id",
+      label: matchedCampaignName
+        ? `🔥 ${matchedCampaignName}`
+        : isVi
+          ? `🔥 Chiến dịch #${campaign_id}`
+          : `🔥 Campaign #${campaign_id}`,
+      onRemove: () =>
+        router.push(buildCategoryRoute({ campaign_id: undefined }), {
+          scroll: false,
+        }),
+    });
+  }
+
+  const isOnCampaignOnly = on_campaign === "true";
+
+  if (isOnCampaignOnly) {
+    activeChips.push({
+      key: "on-campaign",
+      label: isVi ? "🔥 Chỉ xe đang ưu đãi" : "🔥 On Sale Only",
+      onRemove: () =>
+        router.push(buildCategoryRoute({ on_campaign: undefined }), {
+          scroll: false,
+        }),
+    });
+  }
+
   const handleClearAllFilters = () => {
     setPage(1);
     setValueCheckBoxType([]);
@@ -726,7 +776,30 @@ export default function Category({
               / {totalListCar} {dictionary.car}
             </p>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
+              <button
+                type="button"
+                onClick={() => {
+                  setPage(1);
+                  router.push(
+                    buildCategoryRoute({
+                      on_campaign: isOnCampaignOnly ? undefined : "true",
+                    }),
+                    { scroll: false },
+                  );
+                }}
+                className={`inline-flex items-center gap-1.5 h-[36px] px-3.5 rounded-full text-[12.5px] font-bold border transition-all cursor-pointer ${
+                  isOnCampaignOnly
+                    ? "bg-gradient-to-r from-[#EA6A1F] to-[#F59E0B] text-white border-transparent shadow-xs"
+                    : "bg-[#FFF8F3] text-[#C85312] border-[#FADAC1] hover:border-[#EA6A1F]"
+                }`}
+              >
+                <LocalFireDepartmentIcon sx={{ fontSize: "16px" }} />
+                <span>
+                  {isVi ? "Chỉ xe đang ưu đãi" : "Promo Cars Only"}
+                </span>
+              </button>
+
               <div className="flex items-center gap-2">
                 <span className="hidden sm:inline text-[12px] text-[#6B7280] font-semibold">
                   {isVi ? "Sắp xếp:" : "Sort:"}

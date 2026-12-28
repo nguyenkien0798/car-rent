@@ -53,6 +53,19 @@ export interface ListCar {
   pagination: Pagination;
 }
 
+export interface ActiveCarCampaign {
+  id: number;
+  name: string;
+  badge_text?: string | null;
+  discount_type: "percent" | "fixed";
+  discount_value: number;
+  start_at: string;
+  end_at: string;
+  original_price: number;
+  campaign_price: number;
+  discount_amount: number;
+}
+
 export interface DataCardCar {
   id: number;
   name: string;
@@ -65,6 +78,7 @@ export interface DataCardCar {
   capacity: number;
   type: string;
   is_favorite?: boolean;
+  active_campaign?: ActiveCarCampaign | null;
 }
 
 export interface FavoriteCarResponse {
@@ -87,6 +101,7 @@ export interface CarDetail {
   location: number;
   images: ImageCarDetail[];
   is_favorite?: boolean;
+  active_campaign?: ActiveCarCampaign | null;
 }
 
 export interface ImageCarDetail {

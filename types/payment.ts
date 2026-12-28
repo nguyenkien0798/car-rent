@@ -54,12 +54,35 @@ export interface OrderChatMessage {
   created_at: string;
 }
 
+export interface AppliedCampaign {
+  id: number;
+  name: string;
+  badge_text?: string | null;
+  discount_type: "percent" | "fixed";
+  discount_value: number;
+  total_discount: number;
+}
+
+export interface DailyPriceBreakdown {
+  date: string;
+  car_id?: number;
+  car_name?: string;
+  base_price: number;
+  final_price: number;
+  discount_amount: number;
+  campaign_id?: number | null;
+  campaign_name?: string | null;
+}
+
 export interface OrdersSummary {
   items: DataOrderSummary[];
   coupons: Coupone;
   addons?: AddonItem[];
   addons_total?: number;
   points_discount?: number;
+  campaign_discount?: number;
+  applied_campaigns?: AppliedCampaign[];
+  daily_breakdown?: DailyPriceBreakdown[];
   deposit_amount?: number;
   tax: number;
   subtotal: number;
@@ -111,6 +134,7 @@ export interface DataOrderDetail {
   addons?: AddonItem[];
   addons_total?: number;
   coupon_discount: number;
+  campaign_discount?: number;
   points_discount?: number;
   tax: number;
   total: number;

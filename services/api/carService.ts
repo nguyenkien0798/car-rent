@@ -25,6 +25,8 @@ export type CarListFilter = {
   pickup_date?: string;
   dropoff_location_id?: string;
   dropoff_date?: string;
+  campaign_id?: string | number;
+  on_campaign?: boolean | string;
 };
 
 export const getCarTags = async (lang?: string, revalidate?: number) => {
@@ -55,6 +57,11 @@ export const getCars = async (
       pickup_date: formatDate(filter.pickup_date),
       dropoff_location_id: filter.dropoff_location_id || undefined,
       dropoff_date: formatDate(filter.dropoff_date),
+      campaign_id: filter.campaign_id ? String(filter.campaign_id) : undefined,
+      on_campaign:
+        filter.on_campaign === true || filter.on_campaign === "true"
+          ? "true"
+          : undefined,
     },
     lang,
     revalidate,

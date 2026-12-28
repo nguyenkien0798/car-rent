@@ -18,6 +18,8 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import CloseIcon from "@mui/icons-material/Close";
+import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
+import { getCountdownParts } from "../CampaignBanner";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -69,6 +71,15 @@ export default function ProductCarDetail({
   const [bookedRanges, setBookedRanges] = useState<CarBookedRange[]>([]);
   const [estimatedKm, setEstimatedKm] = useState<number>(150);
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
+  const [, setCountdownTick] = useState(0);
+
+  const activeCampaign = productCarDetail?.active_campaign ?? null;
+
+  useEffect(() => {
+    if (!activeCampaign?.end_at) return;
+    const timer = setInterval(() => setCountdownTick((t) => t + 1), 1000);
+    return () => clearInterval(timer);
+  }, [activeCampaign?.end_at]);
 
   useEffect(() => {
     setMounted(true);
@@ -249,21 +260,29 @@ export default function ProductCarDetail({
   };
 
   const hasSale =
-    Boolean(productCarDetail?.sale_price) &&
-    productCarDetail.sale_price > 0 &&
-    productCarDetail.sale_price < productCarDetail.price;
+    Boolean(activeCampaign) ||
+    (Boolean(productCarDetail?.sale_price) &&
+      productCarDetail.sale_price > 0 &&
+      productCarDetail.sale_price < productCarDetail.price);
 
-  const discountPercent = hasSale
-    ? Math.round(
-        ((productCarDetail.price - productCarDetail.sale_price) /
-          productCarDetail.price) *
-          100,
-      )
-    : 0;
-
-  const dailyRate = hasSale
-    ? productCarDetail.sale_price
+  const originalRate = activeCampaign
+    ? activeCampaign.original_price
     : (productCarDetail?.price ?? 0);
+
+  const dailyRate = activeCampaign
+    ? activeCampaign.campaign_price
+    : hasSale
+      ? productCarDetail.sale_price
+      : (productCarDetail?.price ?? 0);
+
+  const discountPercent =
+    originalRate > dailyRate && originalRate > 0
+      ? Math.round(((originalRate - dailyRate) / originalRate) * 100)
+      : 0;
+
+  const campaignCountdown = activeCampaign?.end_at
+    ? getCountdownParts(activeCampaign.end_at)
+    : null;
 
   const rentalDays = (() => {
     const start = dayjs(pickupDate);
@@ -518,19 +537,62 @@ export default function ProductCarDetail({
             </div>
           </div>
 
+          {/* Campaign Promotion Box */}
+          {activeCampaign && (
+            <div className="mt-5 p-4 rounded-[16px] bg-gradient-to-r from-[#FFF3EB] via-[#FFF8F3] to-[#FEF2F2] border border-[#FADAC1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#DC2626] to-[#EA6A1F] text-white text-[11px] font-extrabold">
+                    <LocalFireDepartmentIcon sx={{ fontSize: "14px" }} />
+                    <span>
+                      {activeCampaign.badge_text ||
+                        (activeCampaign.discount_type === "percent"
+                          ? `-${activeCampaign.discount_value}%`
+                          : `-$${activeCampaign.discount_value}`)}
+                    </span>
+                  </span>
+                  <span className="text-[14px] font-extrabold text-[#9A3412]">
+                    {activeCampaign.name}
+                  </span>
+                </div>
+                <p className="mt-1 text-[12.5px] text-[#C85312] font-semibold">
+                  {isVi
+                    ? `Tiết kiệm $${activeCampaign.discount_amount}/ngày khi thuê trong thời gian chiến dịch`
+                    : `Save $${activeCampaign.discount_amount}/day during this campaign`}
+                </p>
+              </div>
+
+              {campaignCountdown && !campaignCountdown.expired && (
+                <div className="shrink-0 flex items-center gap-1.5 text-[12px] font-mono font-extrabold">
+                  <span className="px-2 py-1 rounded-lg bg-[#1E2430] text-white">
+                    {String(campaignCountdown.days).padStart(2, "0")}d
+                  </span>
+                  <span className="px-2 py-1 rounded-lg bg-[#1E2430] text-white">
+                    {String(campaignCountdown.hours).padStart(2, "0")}h
+                  </span>
+                  <span className="px-2 py-1 rounded-lg bg-[#1E2430] text-white">
+                    {String(campaignCountdown.minutes).padStart(2, "0")}m
+                  </span>
+                  <span className="px-2 py-1 rounded-lg bg-[#EA6A1F] text-white">
+                    {String(campaignCountdown.seconds).padStart(2, "0")}s
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Highlight Price */}
           <div className="mt-5 flex items-baseline flex-wrap gap-2.5">
             <span className="text-[28px] sm:text-[32px] font-extrabold text-[#EA6A1F] leading-none">
-              $
-              {hasSale ? productCarDetail.sale_price : productCarDetail?.price}
+              ${dailyRate}
             </span>
             <span className="text-[14px] text-[#6B7280] font-semibold">
               / {dictionary.day}
             </span>
-            {hasSale && (
+            {hasSale && originalRate > dailyRate && (
               <>
                 <span className="text-[15px] text-[#9CA3AF] line-through">
-                  ${productCarDetail.price}
+                  ${originalRate}
                 </span>
                 <span className="px-2.5 py-0.5 text-[12px] font-bold text-white bg-[#EA6A1F] rounded-full">
                   -{discountPercent}%
@@ -674,13 +736,13 @@ export default function ProductCarDetail({
                 </span>
               </div>
             </div>
-            {hasSale && (
+            {hasSale && originalRate > dailyRate && (
               <div className="text-right">
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EA6A1F] text-white text-[11px] font-extrabold">
                   -{discountPercent}%
                 </span>
                 <p className="mt-1 text-[12px] text-zinc-400 line-through">
-                  ${productCarDetail.price}/{dictionary.day}
+                  ${originalRate}/{dictionary.day}
                 </p>
               </div>
             )}

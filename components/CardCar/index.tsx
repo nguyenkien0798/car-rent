@@ -10,6 +10,7 @@ import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
 import { getDictionary } from "@/get-dictionary";
 import { DataCardCar } from "@/types/product";
 import { useRouter } from "next/navigation";
@@ -148,12 +149,28 @@ const CardCar = ({
     }
   };
 
+  const activeCampaign = list.active_campaign ?? null;
   const hasSale =
-    list.sale_price > 0 && list.price > 0 && list.sale_price < list.price;
-  const discountPercent = hasSale
-    ? Math.round(((list.price - list.sale_price) / list.price) * 100)
-    : 0;
-  const displayPrice = list.sale_price > 0 ? list.sale_price : list.price;
+    Boolean(activeCampaign) ||
+    (list.sale_price > 0 && list.price > 0 && list.sale_price < list.price);
+  const originalPrice = activeCampaign
+    ? activeCampaign.original_price
+    : list.price;
+  const displayPrice = activeCampaign
+    ? activeCampaign.campaign_price
+    : list.sale_price > 0
+      ? list.sale_price
+      : list.price;
+  const discountPercent =
+    !activeCampaign && hasSale
+      ? Math.round(((list.price - list.sale_price) / list.price) * 100)
+      : 0;
+  const campaignBadgeLabel = activeCampaign
+    ? activeCampaign.badge_text ||
+      (activeCampaign.discount_type === "percent"
+        ? `-${activeCampaign.discount_value}%`
+        : `-$${activeCampaign.discount_value}`)
+    : "";
 
   return (
     <div className="w-full h-full group">
@@ -165,12 +182,17 @@ const CardCar = ({
           className="relative w-full h-[178px] sm:h-[190px] bg-gradient-to-b from-[#FAF8F5] via-[#FDFBF8] to-white flex items-center justify-center p-4 overflow-hidden cursor-pointer"
         >
           {/* Top-left badges */}
-          <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 flex-wrap max-w-[70%]">
-            {hasSale && (
+          <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 flex-wrap max-w-[72%]">
+            {activeCampaign ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-extrabold text-white bg-gradient-to-r from-[#DC2626] via-[#EA6A1F] to-[#F59E0B] rounded-full shadow-sm">
+                <LocalFireDepartmentIcon sx={{ fontSize: "13px" }} />
+                <span>{campaignBadgeLabel}</span>
+              </span>
+            ) : hasSale ? (
               <span className="px-2.5 py-0.5 text-[11px] font-extrabold text-white bg-gradient-to-r from-[#EA6A1F] to-[#F59E0B] rounded-full shadow-xs">
                 -{discountPercent}%
               </span>
-            )}
+            ) : null}
             {list.brand && (
               <span className="px-2.5 py-0.5 text-[11px] font-bold text-[#0E7C84] bg-white/95 border border-[#D4EFF1] rounded-full shadow-xs">
                 {list.brand}
@@ -270,9 +292,9 @@ const CardCar = ({
                   /{dictionary.day}
                 </span>
               </div>
-              {hasSale && (
+              {hasSale && originalPrice > displayPrice && (
                 <p className="mt-0.5 text-[11.5px] text-[#9CA3AF] line-through">
-                  ${list.price}/{dictionary.day}
+                  ${originalPrice}/{dictionary.day}
                 </p>
               )}
             </div>

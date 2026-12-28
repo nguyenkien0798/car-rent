@@ -21,6 +21,8 @@ type CategorySearchParams = {
   pickup_date?: string;
   dropoff_location_id?: string;
   dropoff_date?: string;
+  campaign_id?: string;
+  on_campaign?: string;
 };
 
 const fetchCarsByCategory = (searchParams: CategorySearchParams, lang: Locale) =>
@@ -123,6 +125,8 @@ export default async function CategoryPage({
     pickup_location_id,
     dropoff_date,
     dropoff_location_id,
+    campaign_id,
+    on_campaign,
   },
 }: {
   params: { lang: Locale };
@@ -137,6 +141,8 @@ export default async function CategoryPage({
     pickup_date: string;
     dropoff_location_id: string;
     dropoff_date: string;
+    campaign_id?: string;
+    on_campaign?: string;
   };
 }) {
   const resolvedBrands = brands || brand;
@@ -153,6 +159,8 @@ export default async function CategoryPage({
         pickup_date,
         dropoff_location_id,
         dropoff_date,
+        campaign_id,
+        on_campaign,
       },
       params.lang,
     ),
@@ -207,6 +215,8 @@ export default async function CategoryPage({
             pickup_date={pickup_date && pickup_date.replaceAll("%2F", "")}
             dropoff_location_id={dropoff_location_id}
             dropoff_date={dropoff_date && dropoff_date.replaceAll("%2F", "")}
+            campaign_id={campaign_id}
+            on_campaign={on_campaign}
           />
         </div>
       </main>

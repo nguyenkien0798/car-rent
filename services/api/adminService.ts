@@ -21,6 +21,7 @@ export interface AdminOrder {
   payment_method: string;
   subtotal: number;
   coupon_discount: number;
+  campaign_discount?: number;
   tax: number;
   total: number;
   deposit_amount?: number;

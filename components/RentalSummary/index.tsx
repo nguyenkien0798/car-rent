@@ -7,6 +7,9 @@ import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { getDictionary } from "@/get-dictionary";
 import { useDispatch, useSelector } from "react-redux";
 import { getOrdersSummary } from "@/redux/slice/payment";
@@ -46,6 +49,7 @@ export default function RentalSummary({
   const [valueCoupons, setValueCoupons] = useState<string>("");
   const [promoCode, setPromoCode] = useState<string>("");
   const [applyingCoupon, setApplyingCoupon] = useState<boolean>(false);
+  const [showDailyBreakdown, setShowDailyBreakdown] = useState<boolean>(false);
 
   const today = new Date();
 
@@ -250,6 +254,84 @@ export default function RentalSummary({
               ${ordersSummary?.tax ?? 0}
             </span>
           </div>
+
+          {(ordersSummary?.campaign_discount ?? 0) > 0 && (
+            <div className="p-3 rounded-[12px] bg-[#ECFDF5] border border-[#A7F3D0] space-y-2">
+              <div className="flex items-start justify-between gap-2 text-[13px]">
+                <span className="text-[#047857] font-bold flex items-center gap-1 flex-wrap">
+                  <LocalFireDepartmentIcon sx={{ fontSize: "15px" }} />
+                  <span>
+                    {isEn ? "Campaign Discount" : "Ưu đãi chiến dịch"}
+                    {(ordersSummary?.applied_campaigns?.length ?? 0) > 0
+                      ? ` (${ordersSummary.applied_campaigns!
+                          .map((c) => c.name)
+                          .join(", ")})`
+                      : ""}
+                  </span>
+                </span>
+                <span className="text-[#047857] font-extrabold shrink-0">
+                  -${Number(ordersSummary?.campaign_discount ?? 0).toLocaleString()}
+                </span>
+              </div>
+
+              {(ordersSummary?.daily_breakdown?.length ?? 0) > 0 && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setShowDailyBreakdown((v) => !v)}
+                    className="inline-flex items-center gap-1 text-[12px] font-bold text-[#0E7C84] hover:underline cursor-pointer"
+                  >
+                    <span>
+                      {isEn
+                        ? "View daily price breakdown"
+                        : "Xem chi tiết giá theo từng ngày"}
+                    </span>
+                    {showDailyBreakdown ? (
+                      <KeyboardArrowUpIcon sx={{ fontSize: "16px" }} />
+                    ) : (
+                      <KeyboardArrowDownIcon sx={{ fontSize: "16px" }} />
+                    )}
+                  </button>
+
+                  {showDailyBreakdown && (
+                    <div className="mt-2 pt-2 border-t border-[#A7F3D0] space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
+                      {ordersSummary.daily_breakdown!.map((row, idx) => (
+                        <div
+                          key={`${row.date}-${idx}`}
+                          className="flex items-center justify-between gap-2 text-[11.5px]"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-mono font-semibold text-[#1E2430] shrink-0">
+                              {dayjs(row.date).format("DD/MM/YYYY")}
+                            </span>
+                            {row.campaign_name ? (
+                              <span className="px-1.5 py-0.5 rounded bg-[#FFF3EB] text-[#C85312] font-bold truncate max-w-[130px]">
+                                {row.campaign_name}
+                              </span>
+                            ) : (
+                              <span className="text-[#6B7280]">
+                                {isEn ? "Standard" : "Giá thường"}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {row.discount_amount > 0 && (
+                              <span className="text-[#9CA3AF] line-through">
+                                ${row.base_price}
+                              </span>
+                            )}
+                            <span className="font-bold text-[#047857]">
+                              ${row.final_price}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {(ordersSummary?.coupons?.amount ?? 0) > 0 && (
             <div className="flex items-center justify-between">
