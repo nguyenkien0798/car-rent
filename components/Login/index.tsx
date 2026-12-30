@@ -57,7 +57,7 @@ export default function Login({
         if (callbackUrl) {
           router.push(`${callbackUrl}`, { scroll: true });
         } else {
-          router.push(`/${lang}/`);
+          router.push(`/${lang}`);
         }
       } else {
         setErrorMessage(data.message);

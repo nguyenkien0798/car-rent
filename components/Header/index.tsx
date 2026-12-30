@@ -101,7 +101,7 @@ function Header({
         </div>
 
         <div className="max-w-[1312px] mx-auto flex justify-between items-center py-4 px-4 sm:px-6 1xl:px-0">
-          <Link href={`/${lang}/`} className="cursor-pointer">
+          <Link href={`/${lang}`} className="cursor-pointer">
             <BrandLogo />
           </Link>
 

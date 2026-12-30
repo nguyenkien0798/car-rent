@@ -68,7 +68,7 @@ export default function GoogleSignInButton({
         if (callbackUrl) {
           router.push(callbackUrl, { scroll: true });
         } else {
-          router.push(`/${lang}/`);
+          router.push(`/${lang}`);
         }
       } catch (error: unknown) {
         const apiMsg = (

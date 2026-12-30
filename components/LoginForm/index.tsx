@@ -195,7 +195,7 @@ export default function LoginForm({
         </button>
         <Typography sx={{ mt: 4, textAlign: "center" }}>
           {dictionary.dontHaveAnAccount}{" "}
-          <Link className="underline text-[var(--color-primary)]" href={`/register`}>
+          <Link className="underline text-[var(--color-primary)]" href={`/${lang}/register`}>
             {dictionary.signupHere}
           </Link>
         </Typography>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import React from "react";
+import React, { Suspense } from "react";
 import CarDetail from "@/components/CarDetail";
 import CarReviews from "@/components/CarReviews";
 import RecentCarDetail from "@/components/RecentCarDetail";
@@ -13,6 +13,98 @@ import {
   getFeaturedCars,
 } from "@/services/api/carService";
 
+function CarReviewsSkeleton() {
+  return (
+    <div className="max-w-[1312px] mx-auto px-4 sm:px-6 1xl:px-0 py-6 animate-pulse">
+      <div className="bg-white rounded-[var(--radius-card)] p-6 space-y-4">
+        <div className="h-6 w-40 rounded bg-black/[0.08]" />
+        {[...Array(2)].map((_, idx) => (
+          <div key={idx} className="space-y-2 pt-2 border-t border-black/[0.05]">
+            <div className="h-4 w-48 rounded bg-black/[0.06]" />
+            <div className="h-3.5 w-full rounded bg-black/[0.05]" />
+            <div className="h-3.5 w-2/3 rounded bg-black/[0.05]" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RecommendedCarsSkeleton() {
+  return (
+    <div className="max-w-[1312px] mx-auto px-4 sm:px-6 1xl:px-0 pb-[32px] animate-pulse">
+      <div className="h-6 w-48 rounded bg-black/[0.08] mb-4" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {[...Array(4)].map((_, idx) => (
+          <div
+            key={idx}
+            className="bg-white rounded-[22px] border border-black/[0.05] overflow-hidden"
+          >
+            <div className="h-[180px] bg-black/[0.05]" />
+            <div className="p-5 space-y-3">
+              <div className="h-4 w-2/3 rounded bg-black/[0.08]" />
+              <div className="h-3.5 w-1/2 rounded bg-black/[0.05]" />
+              <div className="h-8 w-full rounded-full bg-black/[0.06]" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+async function CarReviewsSection({
+  dictionary,
+  lang,
+  car_id,
+}: {
+  dictionary: Awaited<ReturnType<typeof getDictionary>>["common"];
+  lang: Locale;
+  car_id: string;
+}) {
+  const listCarReview = await getCarReviews(car_id, 4, 1, lang).catch(() => ({
+    items: [],
+    pagination: { total: 0, limit: 4, offset: 1 },
+    total_review: 0,
+  }));
+
+  return (
+    <CarReviews
+      dictionary={dictionary}
+      params={lang}
+      car_id={car_id}
+      listCarReview={listCarReview}
+    />
+  );
+}
+
+async function RecommendedCarsSection({
+  dictionary,
+  params,
+}: {
+  dictionary: Awaited<ReturnType<typeof getDictionary>>["common"];
+  params: { lang: Locale };
+}) {
+  const listCar = await getFeaturedCars("recommended", 4, params.lang).catch(
+    () => ({
+      items: [],
+      pagination: { total: 0, limit: 4, offset: 0 },
+    }),
+  );
+
+  if (!listCar.items.length) {
+    return null;
+  }
+
+  return (
+    <RecommendationCarDetail
+      dictionary={dictionary}
+      params={params}
+      listCar={listCar}
+    />
+  );
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -23,8 +115,7 @@ export async function generateMetadata({
   const imageUrl = car.images.map(
     (item: ImageCarDetail) => item.image_url,
   );
-  const description =
-    car.description || `Explore ${car.name} at RentGo.`;
+  const description = car.description || `Explore ${car.name} at RentGo.`;
 
   return {
     title: car.name,
@@ -61,12 +152,9 @@ export default async function CarDetailPage({
 }: {
   params: { lang: Locale; car_id: string };
 }) {
-  const dictionary = await getDictionary(params.lang);
-
-  const [car, listCar, listCarReview] = await Promise.all([
+  const [dictionary, car] = await Promise.all([
+    getDictionary(params.lang),
     getCarDetail(params.car_id, params.lang),
-    getFeaturedCars("recommended", 4, params.lang),
-    getCarReviews(params.car_id, 4, 1, params.lang),
   ]);
 
   const siteUrl = (
@@ -75,17 +163,12 @@ export default async function CarDetailPage({
   const pageUrl = `${siteUrl}/${params.lang}/cars/${params.car_id}`;
   const isVi = params.lang === "vi";
 
-  const reviewItems = listCarReview?.items ?? [];
-  const reviewCount =
-    listCarReview?.pagination?.total ?? reviewItems.length ?? 0;
   const ratingValue = Number(car.avg_rating ?? 0);
   const effectivePrice =
     car.sale_price && car.sale_price > 0 && car.sale_price < car.price
       ? car.sale_price
       : car.price;
-  const priceValidUntil = new Date(
-    Date.now() + 365 * 24 * 60 * 60 * 1000,
-  )
+  const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
     .toISOString()
     .split("T")[0];
 
@@ -122,34 +205,15 @@ export default async function CarDetailPage({
         url: siteUrl,
       },
     },
-    ...(reviewCount > 0 && ratingValue > 0
+    ...(ratingValue > 0
       ? {
           aggregateRating: {
             "@type": "AggregateRating",
             ratingValue: Number(ratingValue.toFixed(1)),
-            reviewCount,
+            ratingCount: 1,
             bestRating: 5,
             worstRating: 1,
           },
-        }
-      : {}),
-    ...(reviewItems.length > 0
-      ? {
-          review: reviewItems.map((rev) => ({
-            "@type": "Review",
-            author: {
-              "@type": "Person",
-              name: rev.user_name || "RentGo Customer",
-            },
-            datePublished: rev.created_at,
-            reviewBody: rev.content,
-            reviewRating: {
-              "@type": "Rating",
-              ratingValue: rev.rating,
-              bestRating: 5,
-              worstRating: 1,
-            },
-          })),
         }
       : {}),
   };
@@ -198,26 +262,25 @@ export default async function CarDetailPage({
         lang={params.lang}
       />
 
-      {/* Car Review */}
-      <CarReviews
-        dictionary={dictionary.common}
-        params={params.lang}
-        car_id={params.car_id}
-        listCarReview={listCarReview}
-      />
+      {/* Car Review (streamed) */}
+      <Suspense fallback={<CarReviewsSkeleton />}>
+        <CarReviewsSection
+          dictionary={dictionary.common}
+          lang={params.lang}
+          car_id={params.car_id}
+        />
+      </Suspense>
 
       {/* Recent Car */}
       <RecentCarDetail dictionary={dictionary.common} params={params} />
 
-      {/* Recommendation Car */}
-      <RecommendationCarDetail
-        dictionary={dictionary.common}
-        params={params}
-        listCar={listCar}
-      />
+      {/* Recommendation Car (streamed) */}
+      <Suspense fallback={<RecommendedCarsSkeleton />}>
+        <RecommendedCarsSection
+          dictionary={dictionary.common}
+          params={params}
+        />
+      </Suspense>
     </div>
   );
 }
-
-
-

@@ -44,7 +44,7 @@ export default function VerifyEmail({
   };
 
   const handleRedirectSignIn = () => {
-    router.push("/login");
+    router.push(`/${lang}/login`);
   };
 
   const renderContent = () => {

@@ -5,7 +5,7 @@ import CardCar from "../CardCar";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { DataCardCar, ListCar } from "@/types/product";
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function RecommendationCarDetail({
   dictionary,
@@ -16,7 +16,6 @@ export default function RecommendationCarDetail({
   params: {lang: Locale};
   listCar: ListCar
 }) {
-  const router = useRouter()
   const [listCarRecommend, setListCarRecommend] = useState<DataCardCar[]>([])
 
   useEffect(() => {
@@ -29,9 +28,9 @@ export default function RecommendationCarDetail({
         <p className="text-[#90A3BF] text-[16px] font-semibold">
           {dictionary.titleRecommendationCar}
         </p>
-        <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[16px] text-[var(--color-primary)] hover:underline font-semibold cursor-pointer">
+        <Link href={`/${params.lang}/category`} className="text-[16px] text-[var(--color-primary)] hover:underline font-semibold cursor-pointer">
           {dictionary.viewAll}
-        </p>
+        </Link>
       </div>
       <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
         {listCarRecommend?.map((item, index) => (

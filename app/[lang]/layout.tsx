@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -9,11 +10,12 @@ import Footer from "@/components/Footer";
 import { getDictionary } from "@/get-dictionary";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import PaypalProvider from "@/components/PaypalProvider";
 import Favicon from "../../public/images/icon_car.png";
 import ScropToTop from "@/components/ScrollToTop";
 import CompareBar from "@/components/CompareBar";
 import FloatingSupport from "@/components/FloatingSupport";
+import MuiEmotionRegistry from "@/components/MuiEmotionRegistry";
+import NavigationProgress from "@/components/NavigationProgress";
 
 const inter = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap" });
 
@@ -78,7 +80,10 @@ export default async function RootLayout({
   return (
     <html lang={params.lang}>
       <body className={inter.className}>
-        <PaypalProvider>
+        <MuiEmotionRegistry>
+          <Suspense fallback={null}>
+            <NavigationProgress />
+          </Suspense>
           <ReduxProvider>
             <Header dictionary={dictionary} lang={params.lang} />
             <div className="bg-[var(--color-bg-page)]">{children}</div>
@@ -88,7 +93,7 @@ export default async function RootLayout({
             <Footer dictionary={dictionary.footer} lang={params.lang} />
             <ToastContainer />
           </ReduxProvider>
-        </PaypalProvider>
+        </MuiEmotionRegistry>
       </body>
     </html>
   );

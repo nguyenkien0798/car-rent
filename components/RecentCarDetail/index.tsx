@@ -7,7 +7,7 @@ import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
 import { DataCardCar } from "@/types/product";
 import { getCookie } from "cookies-next";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function RecentCarDetail({
   dictionary,
@@ -16,7 +16,6 @@ export default function RecentCarDetail({
   dictionary: Awaited<ReturnType<typeof getDictionary>>["common"];
   params: { lang: Locale };
 }) {
-  const router = useRouter()
   const [listCarRecent, setListCarRecent] = React.useState<any[]>([]);
 
   const recentCar = getCookie("recent_car");
@@ -39,9 +38,9 @@ export default function RecentCarDetail({
             <p className="text-[#90A3BF] text-[16px] font-semibold">
               {dictionary.titleRecentCar}
             </p>
-            <p onClick={() => router.push(`/${params.lang}/category`)} className="text-[16px] text-[var(--color-primary)] hover:underline font-semibold cursor-pointer">
+            <Link href={`/${params.lang}/category`} className="text-[16px] text-[var(--color-primary)] hover:underline font-semibold cursor-pointer">
               {dictionary.viewAll}
-            </p>
+            </Link>
           </div>
           <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
             {listCar?.map((item: DataCardCar, index: number) => (

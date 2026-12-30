@@ -16,6 +16,7 @@ import { useDispatch } from "react-redux";
 import { logout } from "@/redux/slice/auth";
 import { clearFavoriteCarIds } from "@/redux/slice/product";
 import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
 import { Locale } from "@/i18n-config";
 
 const PROTECTED_SEGMENTS = [
@@ -57,23 +58,11 @@ const Avatar = ({
     dispatch(clearFavoriteCarIds());
     const firstSegment = pathname.split("/")[2];
     if (PROTECTED_SEGMENTS.includes(firstSegment)) {
-      router.push(`/${lang}/`);
+      router.push(`/${lang}`);
     }
   };
 
   const isAdmin = user?.role?.toLowerCase() === "admin";
-
-  const redirectAdminPage = () => {
-    router.push(`/${lang}/admin`);
-  };
-
-  const redirectFavoritesPage = () => {
-    router.push(`/${lang}/favorites`);
-  };
-
-  const redirectOrdersPage = () => {
-    router.push(`/${lang}/orders`);
-  };
 
   return (
     <div className="cursor-pointer">
@@ -101,80 +90,66 @@ const Avatar = ({
         disableRestoreFocus
       >
         <div className="py-[16px]">
-          <p
-            onClick={() => {
-              router.push(`/${lang}/profile`);
-              handlePopoverClose();
-            }}
+          <Link
+            href={`/${lang}/profile`}
+            onClick={handlePopoverClose}
             className="flex items-center px-[16px] pb-[12px] cursor-pointer"
           >
             <AccountCircleIcon />
             <Typography className="px-[16px]">
               {user?.full_name || dictionary.profile}
             </Typography>
-          </p>
+          </Link>
           {isAdmin && (
-            <p
-              onClick={() => {
-                redirectAdminPage();
-                handlePopoverClose();
-              }}
+            <Link
+              href={`/${lang}/admin`}
+              onClick={handlePopoverClose}
               className="flex items-center px-[16px] pb-[12px] cursor-pointer text-[#EA6A1F]"
             >
               <AdminPanelSettingsOutlinedIcon />
               <Typography className="px-[16px] font-semibold">
                 {lang === "vi" ? "Quản trị (Admin)" : "Admin Panel"}
               </Typography>
-            </p>
+            </Link>
           )}
-          <p
-            onClick={() => {
-              redirectFavoritesPage();
-              handlePopoverClose();
-            }}
+          <Link
+            href={`/${lang}/favorites`}
+            onClick={handlePopoverClose}
             className="flex items-center px-[16px] pb-[12px] cursor-pointer"
           >
             <FavoriteBorderIcon />
             <Typography className="px-[16px]">
               {dictionary.favoriteCars}
             </Typography>
-          </p>
-          <p
-            onClick={() => {
-              redirectOrdersPage();
-              handlePopoverClose();
-            }}
+          </Link>
+          <Link
+            href={`/${lang}/orders`}
+            onClick={handlePopoverClose}
             className="flex items-center px-[16px] pb-[12px] cursor-pointer"
           >
             <ListAltIcon />
             <Typography className="px-[16px]">{dictionary.myOrder}</Typography>
-          </p>
-          <p
-            onClick={() => {
-              router.push(
-                isAdmin ? `/${lang}/admin/support` : `/${lang}/messages`,
-              );
-              handlePopoverClose();
-            }}
+          </Link>
+          <Link
+            href={isAdmin ? `/${lang}/admin/support` : `/${lang}/messages`}
+            onClick={handlePopoverClose}
             className="flex items-center px-[16px] pb-[12px] cursor-pointer"
           >
             <ChatBubbleOutlineOutlinedIcon />
             <Typography className="px-[16px]">
               {lang === "vi" ? "Tin nhắn hỗ trợ" : "Support Chat"}
             </Typography>
-          </p>
-          <p
-            onClick={() => {
-              router.push(`/${lang}/sos`);
-              handlePopoverClose();
-            }}
+          </Link>
+          <Link
+            href={`/${lang}/sos`}
+            onClick={handlePopoverClose}
             className="flex items-center px-[16px] pb-[12px] cursor-pointer text-[#DC2626]"
           >
             <ReportProblemOutlinedIcon />
             <Typography className="px-[16px] font-semibold">
               {lang === "vi" ? "Cứu hộ SOS 24/7" : "Emergency SOS 24/7"}
             </Typography>
-          </p>
+          </Link>
           <p
             className="flex items-center px-[16px] cursor-pointer"
             onClick={() => {

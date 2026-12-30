@@ -3,6 +3,15 @@
 
 const nextConfig = {
   reactStrictMode: false,
+  experimental: {
+    optimizePackageImports: [
+      "@mui/material",
+      "@mui/icons-material",
+      "@mui/lab",
+      "@mui/joy",
+      "@mui/x-date-pickers",
+    ],
+  },
   env: {
     NEXT_PUBLIC_URL_API: (() => process.env.NEXT_PUBLIC_URL_API)(),
     NEXT_PUBLIC_CLIENT_ID_PAYPAL: (() => process.env.NEXT_PUBLIC_CLIENT_ID_PAYPAL)()

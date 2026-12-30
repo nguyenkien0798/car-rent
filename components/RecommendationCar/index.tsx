@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useState } from "react";
 import CardCar from "../CardCar";
 import { getDictionary } from "@/get-dictionary";
 import { DataCardCar, ListCar } from "@/types/product";
@@ -16,55 +16,55 @@ export default function RecommendationCar({
   params: { lang: Locale };
   listCar: ListCar;
 }) {
-  const [page, setPage] = React.useState(1);
-  const [listRecommendCar, setListRecommendCar] = React.useState<DataCardCar[]>(
+  const [page, setPage] = useState(1);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [listRecommendCar, setListRecommendCar] = useState<DataCardCar[]>(
     listCar.items,
   );
-  const [totalListCar, setTotalListCar] = React.useState<number>(
+  const [totalListCar, setTotalListCar] = useState<number>(
     listCar.pagination.total,
   );
 
-  useEffect(() => {
-    if (page > 1) {
-      fetchData();
+  const handleShowMore = async () => {
+    if (isLoadingMore) return;
+    const nextPage = page + 1;
+    setIsLoadingMore(true);
+
+    try {
+      const listData = await customFetch<{ data: ListCar }>("/v1/cars", {
+        query: { filter: "recommended", limit: 8, page: nextPage },
+        lang: params.lang,
+      });
+      const newItems = listData.data?.items ?? [];
+      setListRecommendCar((prev) => {
+        const seen = new Set(prev.map((c) => c.id));
+        return [...prev, ...newItems.filter((c) => !seen.has(c.id))];
+      });
+      setTotalListCar(listData.data?.pagination?.total ?? totalListCar);
+      setPage(nextPage);
+    } finally {
+      setIsLoadingMore(false);
     }
-  }, [page]);
-
-  const handleShowMore = () => {
-    setPage(page + 1);
-  };
-
-  const getData = async () => {
-    const listData = await customFetch<{ data: ListCar }>("/v1/cars", {
-      query: { filter: "recommended", limit: 8, page },
-      lang: params.lang,
-    });
-    setListRecommendCar(listData.data.items);
-    setTotalListCar(listData.data.pagination.total);
-
-    return listData.data;
-  };
-
-  const fetchData = async () => {
-    const res = await getData();
-    setListRecommendCar([...listRecommendCar, ...res.items]);
   };
 
   return (
-    <div className="max-w-[1312px] mx-auto pt-6 sm:pt-8 px-4 sm:px-6 1xl:px-0">
-      <div className="app-section-box p-4 sm:p-6">
-        <div className="flex items-center justify-between h-[40px] mb-3">
-          <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#EA6A1F] to-[#139BA4]" />
-            <h2 className="text-[#1A202C] text-[16px] sm:text-[18px] font-bold">
+    <section className="max-w-[1312px] mx-auto px-4 sm:px-6 1xl:px-0 pt-10 sm:pt-12">
+      <div className="border-t border-black/[0.06] pt-10 sm:pt-12">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#EA6A1F] mb-1.5">
+              {dictionary.recommendEyebrow}
+            </p>
+            <h2 className="text-[24px] sm:text-[28px] font-extrabold text-[#1E2430] tracking-tight leading-tight">
               {dictionary.titleRecommendationCar}
             </h2>
           </div>
-          <p className="text-[14px] text-[#596780] font-medium">
+          <span className="px-3.5 py-1.5 rounded-full bg-[#1E2430]/[0.06] text-[12.5px] font-semibold text-[#4B5563]">
             {totalListCar} {dictionary.car}
-          </p>
+          </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {listRecommendCar?.map((item: DataCardCar, index: number) => (
             <CardCar
               list={item}
@@ -79,14 +79,16 @@ export default function RecommendationCar({
         {listRecommendCar?.length < totalListCar && (
           <div className="mt-8 flex justify-center">
             <button
+              type="button"
               onClick={handleShowMore}
-              className="h-[var(--btn-height)] inline-flex items-center justify-center px-5 text-[length:var(--font-size-btn)] text-white font-semibold bg-[var(--color-primary)] rounded-[var(--radius-btn)] hover:bg-[var(--color-primary-hover)] transition-colors normal-case"
+              disabled={isLoadingMore}
+              className="h-11 inline-flex items-center justify-center px-7 rounded-full bg-[#EA6A1F] hover:bg-[#D45A14] text-white text-[14px] font-bold shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
             >
               {dictionary.btnShowMore}
             </button>
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

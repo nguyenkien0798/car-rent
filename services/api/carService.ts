@@ -75,7 +75,7 @@ export const getCars = async (
  * Identical calls in generateMetadata and the page are deduped by Next, and the
  * result is cached for CAR_REVALIDATE seconds so crawlers get fast, stable HTML.
  */
-export const CAR_REVALIDATE = 60;
+export const CAR_REVALIDATE = 300;
 
 export const getCarDetail = async (carId: string, lang?: string) => {
   const response = await customFetch<{ data: CarDetail }>(

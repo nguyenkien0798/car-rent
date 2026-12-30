@@ -259,17 +259,15 @@ export default function NotificationBell({
     setAnchorEl(null);
   };
 
-  const handleClickItem = async (item: NotificationItem) => {
+  const handleClickItem = (item: NotificationItem) => {
     if (!item.is_read) {
       setItems((prev) =>
         prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n)),
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
-      try {
-        await markNotificationRead(item.id);
-      } catch {
+      void markNotificationRead(item.id).catch(() => {
         // Re-sync silently next open
-      }
+      });
     }
 
     handleClose();

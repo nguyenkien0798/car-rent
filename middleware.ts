@@ -55,7 +55,7 @@ export function middleware(request: NextRequest) {
     const accessToken = request.cookies.get("access_token")?.value;
     if (accessToken) {
 
-      return NextResponse.redirect(new URL(`/`, request.url));
+      return NextResponse.redirect(new URL(`/${locale}`, request.url));
     }
   }
 
@@ -75,7 +75,7 @@ export function middleware(request: NextRequest) {
         try {
           const parsedUser = JSON.parse(decodeURIComponent(userCookie));
           if (parsedUser?.role?.toLowerCase() !== "admin") {
-            return NextResponse.redirect(new URL(`/${locale}/`, request.url));
+            return NextResponse.redirect(new URL(`/${locale}`, request.url));
           }
         } catch {
           // Fallback to client-side role guard if cookie cannot be parsed

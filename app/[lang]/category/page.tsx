@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Category from "@/components/Category";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
-import { DataCardCar } from "@/types/product";
 import {
   CAR_REVALIDATE,
   getCarTags,
@@ -29,58 +28,22 @@ const fetchCarsByCategory = (searchParams: CategorySearchParams, lang: Locale) =
   getCars({ ...searchParams, limit: 9, offset: 1 }, lang, CAR_REVALIDATE);
 export async function generateMetadata({
   params,
-  searchParams: {
-    type_ids,
-    capacities,
-    brand,
-    brands,
-    search,
-    max_price,
-    pickup_date,
-    pickup_location_id,
-    dropoff_date,
-    dropoff_location_id,
-  },
+  searchParams: { type_ids, capacities, brand, brands, search, max_price },
 }: {
-  params: { lang: Locale; car_id: string };
+  params: { lang: Locale };
   searchParams: {
-    type_ids: string;
-    capacities: string;
+    type_ids?: string;
+    capacities?: string;
     brand?: string;
     brands?: string;
-    search: string;
-    max_price: string;
-    pickup_location_id: string;
-    pickup_date: string;
-    dropoff_location_id: string;
-    dropoff_date: string;
+    search?: string;
+    max_price?: string;
   };
 }): Promise<Metadata> {
-  const [dictionary, listCar] = await Promise.all([
-    getDictionary(params.lang),
-    fetchCarsByCategory(
-      {
-        type_ids,
-        capacities,
-        brand,
-        brands,
-        max_price,
-        search,
-        pickup_location_id,
-        pickup_date,
-        dropoff_location_id,
-        dropoff_date,
-      },
-      params.lang,
-    ),
-  ]);
-
-  const imageUrl = listCar.items.map(
-    (item: DataCardCar) => item.thumbnail_url,
-  );
-  const carType = listCar.items.map((item: DataCardCar) => item.type);
-  const filters = [type_ids, capacities, search, max_price]
-    .filter(Boolean)
+  const dictionary = await getDictionary(params.lang);
+  const resolvedBrands = brands || brand;
+  const filters = [type_ids, capacities, resolvedBrands, search, max_price]
+    .filter((value): value is string => Boolean(value))
     .map((value) => decodeURIComponent(value))
     .join(" ");
 
@@ -92,7 +55,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    keywords: ["car rental", "RentGo", ...carType, filters || "vehicle rental"],
+    keywords: ["car rental", "RentGo", filters || "vehicle rental"],
     alternates: {
       canonical: `/${params.lang}/category`,
       languages: {
@@ -105,7 +68,7 @@ export async function generateMetadata({
       type: "website",
       title,
       description,
-      images: [...imageUrl],
+      images: ["/images/icon_car.png"],
       siteName: "RentGo",
       locale: params.lang === "en" ? "en_US" : "vi_VN",
     },

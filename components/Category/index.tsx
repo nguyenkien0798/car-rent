@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import SidebarFilter from "@/components/SidebarFilter";
 import CardCar from "@/components/CardCar";
 import { getDictionary } from "@/get-dictionary";
@@ -101,8 +101,6 @@ export default function Category({
   const [listFilterTag, setListFilterTag] = useState<FilterTag | undefined>(
     filterTag,
   );
-  // The first list/tags come from the server (SSR): only refetch on later changes.
-  const isFirstRender = useRef(true);
 
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
 
@@ -230,26 +228,11 @@ export default function Category({
   }, [capacities, type_ids, brands]);
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    setListCarCategory([]);
-    setTotalListCar(0);
-    getData();
-  }, [
-    type_ids,
-    capacities,
-    brands,
-    search,
-    max_price,
-    pickup_date,
-    pickup_location_id,
-    dropoff_date,
-    dropoff_location_id,
-    campaign_id,
-    on_campaign,
-  ]);
+    setListCarCategory(list?.items ?? []);
+    setTotalListCar(list?.pagination?.total ?? 0);
+    setPage(1);
+    setIsLoadingCars(false);
+  }, [list]);
 
   useEffect(() => {
     if (page > 1) {
@@ -289,8 +272,10 @@ export default function Category({
         },
         params.lang,
       );
-      setListCarCategory(list.items);
-      setTotalListCar(list.pagination.total);
+      if (!isLoadMore) {
+        setListCarCategory(list.items);
+        setTotalListCar(list.pagination.total);
+      }
 
       return list;
     } finally {
@@ -303,7 +288,11 @@ export default function Category({
   const fetchData = async () => {
     const res = await getData(true);
     if (res) {
-      setListCarCategory([...listCarCategory, ...res.items]);
+      setListCarCategory((prev) => {
+        const seen = new Set(prev.map((c) => c.id));
+        return [...prev, ...res.items.filter((c) => !seen.has(c.id))];
+      });
+      setTotalListCar(res.pagination.total);
     }
   };
 

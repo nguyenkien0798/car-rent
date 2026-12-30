@@ -27,25 +27,12 @@ export async function generateMetadata({
 }: {
   params: { lang: Locale };
 }): Promise<Metadata> {
-  const [dictionary, listRecommendCar] = await Promise.all([
-    getDictionary(params.lang),
-    getFeaturedCars("recommended", 8, params.lang).catch(() => EMPTY_LIST_CAR),
-  ]);
-
-  const imageUrl = listRecommendCar.items.map(
-    (item: DataCardCar) => item.thumbnail_url,
-  );
-  const carType = listRecommendCar.items.map(
-    (item: DataCardCar) => item.type,
-  );
-  const carName = listRecommendCar.items.map(
-    (item: DataCardCar) => item.name,
-  );
+  const dictionary = await getDictionary(params.lang);
 
   return {
     title: dictionary.seo.homeTitle,
     description: dictionary.seo.homeDescription,
-    keywords: [...carName, "RentGo", "car rental", ...carType],
+    keywords: ["RentGo", "car rental", "thuê xe"],
     alternates: {
       canonical: `/${params.lang}`,
       languages: {
@@ -58,7 +45,7 @@ export async function generateMetadata({
       type: "website",
       title: dictionary.seo.homeSiteName,
       description: dictionary.seo.homeDescription,
-      images: [...imageUrl],
+      images: ["/images/icon_car.png"],
       siteName: "RentGo",
       locale: params.lang === "en" ? "en_US" : "vi_VN",
     },
@@ -93,7 +80,7 @@ export default async function Home({ params }: { params: { lang: Locale } }) {
   };
 
   return (
-    <main className="pb-[40px]">
+    <main className="pb-[56px]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageSchema) }}

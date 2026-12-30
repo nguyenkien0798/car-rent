@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Pagination, Skeleton } from "@mui/material";
 import ArrowBackIosIcon from "@mui/icons-material/ArrowBackIos";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useDispatch } from "react-redux";
 import { getDictionary } from "@/get-dictionary";
 import { Locale } from "@/i18n-config";
@@ -169,13 +170,12 @@ export default function FavoriteCars({
           <p className="mt-6 text-[16px] font-semibold text-[#596780]">
             {dictionary.common.noData}
           </p>
-          <button
-            type="button"
-            onClick={() => router.push(`/${lang}/category`)}
+          <Link
+            href={`/${lang}/category`}
             className="mt-5 app-btn-primary px-5"
           >
             {dictionary.common.exploreCars}
-          </button>
+          </Link>
         </div>
       )}
     </div>

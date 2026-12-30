@@ -1,59 +1,80 @@
-'use client'
+"use client";
 
+import Link from "next/link";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { Locale } from "@/i18n-config";
 import CardCar from "../CardCar";
 import { getDictionary } from "@/get-dictionary";
-import Link from "next/link";
 import { ListCar } from "@/types/product";
 
 export default function PopularCar({
   dictionary,
   params,
-  listCar
+  listCar,
 }: {
   dictionary: Awaited<ReturnType<typeof getDictionary>>["common"];
-  params: {lang: Locale}
-  listCar: ListCar
+  params: { lang: Locale };
+  listCar: ListCar;
 }) {
+  if (!listCar?.items?.length) {
+    return null;
+  }
+
+  const [heroCar, ...sideCars] = listCar.items;
+
   return (
-    <div className="max-w-[1312px] mx-auto pt-6 sm:pt-8 px-4 sm:px-6 1xl:px-0">
-      <div className="app-section-box p-4 sm:p-6">
-        <div className="flex justify-between items-center h-[40px] mb-3">
-          <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-6 rounded-full bg-gradient-to-b from-[#EA6A1F] to-[#139BA4]" />
-            <h2 className="text-[#1A202C] text-[16px] sm:text-[18px] font-bold">
-              {dictionary.titlePopularCar}
-            </h2>
-          </div>
-          <Link
-            href={`/${params.lang}/category`}
-            className="text-[14px] sm:text-[15px] text-[#139BA4] hover:text-[#0E7F87] hover:underline font-semibold cursor-pointer"
-          >
-            {dictionary.viewAll}
-          </Link>
+    <section className="max-w-[1312px] mx-auto pt-8 sm:pt-12 pb-2 px-4 sm:px-6 1xl:px-0">
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+        <div>
+          <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#EA6A1F] mb-1.5">
+            {dictionary.popularEyebrow}
+          </p>
+          <h2 className="text-[24px] sm:text-[28px] font-extrabold text-[#1E2430] tracking-tight leading-tight">
+            {dictionary.titlePopularCar}
+          </h2>
         </div>
-        <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-          {listCar?.items?.map((item, index) => (
+        <Link
+          href={`/${params.lang}/category`}
+          className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#139BA4] hover:text-[#0E7F87] transition-colors"
+        >
+          <span>{dictionary.viewAll}</span>
+          <ArrowForwardIcon style={{ fontSize: 16 }} />
+        </Link>
+      </div>
+
+      {sideCars.length === 0 ? (
+        <div className="max-w-[540px]">
+          <CardCar
+            list={heroCar}
+            variant="dark"
+            dictionary={dictionary}
+            params={params}
+          />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5">
             <CardCar
-              list={item}
-              key={`${item.id}-${index}`}
+              list={heroCar}
+              variant="dark"
               dictionary={dictionary}
               params={params}
             />
-          ))}
+          </div>
+          <div className="lg:col-span-7 flex flex-col gap-4 justify-between">
+            {sideCars.slice(0, 3).map((item, index) => (
+              <CardCar
+                key={`${item.id}-${index}`}
+                list={item}
+                variant="horizontal"
+                rank={index + 2}
+                dictionary={dictionary}
+                params={params}
+              />
+            ))}
+          </div>
         </div>
-
-        <div className="flex sm:hidden gap-4 overflow-x-auto no-scrollbar pb-2">
-          {listCar?.items?.map((item, index) => (
-            <div
-              key={`${item.id}-${index}`}
-              className="min-w-[285px] w-[285px] shrink-0"
-            >
-              <CardCar list={item} dictionary={dictionary} params={params} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
 }
