@@ -6,7 +6,7 @@ import LoginForm from "../LoginForm";
 import GoogleSignInButton from "../GoogleSignInButton";
 import type { Login } from "@/types/auth";
 import { useDispatch } from "react-redux";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { getCurrentUser } from "@/redux/slice/auth";
 import Notify from "../Notify";
 import { getCookie, setCookie } from "cookies-next";
@@ -19,20 +19,26 @@ export default function Login({
   lang,
 }: {
   dictionary: Awaited<ReturnType<typeof getDictionary>>["login"];
-  callbackUrl: string;
+  callbackUrl?: string;
   lang: Locale;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const dispatch = useDispatch();
   const [errorMessage, setErrorMessage] = React.useState<string>("");
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
 
+  const resolvedCallbackUrl =
+    callbackUrl || searchParams.get("callbackUrl") || "";
+  const targetUrl = resolvedCallbackUrl || `/${lang}`;
+
   const accessToken = getCookie("access_token");
   useEffect(() => {
+    router.prefetch(targetUrl);
     if (accessToken) {
       router.back();
     }
-  }, []);
+  }, [accessToken, router, targetUrl]);
 
   const handleLoginForm = async (login: Login) => {
     if (isLoading) return;
@@ -54,11 +60,7 @@ export default function Login({
         setCookie("refresh_token", data.data.refresh_token, { path: "/" });
         Notify({ message: dictionary.signInSuccessfully, type: "success" });
         dispatch(getCurrentUser());
-        if (callbackUrl) {
-          router.push(`${callbackUrl}`, { scroll: true });
-        } else {
-          router.push(`/${lang}`);
-        }
+        router.replace(targetUrl, { scroll: true });
       } else {
         setErrorMessage(data.message);
         setIsLoading(false);
@@ -98,7 +100,7 @@ export default function Login({
         handleChangeErrorMessage={handleChangeErrorMessage}
         isLoading={isLoading}
       />
-      <GoogleSignInButton lang={lang} callbackUrl={callbackUrl} />
+      <GoogleSignInButton lang={lang} callbackUrl={resolvedCallbackUrl} />
     </div>
   );
 }

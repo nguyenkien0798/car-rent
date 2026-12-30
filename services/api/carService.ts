@@ -29,7 +29,38 @@ export type CarListFilter = {
   on_campaign?: boolean | string;
 };
 
+const CLIENT_CAR_TAGS_TTL_MS = 5 * 60 * 1000;
+const clientCarTagsCache = new Map<
+  string,
+  { expiresAt: number; promise: Promise<FilterTag> }
+>();
+
 export const getCarTags = async (lang?: string, revalidate?: number) => {
+  if (typeof window !== "undefined") {
+    const cacheKey = lang || "default";
+    const cached = clientCarTagsCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.promise;
+    }
+
+    const promise = customFetch<{ data: FilterTag }>("/v1/car-tags", {
+      lang,
+      revalidate,
+    })
+      .then((response) => response.data)
+      .catch((error) => {
+        clientCarTagsCache.delete(cacheKey);
+        throw error;
+      });
+
+    clientCarTagsCache.set(cacheKey, {
+      expiresAt: Date.now() + CLIENT_CAR_TAGS_TTL_MS,
+      promise,
+    });
+
+    return promise;
+  }
+
   const response = await customFetch<{ data: FilterTag }>("/v1/car-tags", {
     lang,
     revalidate,

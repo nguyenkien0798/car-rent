@@ -79,39 +79,66 @@ export default async function HomeBrandSections({
   dictionary: Awaited<ReturnType<typeof getDictionary>>["common"];
   params: { lang: Locale };
 }) {
-  const filterTag = await getCarTags(params.lang, CAR_REVALIDATE).catch(
-    () => undefined,
-  );
+  const [filterTag, carsRes] = await Promise.all([
+    getCarTags(params.lang, CAR_REVALIDATE).catch(() => undefined),
+    getCars({ limit: 30, offset: 1 }, params.lang, CAR_REVALIDATE).catch(
+      () => undefined,
+    ),
+  ]);
 
-  const topBrands = (filterTag?.brands ?? [])
+  const fetchedCars: DataCardCar[] = carsRes?.items ?? [];
+  if (fetchedCars.length === 0) {
+    return null;
+  }
+
+  // Group fetched cars by normalized brand name
+  const carsByBrand = new Map<string, { label: string; cars: DataCardCar[] }>();
+  for (const car of fetchedCars) {
+    const rawBrand = car.brand?.trim();
+    if (!rawBrand) continue;
+    const norm = rawBrand.toLowerCase();
+    const existing = carsByBrand.get(norm);
+    if (existing) {
+      existing.cars.push(car);
+    } else {
+      carsByBrand.set(norm, { label: rawBrand, cars: [car] });
+    }
+  }
+
+  const tagBrands = (filterTag?.brands ?? [])
     .filter((b) => b.total > 0)
-    .sort((a, b) => b.total - a.total)
-    .slice(0, 6);
+    .sort((a, b) => b.total - a.total);
 
-  const brandSections = await Promise.all(
-    topBrands.map(async (brand) => {
-      try {
-        const res = await getCars(
-          { brand: brand.name, limit: 8, offset: 1 },
-          params.lang,
-          CAR_REVALIDATE,
-        );
-        return { brand, items: res?.items ?? [] };
-      } catch {
-        return { brand, items: [] as DataCardCar[] };
-      }
-    }),
-  );
+  let brandTabs: BrandShowcaseTab[] = [];
+  if (tagBrands.length > 0) {
+    brandTabs = tagBrands
+      .map((b) => {
+        const group = carsByBrand.get(b.name.trim().toLowerCase());
+        if (!group || group.cars.length === 0) return null;
+        return {
+          key: `brand-${b.name}`,
+          label: b.name,
+          total: b.total,
+          viewAllHref: `/${params.lang}/category?brands=${encodeURIComponent(b.name)}`,
+          cars: group.cars.slice(0, 8),
+        };
+      })
+      .filter((t): t is BrandShowcaseTab => Boolean(t))
+      .slice(0, 6);
+  }
 
-  const brandTabs: BrandShowcaseTab[] = brandSections
-    .filter((s) => s.items.length > 0)
-    .map((s) => ({
-      key: `brand-${s.brand.name}`,
-      label: s.brand.name,
-      total: s.brand.total,
-      viewAllHref: `/${params.lang}/category?brands=${encodeURIComponent(s.brand.name)}`,
-      cars: s.items,
-    }));
+  if (brandTabs.length === 0 && carsByBrand.size > 0) {
+    brandTabs = Array.from(carsByBrand.values())
+      .sort((a, b) => b.cars.length - a.cars.length)
+      .slice(0, 6)
+      .map((group) => ({
+        key: `brand-${group.label}`,
+        label: group.label,
+        total: group.cars.length,
+        viewAllHref: `/${params.lang}/category?brands=${encodeURIComponent(group.label)}`,
+        cars: group.cars.slice(0, 8),
+      }));
+  }
 
   if (brandTabs.length > 0) {
     const allCars = interleaveCars(brandTabs, 12);
@@ -130,35 +157,54 @@ export default async function HomeBrandSections({
     );
   }
 
-  const topCarTypes = (filterTag?.types ?? [])
+  // Fallback: group fetched cars by normalized car type
+  const carsByType = new Map<string, { label: string; cars: DataCardCar[] }>();
+  for (const car of fetchedCars) {
+    const rawType = car.type?.trim();
+    if (!rawType) continue;
+    const norm = rawType.toLowerCase();
+    const existing = carsByType.get(norm);
+    if (existing) {
+      existing.cars.push(car);
+    } else {
+      carsByType.set(norm, { label: rawType, cars: [car] });
+    }
+  }
+
+  const tagTypes = (filterTag?.types ?? [])
     .filter((t) => t.total > 0)
-    .sort((a, b) => b.total - a.total)
-    .slice(0, 6);
+    .sort((a, b) => b.total - a.total);
 
-  const carTypeSections = await Promise.all(
-    topCarTypes.map(async (carType) => {
-      try {
-        const res = await getCars(
-          { type_ids: String(carType.id), limit: 8, offset: 1 },
-          params.lang,
-          CAR_REVALIDATE,
-        );
-        return { type: carType, items: res?.items ?? [] };
-      } catch {
-        return { type: carType, items: [] as DataCardCar[] };
-      }
-    }),
-  );
+  let typeTabs: BrandShowcaseTab[] = [];
+  if (tagTypes.length > 0) {
+    typeTabs = tagTypes
+      .map((t) => {
+        const group = carsByType.get(t.name.trim().toLowerCase());
+        if (!group || group.cars.length === 0) return null;
+        return {
+          key: `type-${t.id}`,
+          label: t.name,
+          total: t.total,
+          viewAllHref: `/${params.lang}/category?type_ids=${t.id}`,
+          cars: group.cars.slice(0, 8),
+        };
+      })
+      .filter((t): t is BrandShowcaseTab => Boolean(t))
+      .slice(0, 6);
+  }
 
-  const typeTabs: BrandShowcaseTab[] = carTypeSections
-    .filter((s) => s.items.length > 0)
-    .map((s) => ({
-      key: `type-${s.type.id}`,
-      label: s.type.name,
-      total: s.type.total,
-      viewAllHref: `/${params.lang}/category?type_ids=${s.type.id}`,
-      cars: s.items,
-    }));
+  if (typeTabs.length === 0 && carsByType.size > 0) {
+    typeTabs = Array.from(carsByType.values())
+      .sort((a, b) => b.cars.length - a.cars.length)
+      .slice(0, 6)
+      .map((group) => ({
+        key: `type-${group.label}`,
+        label: group.label,
+        total: group.cars.length,
+        viewAllHref: `/${params.lang}/category`,
+        cars: group.cars.slice(0, 8),
+      }));
+  }
 
   if (typeTabs.length === 0) {
     return null;

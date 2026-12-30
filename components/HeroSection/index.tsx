@@ -17,6 +17,7 @@ import { RootState } from "@/redux/store";
 import { saveDataPickUpAndDropOff } from "@/redux/slice/product";
 import { appendQueryString } from "@/utils/helpers";
 import { useLocations } from "@/hooks/useLocations";
+import { getCarTags } from "@/services/api/carService";
 import { Types } from "@/types/product";
 
 export default function HeroSection({
@@ -46,9 +47,36 @@ export default function HeroSection({
   const [dropoffLocationId, setDropoffLocationId] = useState<string>("");
   const [dropoffTime, setDropoffTime] = useState<string>("09:00");
   const [dropoffDate, setDropoffDate] = useState<string>(todayStr);
+  const [resolvedTypes, setResolvedTypes] = useState<Types[]>(carTypes);
   const [selectedTypeId, setSelectedTypeId] = useState<number | null>(
     carTypes?.[0]?.id ?? null,
   );
+
+  useEffect(() => {
+    if (carTypes.length > 0) {
+      setResolvedTypes(carTypes);
+      setSelectedTypeId((prev) => prev ?? carTypes[0]?.id ?? null);
+      return;
+    }
+
+    let cancelled = false;
+    getCarTags(lang)
+      .then((res) => {
+        if (cancelled) return;
+        const nextTypes = res?.types ?? [];
+        setResolvedTypes(nextTypes);
+        if (nextTypes.length > 0) {
+          setSelectedTypeId((prev) => prev ?? nextTypes[0].id);
+        }
+      })
+      .catch(() => {
+        // Ignore silent quick-type preload error
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [carTypes, lang]);
 
   useEffect(() => {
     if (dataPickUpAndDropOff?.pickup_location_id) {
@@ -67,7 +95,7 @@ export default function HeroSection({
     }
   }, [dataPickUpAndDropOff]);
 
-  const quickTypes = carTypes.slice(0, 2);
+  const quickTypes = resolvedTypes.slice(0, 2);
 
   const handleFindCar = () => {
     const parsedPickup = pickupDate ? dayjs(pickupDate) : dayjs();
